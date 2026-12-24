@@ -1,0 +1,33 @@
+.track { height: 900vh; background: #0d0907; color: #f6ead6; }
+.stage { position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: hidden; }
+.canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1.4s ease-out; }
+.track[data-mode="live"] .canvas { opacity: 1; }
+.top { position: absolute; z-index: 2; top: 0; left: 0; padding: 28px clamp(20px, 3.6vw, 60px); }
+.words { position: absolute; z-index: 1; left: clamp(20px, 3.6vw, 60px); opacity: 0; visibility: hidden; text-shadow: 0 1px 24px rgba(13, 9, 7, 0.55); }
+.track[data-mode="loading"] .words { opacity: 0 !important; }
+.words h1, .words h2 { font-family: var(--head); font-weight: 600; font-stretch: 88%; line-height: 0.94; letter-spacing: -0.022em; text-wrap: balance; }
+.words h1 { font-size: clamp(54px, 7.1vw, 132px); max-width: 6.6em; }
+.words h2 { font-size: clamp(44px, 5.2vw, 96px); max-width: 7em; }
+.words p { margin-top: 22px; font-size: clamp(18px, 1.35vw, 23px); line-height: 1.45; max-width: 25em; }
+.open { bottom: 25vh; }
+.clause { bottom: 10vh; }
+.clause h2 { max-width: 5.4em; }
+.clause p { max-width: 19em; }
+.key { top: 50%; transform: translateY(-50%); }
+.end { bottom: 10vh; }
+.words .go { font-weight: 600; }
+.loading { position: absolute; inset: auto 0 9vh; text-align: center; font-size: 18px; }
+
+@media (max-aspect-ratio: 21/20) {
+  .stage::after { content: ""; position: absolute; inset: 42% 0 0; background: linear-gradient(transparent, rgba(13, 9, 7, 0.9) 48%); pointer-events: none; }
+  .stage::before { content: ""; position: absolute; z-index: 1; inset: 0 0 auto; height: 110px; background: linear-gradient(rgba(13, 9, 7, 0.75), transparent); pointer-events: none; }
+  .words, .key { top: auto; transform: none; bottom: max(8vh, env(safe-area-inset-bottom)); right: 20px; z-index: 2; }
+  .words h1, .words h2 { font-size: clamp(40px, 11.6vw, 84px); max-width: 8em; }
+  .words p { margin-top: 14px; }
+}
+
+/* Less motion asked for, or no 3D: the same story as an ordinary page. */
+.track[data-mode="still"] { height: auto; background: #0d0907 url(/real/desk-small.webp) center / cover fixed; }
+.track[data-mode="still"] .stage { position: static; height: auto; overflow: visible; padding: 34vh clamp(20px, 6vw, 96px) 16vh; display: grid; gap: 18vh; background: rgba(13, 9, 7, 0.56); }
+.track[data-mode="still"] .words { position: static; transform: none; opacity: 1; visibility: visible; }
+.track[data-mode="still"] :is(.canvas, .go) { display: none; }
