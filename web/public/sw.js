@@ -35,7 +35,8 @@ self.addEventListener("fetch", (e) => {
   // The page itself: newest first. After 4 seconds, or with no internet, the kept copy. A slow
   // answer is still kept when it arrives, so the next visit is never an old version again.
   if (e.request.mode === "navigate" && url.pathname === SHELL) {
-    const fresh = fetch(e.request).then(async (res) => {
+    // Our own request: the browser may drop its one as soon as the kept copy is shown.
+    const fresh = fetch(url.href, { cache: "no-cache" }).then(async (res) => {
       if (res.ok) await (await caches.open(CACHE)).put(SHELL, res.clone());
       return res;
     });
