@@ -30,7 +30,7 @@ async function prepareOffline() {
   const { active } = await navigator.serviceWorker.ready;
   await import("@/lib/home/pdf"); // the PDF maker too, or it would be missing in the flat
   const files = performance.getEntriesByType("resource").map((e) => new URL(e.name)).filter((u) => u.origin === location.origin && u.pathname.startsWith("/_next/static/")).map((u) => u.pathname);
-  active.postMessage({ type: "keep", files: [...new Set([...files, "/app/rozha.ttf", "/app/alegreya.ttf", "/real/paper.webp", "/real/leaf.webp", "/real/wood.webp", "/real/scene-proof.webp", "/real/scene-proof-s.webp"])] });
+  active.postMessage({ type: "keep", files: [...new Set([...files, "/app/rozha.ttf", "/app/alegreya.ttf", "/real/paper.webp", "/real/leaf.webp", "/real/paint.webp", "/real/wood.webp", "/real/scene-proof.webp", "/real/scene-proof-s.webp"])] });
 }
 
 export default function HomeApp() {

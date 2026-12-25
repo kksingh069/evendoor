@@ -16,6 +16,8 @@
 
 **Every page stands in the walk.** At first only the home page had the photos, and the other pages were flat black with a yellow button, like any template. Now each page is somewhere in the same story: sign-in is the key in the lock, the first app screen is a photo on the wall, and every form is a sheet of paper on the desk. The paper is only a set of colours (`.leaf` in `globals.css`), so one component works on wood and on paper.
 
+**Buttons are paper key tags.** They were flat mustard yellow, the one colour that came from a palette and not from the walk. Now a button is the same paper tag that holds a home's name, with its string hole. On a paper form it is a piece of the painted door, because paper on paper can't be seen.
+
 **Rozha One and Alegreya Sans.** The old pair was clean but could belong to any website. Rozha One is an Indian poster letter that sits well next to a printed agreement. Alegreya Sans has pen-like shapes and stays easy to read when small.
 
 **Only our own pictures.** No Pinterest photos: they belong to other people. No AI pictures: they can look off, and we can't easily change one detail. Every picture here can be made again from the scripts in `art/`.

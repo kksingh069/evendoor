@@ -4,7 +4,7 @@
   --ink-deep: #0a0604;   /* the darkest band */
   --pista: #163d3b;      /* the door */
   --paper: #0d0907;      /* page background */
-  --brass: #d9a441;
+  --brass: #c39a56;      /* the lock plate; only for small marks */
   --white: #1a120c;      /* raised surfaces, and words on --ink */
   --red: #e0714f;
   --line: rgba(246, 234, 214, 0.26);
@@ -34,14 +34,19 @@ button { cursor: pointer; }
 :focus-visible { outline: 3px solid var(--brass); outline-offset: 3px; border-radius: 2px; }
 .hush { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
+/* A button is a paper key tag, with the hole for its string. On paper it is a piece of the
+   painted door instead, or it would not be seen. */
 .button {
-  display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 9px 26px 10px;
-  border: 0; border-radius: 3px; background: var(--brass); color: #17100b;
-  font: 800 20px/1.1 var(--label); text-decoration: none; transition: background 0.15s, transform 0.15s;
+  position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 54px; padding: 10px 28px 11px 44px;
+  border: 0; background: #e6dcc6 url(/real/paper.webp) center / cover; color: #2b1d12;
+  font: 800 20px/1.1 var(--label); text-decoration: none; text-shadow: none; transition: filter 0.15s, transform 0.15s;
+  clip-path: polygon(15px 0, 100% 0, 100% 100%, 15px 100%, 0 calc(100% - 15px), 0 15px);
+  mask: radial-gradient(circle at 23px 50%, transparent 5px, #000 5.8px);
 }
-.button:hover { background: #ecbd62; }
-.button:active { transform: translateY(2px); }
-.button[disabled] { opacity: 0.55; cursor: default; }
+.button:hover { filter: brightness(1.09); transform: translateX(4px); }
+.button:active { transform: translateX(4px) translateY(2px); }
+.button.button:is(:focus-visible, :focus-within) { outline: 3px solid #2b1d12; outline-offset: -7px; }
+.button[disabled] { opacity: 0.55; cursor: default; transform: none; filter: none; }
 
 .brand { display: inline-flex; align-items: center; gap: 10px; font: 400 26px/1 var(--head); text-decoration: none; letter-spacing: -0.01em; }
 .brand svg { flex: none; width: 24px; height: 30px; display: block; }
@@ -69,8 +74,8 @@ button { cursor: pointer; }
 .leaf { --ink: #2b1d12; --white: #f3ead6; --line: rgba(60, 40, 22, 0.32); --line-strong: rgba(60, 40, 22, 0.62); --soft: #5a4634; --alert: #9a2a12;
   --good: #256b45; --on-good: #fff; --bad: #a5321b; --on-bad: #fff; --lit: #256b45;
   color: var(--ink); background: #e6dfd3 url(/real/leaf.webp) 50% 0 / 100% auto; background-blend-mode: multiply; color-scheme: light; box-shadow: 0 1px 0 rgba(255, 248, 230, 0.35) inset, 18px 26px 40px rgba(0, 0, 0, 0.6), 4px 6px 8px rgba(0, 0, 0, 0.4); }
-.leaf .button { background: #17403f; color: #f6ead6; }
-.leaf .button:hover { background: #205553; }
+.leaf .button { padding: 10px 28px 11px; background: #1d4a48 url(/real/paint.webp) center / cover; color: #f8efdd; clip-path: none; mask: none; border-radius: 2px; box-shadow: 0 2px 5px rgba(40, 24, 10, 0.45); }
+.leaf .button.button:is(:focus-visible, :focus-within) { outline-color: #f8efdd; }
 .leaf :focus-visible { outline-color: #17403f; }
 .leaf h1 { padding-bottom: 14px; }
 
