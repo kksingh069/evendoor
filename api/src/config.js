@@ -5,13 +5,39 @@ const isProduction = onVercel || process.env.NODE_ENV === "production";
 // In production a missing secret must stop the survey, not weaken it.
 const formSecret = process.env.FORM_SECRET || (isProduction ? "" : "local-only-secret");
 
+const webOrigins = (process.env.WEB_ORIGIN || "http://localhost:3000")
+  .split(",")
+  .map((s) => s.trim().replace(/\/$/, ""))
+  .filter(Boolean);
+
 export const config = {
   onVercel,
+  isProduction,
+  webUrl: webOrigins[0], // sign-in sends people back here
   formSecret,
-  webOrigins: (process.env.WEB_ORIGIN || "http://localhost:3000")
-    .split(",")
-    .map((s) => s.trim().replace(/\/$/, ""))
-    .filter(Boolean),
+  webOrigins,
+  google: {
+    clientId: process.env.GOOGLE_CLIENT_ID || "",
+    clientSecret: process.env.GOOGLE_CLIENT_SECRET || "",
+    // Through the website's /api forwarding, so the cookie belongs to the website.
+    callbackUrl: `${webOrigins[0]}/api/auth/google/callback`,
+    endpoints: {
+      authorize: "https://accounts.google.com/o/oauth2/v2/auth",
+      token: "https://oauth2.googleapis.com/token",
+      userinfo: "https://openidconnect.googleapis.com/v1/userinfo",
+    },
+  },
+  session: { cookie: "ed_session", days: 60 },
+  // The free photo storage allows 1 GB and 2,000 uploads a month, and locks for 30 days
+  // when that is passed. So we stop a little earlier ourselves.
+  storage: {
+    totalBytes: 900 * 1024 * 1024,
+    uploadsPerMonth: 1800,
+    photoBytes: 1.5 * 1024 * 1024,
+    photosPerHome: 100,
+    homesPerUser: 5,
+  },
+  sealsPerDay: 20, // per connection
   survey: {
     perDay: 5, // reports per connection per day (flatmates and offices share one)
     minSeconds: 6, // nobody reads and answers the form faster than this

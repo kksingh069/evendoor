@@ -25,9 +25,10 @@ export function Bar({ here }) {
     <header className="bar">
       <Brand />
       <nav aria-label="Main">
-        {here !== "agreement" && <Link href="/agreement">Check an agreement</Link>}
+        <Link href="/app">Move-in report</Link>
+        {here !== "agreement" && <Link href="/agreement" data-extra>Check an agreement</Link>}
         {here !== "data" && <Link href="/data" data-extra>The data</Link>}
-        {here !== "survey" && <Link data-extra={here !== "agreement" || undefined} href="/survey">Tell your story</Link>}
+        {here !== "survey" && <Link data-extra href="/survey">Tell your story</Link>}
       </nav>
     </header>
   );
@@ -37,9 +38,11 @@ export function Foot() {
   return (
     <footer className="foot">
       <Link href="/">The walk</Link>
+      <Link href="/app">Move-in report</Link>
       <Link href="/agreement">Check an agreement</Link>
       <Link href="/data">The data</Link>
       <Link href="/survey">Tell your story</Link>
+      <Link href="/verify">Check a report PDF</Link>
       <Link href="/privacy">Privacy</Link>
       <span>Evendoor explains, it does not give legal advice.</span>
     </footer>

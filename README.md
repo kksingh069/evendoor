@@ -7,16 +7,21 @@ Helps tenants in India get a fair share of their rent deposit back.
 ![A brass key on a rent agreement](docs/images/desk.jpg)
 
 Most deposit fights start because nobody wrote down what the home looked like on
-move-in day. Evendoor will fix that with a dated photo report that both sides agree on.
+move-in day. Evendoor fixes that with a dated photo report. Next, both sides will agree on it (Phase 4).
+
+![The move-in report on a phone](docs/images/report.jpg)
 
 **Phase 1** asks a question first: how much deposit do people really lose, and why?
 **Phase 2** checks a rent agreement before you sign it, on your own device.
+**Phase 3** makes a dated photo report on move-in day, room by room, even without internet.
 
 ![A rent agreement with its risky lines underlined](docs/images/agreement.jpg)
 
 | Page | What it does |
 |---|---|
 | `/` | One long shot you control by scrolling: a key, a door, a wall. Your own deposit shrinks at every mark, then comes back with proof. |
+| `/app` | The move-in report: a checklist and camera for each room, a damp check, and a dated PDF. Installable, works offline, no account needed. |
+| `/verify` | Choose a report PDF to see if it was changed since the day it was made. |
 | `/survey` | A 2-minute form. No login, no name. |
 | `/agreement` | Choose a PDF or photos. It finds 13 kinds of costly lines, quotes them, and writes a message to the landlord. Nothing is uploaded. |
 | `/data` | The public numbers for Delhi-NCR and Bengaluru. |
@@ -51,12 +56,13 @@ Tests: `npm test` inside `api`, and `npm test` inside `web`
 3. **Vercel project 1:** root folder `api`. Add `DATABASE_URL`, `FORM_SECRET` and `WEB_ORIGIN` (the website's address, no `/` at the end).
 4. **Vercel project 2:** root folder `web`. Add `NEXT_PUBLIC_API_URL` (the API's address, no `/` at the end).
 5. Open `<api address>/health`, then send one real report.
+6. **Optional, for signing in:** in project 1 open Storage, create a **private Blob** store and connect it. Then make a Google sign-in client (Web application) with the redirect address `<website>/api/auth/google/callback`, and add `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` to project 1. Without this step the Sign in link is hidden and everything else works.
 
 Secrets go only into `.env` and Vercel, never into the code.
 
 ## Built with
 
-Next.js 16 and React 19 (JavaScript), Three.js and Lenis for the walk, Blender for its pictures, pdf.js and Tesseract for reading agreements in the browser, Express 5 and plain SQL on
+Next.js 16 and React 19 (JavaScript), Three.js and Lenis for the walk, Blender for its pictures, pdf.js and Tesseract for reading agreements in the browser, jsPDF for the report, IndexedDB and a service worker for working offline, Vercel Blob (private) for photos, Express 5 and plain SQL on
 Postgres (Neon), zod for checking input, Node's own test runner with PGlite.
 
 ## Documents

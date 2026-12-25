@@ -4,6 +4,9 @@ import cors from "cors";
 import helmet from "helmet";
 import { config } from "./config.js";
 import { healthRouter } from "./routes/health.js";
+import { authRouter } from "./routes/auth.js";
+import { homesRouter } from "./routes/homes.js";
+import { sealsRouter } from "./routes/seals.js";
 import { surveyRouter } from "./routes/survey.js";
 import { notFound, errorHandler } from "./middleware/errors.js";
 
@@ -14,12 +17,15 @@ export function createApp() {
   // The browser calls this API directly, so the daily limit sees the visitor
   // and not our own website. Only our website may do so.
   app.use(cors({ origin: config.webOrigins }));
+  app.use("/v1/homes", homesRouter); // reads its own, bigger bodies
   app.use(express.json({ limit: "10kb" }));
 
   app.get("/", (_req, res) => {
     res.json({ service: "evendoor-api", message: "Evendoor API is running.", try: ["/health", "/v1/stats"] });
   });
   app.use("/health", healthRouter);
+  app.use("/auth", authRouter);
+  app.use("/v1/seals", sealsRouter);
   app.use("/v1", surveyRouter);
   app.use(notFound);
   app.use(errorHandler);

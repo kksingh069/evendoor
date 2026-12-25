@@ -31,3 +31,15 @@
 **No state law on the page.** Deposit rules differ by state and are changing. A lawyer should check our table before we show it.
 
 **Our own copies of the reading tools.** The photo reader normally loads from a public server. Then another company would learn that someone here is reading an agreement.
+
+**The phone first, the account second.** The report works fully without signing in. A login wall in an empty flat with no signal would stop the one person we built this for. Signing in adds a safe copy.
+
+**A seal instead of a stamp inside the PDF.** A date printed in a PDF can be edited. Instead the server remembers the PDF's fingerprint and when it first saw it. This works without an account, without uploading anything, and the landlord can check it too. It proves when the file existed, not that its words are true, and the page says so.
+
+**Vercel Blob for photos, with our own limits below theirs.** It is free, private, and needs no key on Vercel. But passing its limit locks it for 30 days. So the API stops at 900 MB and 1,800 uploads a month, and tells people their photos are safe on the phone. At about 12 MB a report, that is roughly 75 homes. More than that is a good problem, and Cloudflare R2 is the next step.
+
+**Our own camera screen.** A photo picked from the gallery could be old. Photos taken in the app are marked "taken in the app", others "added from the gallery". Both are allowed, and the PDF says which is which. It is a sign, not proof: a person can photograph another photo.
+
+**One page for the whole app part.** Several pages would each need to be kept for offline use, and one missing file would break the app in the flat.
+
+**No AI damage finder.** People know what is broken when they look at it. The checklist tells them where to look.

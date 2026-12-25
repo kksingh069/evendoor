@@ -1,19 +1,13 @@
 // The survey: get a form pass, send a report, read the public numbers.
 import { Router } from "express";
 import { config } from "../config.js";
-import { HttpError, validate } from "../lib/http.js";
+import { HttpError, validate, visitorIp } from "../lib/http.js";
 import { checkPass, makePass, whoToday } from "../lib/pass.js";
 import { reportSchema } from "../lib/surveySchema.js";
 import { publicStats } from "../lib/stats.js";
 import * as reports from "../models/reports.js";
 
 export const surveyRouter = Router();
-
-// On Vercel this header is set by Vercel itself, so a visitor can't fake it.
-// Anywhere else it could be faked, so we use the real connection.
-function visitorIp(req) {
-  return (config.onVercel && req.headers["x-real-ip"]) || req.socket.remoteAddress || "unknown";
-}
 
 surveyRouter.get("/pass", (_req, res) => {
   res.set("Cache-Control", "no-store").json({ pass: makePass() });

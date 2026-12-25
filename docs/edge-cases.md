@@ -1,6 +1,6 @@
 # Edge cases, and the test for each
 
-Survey tests are in `api/test/survey.test.js`, agreement tests in `web/test/agreement.test.js`. "Browser" means checked by hand in a real browser, with no automatic test yet.
+Survey tests are in `api/test/survey.test.js`, sign-in, photo and seal tests in `api/test/homes.test.js`, checklist tests in `web/test/home.test.js`, agreement tests in `web/test/agreement.test.js`. "Browser" means checked by hand in a real browser, with no automatic test yet.
 
 | What can go wrong | What happens | Checked by |
 |---|---|---|
@@ -45,7 +45,35 @@ Survey tests are in `api/test/survey.test.js`, agreement tests in `web/test/agre
 | Something is sent to a server by mistake | Nothing is | Browser, by watching every request |
 | Agreement already signed | Message changes, and the page says the line still counts | `the message asks before signing` |
 
+## Move-in report
+
+| What can go wrong | What happens | Checked by |
+|---|---|---|
+| No internet in the flat | Opens, takes photos and makes the PDF | Browser, with the network off |
+| Page reloaded in the middle | Everything is still there | Browser |
+| PDF made without internet | Dated by itself when internet is back and the page is open | Browser |
+| PDF changed later, by even one byte | `/verify` says it is unknown | Browser, and `a seal keeps its first date` |
+| Someone seals the same file again to move the date | The first date stays | `a seal keeps its first date` |
+| Photo is very dark | Says so at once, and asks to take it again | Code in `Camera.jsx` |
+| Photo is from the gallery | Marked "added from the gallery" in the PDF | Browser |
+| Person already lives there | The report is called "Condition report" and says it started later | Code in `pdf.js` |
+| Note is in Hindi | Shown correctly in the PDF | Browser |
+| Something is changed after the PDF | Told to make it again before sending | Code in `Home.jsx` |
+| Camera is blocked | Photos can be chosen instead | Code in `Camera.jsx` |
+| Phone storage is full, or a private window | Told before losing work | Code in `store.js` |
+| Phone is lost | Signed in: everything opens on a new phone | Browser, with two devices |
+| Someone guesses another home's address | Not found | `nobody can see or change another person's home` |
+| Another website tries to use the login | Refused | `without signing in, or from another website` |
+| Photo is damaged on the way, or is not a photo | Refused, and sent again | `a photo sent twice is stored once` |
+| Free storage nearly full | We stop first, and photos stay on the phone | `we stop before the free storage does` |
+| Two phones change the same home | The newest change wins | `an old copy from a second phone` |
+| Account deleted | Photos are deleted from storage too | `deleting a home or the account` |
+
 ## Known limits
+
+- Photo times come from the phone, and a phone's date can be wrong. The seal's time is ours.
+- iPhones can clear a website's data after 7 days without a visit. The app says so, and asks people to send themselves the PDF.
+- Not yet tried by 5 people in real flats. That is when Phase 3 is really done.
 
 - The 12 test agreements are invented. Real ones will have wording we have not seen.
 - Only English agreements. Handwritten ones will not be read well.

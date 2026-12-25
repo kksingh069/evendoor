@@ -39,6 +39,35 @@ Photo or scan ─── Tesseract (letters) ┘
 
 `npm run dev` and `npm run build` first copy the reading tools from `node_modules` to `public/reader`, so they come from our own site.
 
+## The move-in report
+
+The phone is the main place, and the server is only a safe copy. A new flat often has no internet.
+
+```
+Camera ─▶ photo + time + fingerprint ─▶ the browser's database (IndexedDB) ─▶ PDF, made on the phone
+                                              │                               │
+                                  signed in?  ▼                               ▼ only its fingerprint
+                                   /api ─▶ Express ─▶ Postgres (notes)      POST /v1/seals ─▶ first-seen date
+                                                  └▶ private Blob (photos)
+```
+
+| File in `web/src/lib/home/` | Job |
+|---|---|
+| `checklist.js` | What to photograph in each room, where problems hide, and what counts as done |
+| `store.js` | The one place that changes anything. Writes to the phone first, then to the safe copy |
+| `db.js` | Small wrapper around IndexedDB. "Saved" means really written |
+| `photo.js` | Shrinks a photo, removes GPS, warns if it is dark, works out its fingerprint |
+| `pdf.js` | Makes the PDF. Hindi lines are drawn by the browser, because PDF tools can't join Hindi letters |
+| `remote.js` | Talks to the API |
+
+`public/sw.js` keeps `/app` and its files for use without internet. The app is one page, and its screens are chosen by the part after `#`, so one kept page is enough.
+
+**Saving to the account.** Homes go first, then photos one by one, each checked by its fingerprint. If the internet drops, it goes on from the same place later. For one home changed on two phones, the newest change wins. When a home is deleted on one phone, other phones keep their copy: losing proof by accident is worse than keeping it too long.
+
+**Seals.** A PDF's fingerprint (SHA-256) changes if one letter changes. The API keeps the first time it saw each fingerprint. `/verify` works out the fingerprint of any PDF in the browser and asks for that time. The PDF itself is never sent.
+
+**Signing in.** Google sign-in with `state` and PKCE. Our own session is a random token in an `httpOnly` cookie, and the database keeps only its hash. Calls go through `/api` on the website, so the cookie belongs to the website.
+
 ## The walk
 
 One long shot over real-looking things: a desk, a key, a door, a wall, and back to the desk. It is
@@ -70,5 +99,5 @@ How the pictures are made: [`art/README.md`](../art/README.md).
 ## The database
 
 `reports` holds one row per answer, with no name, contact or IP address. `hidden` takes a fake report out
-of every number without deleting it. `daily_limits` holds a scrambled code and a count for today.
+of every number without deleting it. `homes` and `photos` belong to a user and have no link to `reports`: survey answers stay anonymous. `seals` holds only fingerprints and times. `daily_limits` holds a scrambled code and a count for today.
 Older days are deleted when a new day's first report arrives.

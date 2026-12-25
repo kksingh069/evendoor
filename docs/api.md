@@ -54,3 +54,33 @@ Inside a ready city, any smaller group under 10 is `null`.
 ## `GET /health`
 
 Says whether the API and database are answering.
+
+## Seals
+
+`POST /v1/seals` with `{ "sha256": "…64 letters…" }` returns `{ "sealedAt": "…" }`. Sending it again returns the first date.
+`GET /v1/seals/:sha256` returns the same, or `404 not_sealed`. 20 new seals a day per connection.
+
+## Signing in
+
+Called through the website as `/api/auth/…`, so the cookie belongs to the website.
+
+| Route | What it does |
+|---|---|
+| `GET /auth/google` | Goes to Google. Comes back to `/auth/google/callback`, then to `/app?signin=done` |
+| `GET /auth/me` | `{ "ready": true, "user": { "name", "email" } }`. `ready` is false when sign-in is not set up |
+| `POST /auth/logout` | Ends the session |
+| `DELETE /auth/me` | Deletes the account, homes and photos |
+
+## Homes and photos
+
+All need the session cookie. Changes must come from our own website (`Origin` is checked).
+
+| Route | What it does |
+|---|---|
+| `GET /v1/homes` | Every home, with its list of photos |
+| `PUT /v1/homes/:id` | Saves one home. `{ "saved": false }` means the server has a newer copy |
+| `DELETE /v1/homes/:id` | Deletes it with its photos |
+| `PUT /v1/homes/:id/photos/:photo?room&check&source&sha&taken` | The body is one JPEG, up to 1.5 MB. `sha` must match |
+| `GET` / `DELETE /v1/homes/:id/photos/:photo` | One photo |
+
+Main errors: `signed_out` (401), `bad_origin` (403), `changed`, `not_a_photo` (400), `too_many_homes`, `too_many_photos` (409), `storage_full` (507).

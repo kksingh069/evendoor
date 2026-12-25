@@ -271,11 +271,12 @@ export default function Walk({ base = "/real/" }) {
               {stories ? ` ${stories} ${stories === 1 ? "person has" : "people have"} told us so far.` : ""}
             </p>
             <div className={s.ends}>
-              <Link href="/survey" className="button">Tell your story</Link>
+              <Link href="/app" className="button">Photograph your home</Link>
+              <Link href="/survey">Tell your story</Link>
               <Link href="/agreement">Check your agreement</Link>
               <Link href="/data">See the data</Link>
             </div>
-            <p className={s.small}>2 minutes, no login, no name.</p>
+            <p className={s.small}>Free. No account needed.</p>
           </section>
           <p className={s.loading} role="status">{mode === "loading" ? "Laying out the desk" : ""}</p>
         </div>

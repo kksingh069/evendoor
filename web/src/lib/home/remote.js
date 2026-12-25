@@ -1,0 +1,45 @@
+// Talks to the API for sign-in, the safe copy and seals.
+import { API_URL, ApiError } from "@/lib/api";
+
+const offline = () => new ApiError("No internet.", { offline: true });
+
+async function ask(url, options, ms = 30000) {
+  let res;
+  try {
+    res = await fetch(url, { ...options, signal: AbortSignal.timeout(ms) });
+  } catch {
+    throw offline();
+  }
+  if (res.ok) return res;
+  const body = await res.json().catch(() => null);
+  // A broken connection on the way can also look like a server error without our message.
+  if (!body?.error) throw offline();
+  throw new ApiError(body.error.message, body.error);
+}
+
+export async function send(method, path, body) {
+  const res = await ask(`/api${path}`, { method, cache: "no-store", ...(body && { headers: { "content-type": "application/json" }, body: JSON.stringify(body) }) });
+  return res.status === 204 ? null : res.json();
+}
+export const me = () => send("GET", "/auth/me").catch(() => ({ ready: false, user: null }));
+
+export async function sendPhoto(p) {
+  const about = new URLSearchParams({ room: p.room, check: p.check, source: p.source, sha: p.sha, taken: p.taken });
+  const res = await ask(`/api/v1/homes/${p.home}/photos/${p.id}?${about}`, { method: "PUT", headers: { "content-type": "image/jpeg" }, body: p.blob }, 90000);
+  return res.json();
+}
+export const getPhoto = async (home, id) => (await ask(`/api/v1/homes/${home}/photos/${id}`, {}, 90000)).blob();
+
+// Seals go straight to the API, so its daily limit sees the visitor and not our website.
+export async function seal(sha) {
+  const res = await ask(`${API_URL}/v1/seals`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ sha256: sha }) });
+  return (await res.json()).sealedAt;
+}
+export async function sealedAt(sha) {
+  try {
+    return (await (await ask(`${API_URL}/v1/seals/${sha}`, {})).json()).sealedAt;
+  } catch (err) {
+    if (err.code === "not_sealed") return null;
+    throw err;
+  }
+}

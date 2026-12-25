@@ -33,6 +33,7 @@ export function checkPass(pass, now = Date.now()) {
 }
 
 // Turns an IP address into a code that changes every day and can't be turned back.
-export function whoToday(ip, day) {
-  return sign(`who:${day}:${ip}`);
+// `what` keeps separate counts for separate things.
+export function whoToday(ip, day, what = "who") {
+  return sign(`${what}:${day}:${ip}`);
 }

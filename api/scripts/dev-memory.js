@@ -8,12 +8,15 @@ import { readdir, readFile } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import { PGlite } from "@electric-sql/pglite";
 import { setClientForTests } from "../src/db.js";
+import { useMemoryStore } from "../src/lib/store.js";
 import { createApp } from "../src/app.js";
 
 const dir = new URL("../db/migrations/", import.meta.url);
 const pg = new PGlite();
 for (const f of (await readdir(dir)).sort()) await pg.exec(await readFile(new URL(f, dir), "utf8"));
 setClientForTests((s, ...v) => pg.sql(s, ...v).then((r) => r.rows));
+
+useMemoryStore();
 
 if (process.argv.includes("--sample")) {
   const { add } = await import("../src/models/reports.js");
