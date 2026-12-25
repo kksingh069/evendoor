@@ -13,7 +13,8 @@ export default function SignIn() {
       <p className={s.lead}>Sign in, and your photos, papers and notes also get a private copy that only your account can open.</p>
       {/* A plain link: this leaves the site for Google. */}
       <a className={`button ${s.open}`} href="/api/auth/google">Continue with Google</a>
-      <p className={s.quiet}>Google gives us your name and email address, never your password. You can also <Link href="/app">use Evendoor without signing in</Link>.</p>
+      <p className={s.quiet}><b>New here?</b> The same button makes your account. There is no form, because Google gives us your name and email address, never your password.</p>
+      <p className={s.quiet}><b>We email that address</b> to welcome you, and each time your account signs in. You can also <Link href="/app">use Evendoor without an account</Link>.</p>
     </main>
   );
 }

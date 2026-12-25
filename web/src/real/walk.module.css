@@ -10,6 +10,7 @@
 .money { margin-left: auto; opacity: var(--money, 0); display: flex; align-items: baseline; gap: 12px; padding: 6px 16px 4px; background: rgba(13, 9, 7, 0.62); border-radius: 3px; }
 .money b { font: 400 26px/1.2 var(--head); font-variant-numeric: tabular-nums; min-width: 4.4em; text-align: right; }
 .money b[data-cut="yes"] { color: var(--alert); }
+.signin { font-weight: 600; text-underline-offset: 0.2em; white-space: nowrap; text-shadow: 0 0 12px rgba(13, 9, 7, 0.9); }
 .skip { min-height: 44px; padding: 0; border: 0; background: none; font-weight: 600; text-decoration: underline; text-underline-offset: 0.2em; white-space: nowrap; text-shadow: 0 0 12px rgba(13, 9, 7, 0.9); }
 
 .words { position: absolute; z-index: 2; left: clamp(20px, 3.6vw, 60px); bottom: 10vh; width: min(34vw, 560px); opacity: 0; visibility: hidden; text-shadow: 0 1px 24px rgba(13, 9, 7, 0.55); }
@@ -51,7 +52,8 @@
   .top { gap: 14px; padding: 16px 20px; flex-wrap: wrap; }
   .money { order: 3; margin: 0; padding: 4px 12px 2px; gap: 8px; font-size: 16px; }
   .money b { font-size: 22px; min-width: 0; }
-  .skip { margin-left: auto; font-size: 16px; }
+  .signin { margin-left: auto; font-size: 16px; }
+  .skip { font-size: 16px; }
   .words, .key, .lock, .open, .clause, .end { inset: auto 20px max(7vh, 40px); top: auto; transform: none; width: auto; }
   .words h1 { font-size: clamp(38px, 10.8vw, 80px); }
   .words h2 { font-size: clamp(32px, 8.8vw, 68px); }

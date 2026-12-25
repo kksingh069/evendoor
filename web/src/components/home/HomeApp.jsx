@@ -37,6 +37,7 @@ export default function HomeApp() {
   const data = useHomes();
   const path = useHash();
   const [notice, setNotice] = useState(null);
+  const [signedIn, setSignedIn] = useState(false); // just came back from Google
   const [offlineReady, setOfflineReady] = useState(false);
 
   useEffect(() => {
@@ -45,6 +46,7 @@ export default function HomeApp() {
     if (signin) history.replaceState(null, "", `/app${location.hash}`);
     // eslint-disable-next-line react-hooks/set-state-in-effect -- the address is known only in the browser
     if (SIGNIN[signin]) setNotice(SIGNIN[signin]);
+    else if (signin === "done") setSignedIn(true);
     const heard = (e) => e.data?.type === "kept" && setOfflineReady(e.data.all);
     navigator.serviceWorker?.addEventListener("message", heard);
     prepareOffline().catch(() => {});
@@ -71,6 +73,7 @@ export default function HomeApp() {
       </header>
       <main className={first ? "beside" : `${s.main} ${paper ? `leaf ${s.onPaper}` : ""}`}>
         {notice && <p className={s.notice} role="status">{notice} <button type="button" onClick={() => setNotice(null)}>Close</button></p>}
+        {signedIn && data.me && <p className={s.notice} role="status">You are signed in as {data.me.email}. Emails from Evendoor go to this address. <button type="button" onClick={() => setSignedIn(false)}>Close</button></p>}
         {data.trouble && <p className={s.notice} role="alert">{data.trouble}</p>}
         {!data.loaded ? (
           <p className={s.quiet} role="status">Opening your homes</p>

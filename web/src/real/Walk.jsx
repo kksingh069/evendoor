@@ -6,6 +6,7 @@
 // money. Scrolling back plays it backwards.
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import SignInLink from "@/components/SignInLink";
 import { Brand } from "@/components/Brand";
 import { getStats } from "@/lib/api";
 import { readRupees, rupees, showRupees } from "@/lib/money";
@@ -208,6 +209,7 @@ export default function Walk({ base = "/real/" }) {
               <span>Deposit left</span>
               <b ref={counter} data-cut="no">{rupees(deposit)}</b>
             </p>
+            <SignInLink className={s.signin} />
             <button type="button" className={s.skip} onClick={toEnd}>Skip to the end</button>
           </header>
 

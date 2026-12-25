@@ -1,4 +1,5 @@
 import Link from "next/link";
+import SignInLink from "./SignInLink";
 
 // A door standing exactly half open.
 export function Mark() {
@@ -29,6 +30,7 @@ export function Bar({ here }) {
         {here !== "agreement" && <Link href="/agreement" data-extra>Check an agreement</Link>}
         {here !== "data" && <Link href="/data" data-extra>The data</Link>}
         {here !== "survey" && <Link data-extra href="/survey">Tell your story</Link>}
+        {here !== "signin" && <SignInLink />}
       </nav>
     </header>
   );
