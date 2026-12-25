@@ -62,6 +62,7 @@ test("a confirmed address gets the exact PDF and what is in it", async () => {
   assert.ok(report.attachments[0].content.equals(pdf) && report.attachments[0].filename.endsWith(".pdf"));
   assert.match(report.text, /Hall, damp check \(Bubbling paint/);
   assert.ok(!report.html.includes("<img src=x>"));
+  assert.match(report.html, /<a class="t" href="http:\/\/localhost:3000\/verify" style="color:#f6ead6">/);
   for (const l of [code, report]) for (const [, file] of l.html.matchAll(/\/email\/([\w-]+\.\w+)/g)) assert.ok(existsSync(new URL(`../../web/public/email/${file}`, import.meta.url)), file);
   // What it said is gone, and asking again does not send it twice.
   assert.equal((await pg.query("SELECT data FROM report_mails")).rows[0].data, null);
