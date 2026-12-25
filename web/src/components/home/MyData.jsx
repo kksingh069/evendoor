@@ -2,6 +2,7 @@
 // Everything a person saved, in one file. Opens with a private link (the code after #),
 // or for whoever is signed in.
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { dataSource } from "@/lib/home/remote";
 import s from "./home.module.css";
 
@@ -38,11 +39,11 @@ export default function MyData() {
 
   const working = step && !step.finished;
   return (
-    <main className={s.verify}>
+    <main className="beside">
       {!homes && !error && <p role="status">Opening your homes</p>}
       {!homes && error && (
         error.code === "link_over" ? <><h1>This link no longer works</h1><p className={s.lead}>A link works for 48 hours, and a newer one replaces it. Reply to the email it came in and ask for a new one.</p></>
-          : error.code === "signed_out" ? <><h1>Sign in to download your data</h1><p className={s.lead}>Use the Google account you saved your homes with.</p><a className={`button ${s.open}`} href="/api/auth/google">Sign in</a></>
+          : error.code === "signed_out" ? <><h1>Sign in to download your data</h1><p className={s.lead}>Use the Google account you saved your homes with.</p><Link className={`button ${s.open}`} href="/sign-in">Sign in</Link></>
           : <><h1>We couldn&apos;t open your homes</h1><p className={s.lead}>Please check your internet and reload this page.</p></>
       )}
       {homes?.length === 0 && <><h1>Nothing is saved</h1><p className={s.lead}>There are no homes in this account.</p></>}

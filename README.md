@@ -74,4 +74,4 @@ Postgres (Neon), zod for checking input, Node's own test runner with PGlite.
 - [Edge cases, and the test for each](docs/edge-cases.md)
 - [API guide](docs/api.md)
 
-Evendoor explains; it does not give legal advice. MIT licence. Fonts: Anek Latin and Mukta (OFL).
+Evendoor explains; it does not give legal advice. MIT licence. Fonts: Rozha One and Alegreya Sans (OFL).

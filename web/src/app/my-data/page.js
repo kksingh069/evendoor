@@ -10,7 +10,7 @@ export const metadata = {
 
 export default function MyDataPage() {
   return (
-    <div className="sheet">
+    <div className="sheet" data-scene="open">
       <Bar />
       <MyData />
       <Foot />

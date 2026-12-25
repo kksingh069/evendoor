@@ -8,7 +8,7 @@ export const metadata = {
 
 export default function VerifyPage() {
   return (
-    <div className="sheet">
+    <div className="sheet" data-scene="desk">
       <Bar />
       <Verify />
       <Foot />

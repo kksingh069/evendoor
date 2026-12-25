@@ -30,7 +30,7 @@ async function prepareOffline() {
   const { active } = await navigator.serviceWorker.ready;
   await import("@/lib/home/pdf"); // the PDF maker too, or it would be missing in the flat
   const files = performance.getEntriesByType("resource").map((e) => new URL(e.name)).filter((u) => u.origin === location.origin && u.pathname.startsWith("/_next/static/")).map((u) => u.pathname);
-  active.postMessage({ type: "keep", files: [...new Set([...files, "/app/anek-bold.ttf", "/app/mukta.ttf", "/real/paper.webp"])] });
+  active.postMessage({ type: "keep", files: [...new Set([...files, "/app/rozha.ttf", "/app/alegreya.ttf", "/real/paper.webp", "/real/leaf.webp", "/real/wood.webp", "/real/scene-proof.webp", "/real/scene-proof-s.webp"])] });
 }
 
 export default function HomeApp() {
@@ -60,13 +60,16 @@ export default function HomeApp() {
   const photos = home ? data.photos.filter((p) => p.home === home.id) : [];
   const room = home?.rooms.find((r) => r.id === roomId);
 
+  const paper = data.loaded && !data.broken && (screen === "new" || home); // a form to fill in
+  const first = data.loaded && !data.broken && !paper && !homes.length;
+
   return (
-    <div className={`sheet ${s.app}`}>
+    <div className={`sheet ${s.app}`} data-scene={first ? "proof" : "wood"}>
       <header className="bar">
         <Brand />
         <Account data={data} />
       </header>
-      <main className={s.main}>
+      <main className={first ? "beside" : `${s.main} ${paper ? `leaf ${s.onPaper}` : ""}`}>
         {notice && <p className={s.notice} role="status">{notice} <button type="button" onClick={() => setNotice(null)}>Close</button></p>}
         {data.trouble && <p className={s.notice} role="alert">{data.trouble}</p>}
         {!data.loaded ? (
@@ -93,7 +96,7 @@ export default function HomeApp() {
 function List({ homes, photos, data, offlineReady }) {
   if (!homes.length) {
     return (
-      <section className={s.empty}>
+      <>
         <h1>Photograph your new home before you unpack</h1>
         <p className={s.lead}>Go room by room with a short checklist. You get a dated PDF that shows what was already broken, stained or damp.</p>
         <ol className={s.steps}>
@@ -103,7 +106,7 @@ function List({ homes, photos, data, offlineReady }) {
         </ol>
         <a href="#/new" className="button">Add your home</a>
         <p className={s.quiet}>{offlineReady ? "Ready to use without internet." : "Works without internet once this page has loaded."} No account needed.</p>
-      </section>
+      </>
     );
   }
   return (
@@ -133,8 +136,7 @@ function Account({ data }) {
   const [open, setOpen] = useState(false);
   const [sure, setSure] = useState(false);
   if (!data.me) {
-    // A plain link: signing in leaves this page for Google.
-    return data.canSignIn ? <a className={s.signin} href="/api/auth/google">Sign in</a> : <Link className={s.signin} href="/agreement">Check an agreement</Link>;
+    return data.canSignIn ? <Link className={s.signin} href="/sign-in">Sign in</Link> : <Link className={s.signin} href="/agreement">Check an agreement</Link>;
   }
   const words = { saving: data.left ? `Saving ${data.left} ${data.left === 1 ? "file" : "files"}` : "Saving", saved: "Safe copy saved", waiting: "Waiting for internet", trouble: "Not saved", idle: "" }[data.sync];
   return (

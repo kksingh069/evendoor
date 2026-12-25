@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 // Sign-in, the safe copy of homes and photos, and PDF seals. Google is a stand-in.
 import { test, before, beforeEach, after } from "node:test";
 import assert from "node:assert/strict";
@@ -258,6 +259,8 @@ test("the first sign-in sends a welcome, later ones a notice, and deleting says 
   await call("/auth/me", { cookie, method: "DELETE" });
   assert.deepEqual(letters.map((m) => m.subject), ["Welcome to Evendoor", "New sign-in to Evendoor", "Your Evendoor account is deleted"]);
   assert.ok(letters.every((m) => m.to === "ravi@example.com" && m.html.includes("/email/logo.png") && m.text.length > 100));
+  // Every picture an email points to is really on the website.
+  for (const m of letters) for (const [, file] of m.html.matchAll(/\/email\/([\w-]+\.\w+)/g)) assert.ok(existsSync(new URL(`../../web/public/email/${file}`, import.meta.url)), file);
 
   // Email is down: signing in still works.
   useMailForTests(() => { throw new Error("refused"); });

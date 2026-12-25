@@ -8,7 +8,7 @@ export const metadata = {
 
 export default function AgreementPage() {
   return (
-    <div className="sheet">
+    <div className="sheet" data-scene="wood">
       <Bar here="agreement" />
       <Check />
       <Foot />

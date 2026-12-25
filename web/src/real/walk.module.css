@@ -7,16 +7,16 @@
 .shade { position: absolute; inset: 0; opacity: var(--shade, 0); background: linear-gradient(90deg, rgba(13, 9, 7, 0.9), rgba(13, 9, 7, 0.72) 26%, transparent 56%); pointer-events: none; }
 
 .top { position: absolute; z-index: 3; inset: 0 0 auto; display: flex; align-items: center; gap: 28px; padding: 26px clamp(20px, 3.6vw, 60px); }
-.money { margin-left: auto; opacity: var(--money, 0); display: flex; align-items: baseline; gap: 12px; padding: 6px 16px 4px; background: rgba(13, 9, 7, 0.62); border-radius: 6px; }
-.money b { font: 700 26px/1.2 var(--head); font-variant-numeric: tabular-nums; min-width: 4.4em; text-align: right; }
-.money b[data-cut="yes"] { color: #ffb27a; }
+.money { margin-left: auto; opacity: var(--money, 0); display: flex; align-items: baseline; gap: 12px; padding: 6px 16px 4px; background: rgba(13, 9, 7, 0.62); border-radius: 3px; }
+.money b { font: 400 26px/1.2 var(--head); font-variant-numeric: tabular-nums; min-width: 4.4em; text-align: right; }
+.money b[data-cut="yes"] { color: var(--alert); }
 .skip { min-height: 44px; padding: 0; border: 0; background: none; font-weight: 600; text-decoration: underline; text-underline-offset: 0.2em; white-space: nowrap; text-shadow: 0 0 12px rgba(13, 9, 7, 0.9); }
 
 .words { position: absolute; z-index: 2; left: clamp(20px, 3.6vw, 60px); bottom: 10vh; width: min(34vw, 560px); opacity: 0; visibility: hidden; text-shadow: 0 1px 24px rgba(13, 9, 7, 0.55); }
 .page[data-mode="loading"] .words { opacity: 0 !important; }
-.words h1, .words h2 { font-family: var(--head); font-weight: 600; font-stretch: 88%; line-height: 0.95; letter-spacing: -0.022em; text-wrap: balance; }
-.words h1 { font-size: clamp(54px, min(7.1vw, 14vh), 132px); }
-.words h2 { font-size: clamp(42px, min(4.9vw, 10vh), 92px); }
+.words h1, .words h2 { font-family: var(--head); font-weight: 400; line-height: 0.98; letter-spacing: -0.008em; text-wrap: balance; }
+.words h1 { font-size: clamp(50px, min(6.1vw, 12.6vh), 116px); }
+.words h2 { font-size: clamp(40px, min(4.4vw, 9vh), 84px); }
 .words p { margin-top: 20px; font-size: clamp(18px, 1.35vw, 23px); line-height: 1.45; max-width: 25em; }
 .words .go, .words .small { font-weight: 600; }
 .words .small { font-size: 17px; font-weight: 400; }
@@ -25,19 +25,19 @@
 .clause { width: min(29vw, 480px); }
 .key, .lock { bottom: auto; top: 50%; transform: translateY(-50%); }
 .end { width: min(35vw, 600px); bottom: 17vh; }
-.end h2 { font-size: clamp(38px, min(4.2vw, 8.4vh), 80px); }
+.end h2 { font-size: clamp(36px, min(3.7vw, 7.6vh), 70px); }
 
 .field { display: block; margin-top: 22px; }
 .field > span:first-child { font-weight: 600; }
-.input { display: flex; align-items: center; gap: 8px; width: min(100%, 260px); margin-top: 6px; padding: 0 16px; border: 2px solid #f6ead6; border-radius: 6px; background: rgba(13, 9, 7, 0.6); font: 700 30px/1 var(--head); text-shadow: none; }
+.input { display: flex; align-items: center; gap: 8px; width: min(100%, 260px); margin-top: 6px; padding: 0 16px; border: 2px solid #f6ead6; border-radius: 3px; background: rgba(13, 9, 7, 0.6); font: 400 30px/1 var(--head); text-shadow: none; }
 .input input { width: 100%; min-height: 54px; padding: 8px 0 2px; border: 0; background: none; font: inherit; outline: none; }
 .input:focus-within { outline: 3px solid var(--brass); outline-offset: 2px; }
 
-.words .cut { margin-top: 10px; font: 700 clamp(30px, 3vw, 52px)/1 var(--head); color: #ffb27a; }
+.words .cut { margin-top: 10px; font: 400 clamp(30px, 3vw, 52px)/1 var(--head); color: var(--alert); }
 .words fieldset { margin-top: 24px; }
 .words legend { font: 600 18px/1.4 var(--body); letter-spacing: 0; }
 .pick { display: flex; gap: 10px; margin-top: 10px; }
-.pick button { min-height: 48px; padding: 8px 22px 5px; border: 2px solid #f6ead6; border-radius: 6px; background: rgba(13, 9, 7, 0.5); font: 600 20px/1 var(--head); }
+.pick button { min-height: 48px; padding: 8px 22px 5px; border: 2px solid #f6ead6; border-radius: 3px; background: rgba(13, 9, 7, 0.5); font: 800 20px/1 var(--label); }
 .pick button:hover { background: rgba(246, 234, 214, 0.18); }
 .pick button[aria-pressed="true"] { background: #f6ead6; color: #17100b; }
 .words .why { min-height: 6em; margin-top: 14px; font-size: 18px; }
@@ -53,8 +53,8 @@
   .money b { font-size: 22px; min-width: 0; }
   .skip { margin-left: auto; font-size: 16px; }
   .words, .key, .lock, .open, .clause, .end { inset: auto 20px max(7vh, 40px); top: auto; transform: none; width: auto; }
-  .words h1 { font-size: clamp(40px, 11.6vw, 84px); }
-  .words h2 { font-size: clamp(34px, 9.6vw, 72px); }
+  .words h1 { font-size: clamp(38px, 10.8vw, 80px); }
+  .words h2 { font-size: clamp(32px, 8.8vw, 68px); }
   .words p { margin-top: 12px; }
   .words .cut { font-size: 30px; }
   .words fieldset { margin-top: 12px; }

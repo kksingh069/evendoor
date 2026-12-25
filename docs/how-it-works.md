@@ -92,6 +92,8 @@ close up. The key, the door's swing and the photo are live 3D, so they move smoo
 `draw(u)` always gives the same picture for the same `u`. So scrolling back works, and nothing drifts.
 Frames are drawn only while something moves, so a still page uses no battery.
 
+**The other pages** use still photos from the same scene (`public/real/scene-*.webp`, with a `-s` copy for phones), the empty desk (`wood.webp`) and a sheet of paper (`leaf.webp`). A page picks its place with `data-scene`. The email pictures in `public/email` come from here too.
+
 **Loading:** the desk and key come first. The door and wall arrive while you look at them. Phones get smaller pictures.
 
 **Plain version:** people who ask for less motion, and devices without 3D, get the same story as a normal page with still pictures.

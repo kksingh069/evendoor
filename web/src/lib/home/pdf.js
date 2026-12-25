@@ -34,11 +34,11 @@ const PLAIN = /^[\u0020-\u017f\u2013\u2014\u2018\u2019\u201c\u201d\u2022\u2026\u
 
 export async function makePdf(home, photos, say = () => {}) {
   const doc = new jsPDF({ unit: "mm", format: "a4", compress: true });
-  const [anek, mukta] = await Promise.all([font("/app/anek-bold.ttf"), font("/app/mukta.ttf")]);
-  doc.addFileToVFS("anek.ttf", anek);
-  doc.addFont("anek.ttf", "Anek", "normal");
-  doc.addFileToVFS("mukta.ttf", mukta);
-  doc.addFont("mukta.ttf", "Mukta", "normal");
+  const [rozha, alegreya] = await Promise.all([font("/app/rozha.ttf"), font("/app/alegreya.ttf")]);
+  doc.addFileToVFS("rozha.ttf", rozha);
+  doc.addFont("rozha.ttf", "Rozha", "normal");
+  doc.addFileToVFS("alegreya.ttf", alegreya);
+  doc.addFont("alegreya.ttf", "Alegreya", "normal");
 
   let y = M;
   const room = (h) => {
@@ -54,7 +54,7 @@ export async function makePdf(home, photos, say = () => {}) {
     const px = size * 0.3528 * k;
     const canvas = document.createElement("canvas");
     let ctx = canvas.getContext("2d");
-    const css = `${px}px Mukta, "Noto Sans Devanagari", sans-serif`;
+    const css = `${px}px "Alegreya Sans", "Noto Sans Devanagari", sans-serif`;
     ctx.font = css;
     const lines = [];
     let line = "";
@@ -77,7 +77,7 @@ export async function makePdf(home, photos, say = () => {}) {
   // Writes text and returns its height.
   function write(text, x, at, { size = 10.5, colour = INK, head = false, width = W - M - x, align } = {}) {
     if (!PLAIN.test(text)) return drawn(text, x, at, size, colour, width);
-    doc.setFont(head ? "Anek" : "Mukta", "normal").setFontSize(size).setTextColor(...colour);
+    doc.setFont(head ? "Rozha" : "Alegreya", "normal").setFontSize(size).setTextColor(...colour);
     const lines = doc.splitTextToSize(text, width);
     doc.text(lines, x, at, { lineHeightFactor: 1.3, align });
     return lines.length * size * 0.3528 * 1.3;

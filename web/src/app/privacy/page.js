@@ -5,9 +5,9 @@ export const metadata = { title: "Privacy", description: "What Evendoor keeps fr
 
 export default function Privacy() {
   return (
-    <div className="sheet">
+    <div className="sheet" data-scene="wood">
       <Bar />
-      <main className={s.main}>
+      <main className={`leaf ${s.main}`}>
         <h1>What we keep, and what we never see</h1>
         <p className={s.lead}>The survey and the agreement check have no login. The survey never asks for your name, phone, email, address or landlord&apos;s name.</p>
         <h2>Your rent agreement</h2>

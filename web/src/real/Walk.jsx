@@ -126,7 +126,7 @@ export default function Walk({ base = "/real/" }) {
       try {
         const [{ loadWalk }, { default: Lenis }] = await Promise.all([import("./walkScene"), import("lenis"), document.fonts.ready]);
         if (gone) return;
-        const font = getComputedStyle(document.documentElement).getPropertyValue("--font-anek") || "sans-serif";
+        const font = getComputedStyle(document.documentElement).getPropertyValue("--font-rozha") || "sans-serif";
         scene = await loadWalk(canvas.current, { base, font, onReady: () => (dirty = true) });
         if (gone) return scene.dispose();
         const fit = () => {

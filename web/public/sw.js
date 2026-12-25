@@ -51,7 +51,7 @@ self.addEventListener("fetch", (e) => {
     return;
   }
   // Its files have the version in their name, so a kept copy is always right.
-  if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/app/") || url.pathname === "/real/paper.webp") {
+  if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/app/") || url.pathname.startsWith("/real/")) {
     e.respondWith(caches.open(CACHE).then((c) => c.match(url.pathname)).then((hit) => hit || fetch(e.request)));
   }
 });

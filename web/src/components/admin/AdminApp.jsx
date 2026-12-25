@@ -1,6 +1,7 @@
 "use client";
 // The admin area. The server decides who is an admin; this only draws what it sends.
 import { useEffect, useState, useSyncExternalStore } from "react";
+import Link from "next/link";
 import { Brand } from "@/components/Brand";
 import { me } from "@/lib/home/remote";
 import Overview from "./Overview";
@@ -23,8 +24,8 @@ export default function AdminApp() {
   const [tab, id] = route.split("/");
 
   return (
-    <div className="sheet">
-      <header className={`bar ${s.bar}`}>
+    <div className="sheet" data-scene={who?.admin ? "wood" : "signin"}>
+      <header className={`bar ${who?.admin ? s.bar : ""}`}>
         <Brand />
         {who?.admin && (
           <nav aria-label="Admin">
@@ -32,9 +33,9 @@ export default function AdminApp() {
           </nav>
         )}
       </header>
-      <main className={s.main}>
+      <main className={who?.admin ? `leaf ${s.main}` : "beside"}>
         {who === undefined ? <p role="status">Checking your account</p>
-          : !who ? <Closed title="Sign in first"><p>Use the Google account that is allowed to manage Evendoor. Then open this page again.</p><a className="button" href="/api/auth/google">Sign in</a></Closed>
+          : !who ? <Closed title="Sign in first"><p>Use the Google account that is allowed to manage Evendoor. Then open this page again.</p><Link className="button" href="/sign-in">Sign in</Link></Closed>
           : !who.admin ? <Closed title="This page is not for your account"><p>You are signed in as {who.email}.</p><a className="button" href="/app">Go to My homes</a></Closed>
           : tab === "people" && id ? <Person key={id} id={id} />
           : tab === "people" ? <People key={query} query={query} />
@@ -47,5 +48,5 @@ export default function AdminApp() {
 }
 
 function Closed({ title, children }) {
-  return <section className={s.closed}><h1>{title}</h1>{children}</section>;
+  return <><h1>{title}</h1><div className={s.closed}>{children}</div></>;
 }

@@ -1,35 +1,16 @@
 import localFont from "next/font/local";
 import "./globals.css";
 
-// Anek and Mukta, both by Ek Type (Mumbai), open licence. The "ext" files hold the ₹ sign.
-const anek = localFont({
-  src: "../fonts/anek-latin.woff2",
-  variable: "--font-anek",
-  weight: "100 800",
-  declarations: [{ prop: "font-stretch", value: "75% 125%" }],
-});
-const anekExt = localFont({
-  src: "../fonts/anek-latin-ext.woff2",
-  variable: "--font-anek-ext",
-  weight: "100 800",
-  declarations: [{ prop: "font-stretch", value: "75% 125%" }],
-  adjustFontFallback: false,
-});
-const mukta = localFont({
+// Rozha One for headlines and Alegreya Sans for everything else. See fonts/README.md.
+const rozha = localFont({ src: "../fonts/rozha-one.woff2", variable: "--font-rozha", weight: "400" });
+const alegreya = localFont({
   src: [
-    { path: "../fonts/mukta-latin-400-normal.woff2", weight: "400" },
-    { path: "../fonts/mukta-latin-600-normal.woff2", weight: "600" },
+    { path: "../fonts/alegreya-sans-regular.woff2", weight: "400" },
+    { path: "../fonts/alegreya-sans-bold.woff2", weight: "600 700" },
+    { path: "../fonts/alegreya-sans-extrabold.woff2", weight: "800" },
   ],
-  variable: "--font-mukta",
-});
-const muktaExt = localFont({
-  src: [
-    { path: "../fonts/mukta-latin-ext-400-normal.woff2", weight: "400" },
-    { path: "../fonts/mukta-latin-ext-600-normal.woff2", weight: "600" },
-  ],
-  variable: "--font-mukta-ext",
-  adjustFontFallback: false,
-  preload: false,
+  variable: "--font-alegreya",
+  declarations: [{ prop: "size-adjust", value: "109%" }], // its small letters are low
 });
 
 export const metadata = {
@@ -40,7 +21,7 @@ export const viewport = { themeColor: "#0d0907" };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${anek.variable} ${anekExt.variable} ${mukta.variable} ${muktaExt.variable}`}>
+    <html lang="en" className={`${rozha.variable} ${alegreya.variable}`}>
       {/* suppressHydrationWarning: browser extensions add attributes to <body> */}
       <body suppressHydrationWarning>{children}</body>
     </html>

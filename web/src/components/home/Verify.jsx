@@ -22,10 +22,10 @@ export default function Verify() {
   }
 
   return (
-    <main className={s.verify} onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); check(e.dataTransfer.files[0]); }}>
+    <main className="beside" onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); check(e.dataTransfer.files[0]); }}>
       <h1>Was this report changed?</h1>
       <p className={s.lead}>Choose the PDF you received. If even one letter or photo was changed after it was made, you will see it here.</p>
-      <label className={`button ${s.file}`}>
+      <label className={`button ${s.file} ${s.choose}`}>
         Choose the PDF
         <input type="file" accept="application/pdf,.pdf" onChange={(e) => { check(e.target.files[0]); e.target.value = ""; }} />
       </label>

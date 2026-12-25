@@ -8,7 +8,7 @@ export const metadata = {
 
 export default function SurveyPage() {
   return (
-    <div className="sheet">
+    <div className="sheet" data-scene="wood">
       <Bar here="survey" />
       <Survey />
       <Foot />

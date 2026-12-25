@@ -22,7 +22,7 @@ export default async function DataPage() {
   const stats = await getStats().catch(() => null);
 
   return (
-    <div className="sheet">
+    <div className="sheet" data-scene="sun">
       <Bar here="data" />
       <main className={s.main}>
         <section className={s.top}>

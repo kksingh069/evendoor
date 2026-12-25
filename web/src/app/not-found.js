@@ -1,15 +1,15 @@
 import Link from "next/link";
-import { Bar, Foot } from "@/components/Brand";
+import { Bar } from "@/components/Brand";
 
 export default function NotFound() {
   return (
-    <div className="sheet">
+    <div className="sheet" data-scene="open">
       <Bar />
-      <main style={{ padding: "8vh clamp(18px, 4vw, 56px) 80px" }}>
-        <h1 style={{ fontSize: "clamp(40px, 7vw, 88px)", marginBottom: 24 }}>This door doesn&apos;t open</h1>
+      <main className="beside">
+        <h1>There is no room here</h1>
+        <p style={{ margin: "16px 0 26px" }}>The address may be old or mistyped.</p>
         <Link href="/" className="button">Go to the start</Link>
       </main>
-      <Foot />
     </div>
   );
 }

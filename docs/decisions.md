@@ -14,6 +14,10 @@
 
 **Pictures from Blender, movement in the browser.** Fully live 3D can't do this light on a normal laptop. A video can't use the visitor's own deposit, and feels stuck when scrolled slowly. Mixing the two gives soft light and smooth movement.
 
+**Every page stands in the walk.** At first only the home page had the photos, and the other pages were flat black with a yellow button, like any template. Now each page is somewhere in the same story: sign-in is the key in the lock, the first app screen is a photo on the wall, and every form is a sheet of paper on the desk. The paper is only a set of colours (`.leaf` in `globals.css`), so one component works on wood and on paper.
+
+**Rozha One and Alegreya Sans.** The old pair was clean but could belong to any website. Rozha One is an Indian poster letter that sits well next to a printed agreement. Alegreya Sans has pen-like shapes and stays easy to read when small.
+
 **Only our own pictures.** No Pinterest photos: they belong to other people. No AI pictures: they can look off, and we can't easily change one detail. Every picture here can be made again from the scripts in `art/`.
 
 **Plain Three.js, not React Three Fiber or GSAP.** The scene is one function of one number, so React has nothing to manage inside it. This means two fewer libraries to load and learn.
@@ -57,5 +61,7 @@
 **The ZIP is made in the person's browser.** Our server only hands over one file at a time, which keeps it inside Vercel's free limits. Each file is checked against its fingerprint before it goes in.
 
 **One layout for every email.** `lib/emails.js` says what each email says, `lib/mailLayout.js` says how it looks and escapes everything. HTML and plain text come from the same words, so they can't drift apart. Mail apps ignore modern CSS, so it uses tables and inline styles.
+
+**Emails are dark by themselves.** Gmail never tells an email whether the reader uses dark mode, so an email can't switch there. It has to choose. Evendoor is a dark brand, so the email is dark, and apps that do tell (like Apple Mail) get a light version in light mode. The headline is drawn in the picture, because mail apps can't load our font; with pictures off, the same words show as text.
 
 **A sign-in email each time.** Sessions last 60 days, so this is rare for a normal person, and it is the one email that tells them if someone else got in. Email never holds up a sign-in: the page opens first, and a failed email is only logged.
