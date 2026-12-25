@@ -58,6 +58,7 @@ Tests: `npm test` inside `api`, and `npm test` inside `web`
 5. Open `<api address>/health`, then send one real report.
 6. **Optional, for signing in:** in project 1 open Storage, create a **private Blob** store and connect it. Then make a Google sign-in client (Web application) with the redirect address `<website>/api/auth/google/callback`, and add `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` to project 1. Without this step the Sign in link is hidden and everything else works.
 7. **Optional, for the admin area:** add `ADMIN_EMAILS` to project 1 with your Google email (more than one: put commas between them). Sign in, then open `/admin`. Empty means nobody gets in.
+8. **Optional, for sending email:** add `GMAIL_USER` and `GMAIL_APP_PASSWORD` (a Google app password, not the real one) to project 1. Then "give data back" links are emailed by themselves.
 
 Secrets go only into `.env` and Vercel, never into the code.
 

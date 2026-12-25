@@ -102,7 +102,7 @@ Only for the emails in `ADMIN_EMAILS`. Everyone else gets `404`. Changes must co
 | `DELETE /v1/admin/people/:id/notes/:note` | Deletes a note |
 | `PUT /v1/admin/people/:id/follow-up` | `{ "on": "2027-01-05" }`, or `null` to clear |
 | `POST /v1/admin/people/:id/sign-out` | Ends all their sessions |
-| `POST /v1/admin/people/:id/data-link` | `{ "url": "…", "expires_at": "…" }`. A private link for 48 hours. The old one stops |
+| `POST /v1/admin/people/:id/data-link` | Emails the person a private link for 48 hours. The old one stops. `{ "sent": true, "expires_at": "…" }`, or `sent: false` with the `url` when email is not set up or fails |
 | `DELETE /v1/admin/people/:id/data-link` | Stops the link |
 | `DELETE /v1/admin/people/:id` | `{ "email": "…" }` must match. Deletes the account, homes, photos and papers |
 | `GET /v1/admin/answers` | Survey answers, 50 a page |

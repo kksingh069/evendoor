@@ -9,6 +9,7 @@ const { setClientForTests } = await import("../src/db.js");
 const { config } = await import("../src/config.js");
 const { useMemoryStore } = await import("../src/lib/store.js");
 const { createApp } = await import("../src/app.js");
+const { useMailForTests } = await import("../src/lib/mail.js");
 const users = await import("../src/models/users.js");
 
 const files = useMemoryStore();
@@ -169,4 +170,27 @@ test("a data link gives one person their own files back, and nothing else", asyn
   await admin(`/people/${ashaId}/data-link`, { method: "DELETE" });
   assert.equal((await open("", "")).status, 404);
   assert.equal((await admin(`/people/${ashaId}/data-link`, { method: "POST", cookie: asha })).status, 404);
+});
+
+test("the data link is emailed to the person, and the admin doesn't see it", async () => {
+  await fillHome();
+  const letters = [];
+  useMailForTests((m) => letters.push(m));
+  const { body } = await admin(`/people/${ashaId}/data-link`, { method: "POST" });
+  assert.deepEqual([body.sent, body.url], [true, undefined]);
+  assert.deepEqual([letters[0].to, letters[0].from.name], ["asha@example.com", "Evendoor"]);
+  const token = /my-data#([\w-]{43})/.exec(letters[0].text)[1];
+  assert.equal((await fetch(`${base}/v1/my-data`, { headers: { authorization: `Bearer ${token}` } })).status, 200);
+
+  // A name can't put its own HTML into the email.
+  await pg.query("UPDATE users SET name = '<img/src=x> Rao' WHERE id = $1", [ashaId]);
+  await admin(`/people/${ashaId}/data-link`, { method: "POST" });
+  assert.doesNotMatch(letters[1].html, /<img/);
+
+  // Gmail says no: the admin still gets a link to send by hand.
+  useMailForTests(() => { throw new Error("refused"); });
+  const failed = (await admin(`/people/${ashaId}/data-link`, { method: "POST" })).body;
+  assert.equal(failed.sent, false);
+  assert.match(failed.url, /my-data#/);
+  useMailForTests(null);
 });

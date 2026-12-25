@@ -19,7 +19,7 @@ export default function Privacy() {
           <li><b>What the person who runs Evendoor can see:</b> your name, email, when you joined and last came, the name and type of each home, and how many checks, photos and papers it has. We may keep a short note, for example that you asked for help. We don&apos;t open your photos, your papers or what you wrote about the rooms.</li>
           <li><b>The date on a PDF:</b> we receive only the PDF&apos;s fingerprint, a code that can&apos;t be turned back into the PDF, and keep the time.</li>
           <li><b>Deleting:</b> deleting a home or your account also deletes its photos and papers from our storage. The fingerprint stays, because it says nothing about you.</li>
-          <li><b>Getting your data back:</b> sign in and choose “Download my data”. If you can&apos;t open your Google account any more, we can send a private link to that same email. It works for 48 hours.</li>
+          <li><b>Getting your data back:</b> sign in and choose “Download my data”. If you can&apos;t open your Google account any more, write to <a href="mailto:my.kk.works@gmail.com">my.kk.works@gmail.com</a> from the same email. We then send that email a private link that works for 48 hours.</li>
         </ul>
         <p>Before you send the PDF, look through the photos for people, papers or valuables that should not be shared.</p>
         <h2>What we keep from the survey</h2>
@@ -33,6 +33,8 @@ export default function Privacy() {
         <p>Your internet address is turned into a scrambled code that changes every day. We use it to count reports from one connection. It is not saved with your report and is deleted when a new day&apos;s reports start coming in.</p>
         <h2>In your browser</h2>
         <p>Your unfinished answers stay in this browser tab until you send them or close the tab. We use no advertising or tracking cookies. Signing in uses one cookie, only to keep you signed in.</p>
+        <h2>Questions</h2>
+        <p>Write to <a href="mailto:my.kk.works@gmail.com">my.kk.works@gmail.com</a>.</p>
         <h2>Deleting a report</h2>
         <p>Because a report has no name on it, we can&apos;t find yours later to delete it. Please send only what you are happy to share.</p>
       </main>

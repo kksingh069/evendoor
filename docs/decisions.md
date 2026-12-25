@@ -50,7 +50,7 @@
 
 **Every admin change is written down.** `admin_log` keeps what was done, to which account number and when. It holds no name or email of the person, so it can stay after an account is deleted.
 
-**Giving data back without opening it.** People will lose phones and Google accounts. The easy answer is an admin who can open everything, but then one stolen admin login opens every client's Aadhaar and PAN. So the admin makes a link and sends it to the person's own email. It works for 48 hours, only reads, belongs to one person, and is written in the activity list. The admin could still open the link, so this is not a lock against the admin. It makes opening someone's files a deliberate step that leaves a record.
+**Giving data back without opening it.** People will lose phones and Google accounts. The easy answer is an admin who can open everything, but then one stolen admin login opens every client's Aadhaar and PAN. So the admin presses a button, and Evendoor emails a link to the person's own address. It works for 48 hours, only reads, belongs to one person, and is written in the activity list. The admin never sees the link, unless email is down and it has to be sent by hand. Whoever holds the database can still get in, so this is not a lock against the owner. It makes opening someone's files a deliberate step that leaves a record.
 
 **The code sits after `#` in the link.** Browsers never send that part to a server, so it can't end up in our logs or anyone else's.
 

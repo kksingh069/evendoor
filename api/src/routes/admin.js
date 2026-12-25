@@ -8,7 +8,7 @@
 //   DELETE /v1/admin/people/:id/notes/:note
 //   PUT    /v1/admin/people/:id/follow-up      { on: "2026-12-30" or null }
 //   POST   /v1/admin/people/:id/sign-out       → signs them out on every device
-//   POST   /v1/admin/people/:id/data-link      → { url }  a private link with their own data, for 48 hours
+//   POST   /v1/admin/people/:id/data-link      → emails them a private link to their own data, for 48 hours
 //   DELETE /v1/admin/people/:id/data-link      → stops the link
 //   DELETE /v1/admin/people/:id                { email }  must match, so a slip deletes nobody
 //   GET    /v1/admin/answers?page=1            → survey answers
@@ -18,6 +18,7 @@ import { Router } from "express";
 import { z } from "zod";
 import { config } from "../config.js";
 import { HttpError, validate } from "../lib/http.js";
+import { mailReady, sendMail } from "../lib/mail.js";
 import { photoStore } from "../lib/store.js";
 import { requireAdmin, sameOrigin } from "../middleware/auth.js";
 import { filesOf } from "./homes.js";
@@ -48,6 +49,17 @@ async function find(id) {
   if (!person) throw missing();
   return person;
 }
+const dataLetter = (p, url) => ({
+  to: p.email,
+  subject: "Your Evendoor data",
+  lines: [
+    `Hello${p.name ? ` ${p.name.split(" ")[0]}` : ""},`,
+    "You asked for the data you saved in Evendoor. The link below lets you download your photos, papers and notes in one file.",
+    "It works for 48 hours. Please don't forward it, because anyone with the link can open your files.",
+    "If you didn't ask for this, please reply and tell us.",
+  ],
+  button: { label: "Download my data", url },
+});
 const note = (req, action, about) => admin.log(req.user.email, action, about);
 
 adminRouter.get("/overview", async (_req, res) => {
@@ -97,13 +109,16 @@ adminRouter.post("/people/:id/sign-out", async (req, res) => {
   res.status(204).end();
 });
 
-// The admin passes the link on; the person downloads their own files with it.
+// The link goes straight to the person's own email, so the admin never sees it. Only when
+// email is not set up, or Gmail refuses, does the admin get the link to pass on by hand.
 adminRouter.post("/people/:id/data-link", async (req, res) => {
-  await find(req.params.id);
+  const person = await find(req.params.id);
   const { token, expires_at } = await links.create(req.params.id, config.dataLinkHours);
-  await note(req, "Made a data link", `Person ${req.params.id}`);
   // After #, so browsers never send it to any server as part of the address.
-  res.status(201).json({ url: `${config.webUrl}/my-data#${token}`, expires_at });
+  const url = `${config.webUrl}/my-data#${token}`;
+  const sent = mailReady() && (await sendMail(dataLetter(person, url)).then(() => true, (err) => (console.error("Email failed:", err.message), false)));
+  await note(req, sent ? "Emailed a data link" : "Made a data link", `Person ${req.params.id}`);
+  res.status(201).json({ sent, expires_at, ...(!sent && { url }) });
 });
 adminRouter.delete("/people/:id/data-link", async (req, res) => {
   await links.remove(req.params.id);

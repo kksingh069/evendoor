@@ -127,7 +127,7 @@ Older days are deleted when a new day's first report arrives.
 ## Giving data back
 
 1. Someone writes from their registered email: "I can't open my Google account."
-2. The admin opens that person and presses "Make a private link", then "Write the email".
+2. The admin opens that person and presses "Email them a private link". Evendoor sends it from our Gmail address, and the admin never sees the link.
 3. The person opens `/my-data#code` and gets one ZIP: a folder per home with photos, papers and `Notes.txt`.
 4. The admin sees when the link was first opened, and can stop it.
 
