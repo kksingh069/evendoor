@@ -18,6 +18,7 @@ import { Router } from "express";
 import { z } from "zod";
 import { config } from "../config.js";
 import { HttpError, validate } from "../lib/http.js";
+import * as emails from "../lib/emails.js";
 import { mailReady, sendMail } from "../lib/mail.js";
 import { photoStore } from "../lib/store.js";
 import { requireAdmin, sameOrigin } from "../middleware/auth.js";
@@ -49,17 +50,6 @@ async function find(id) {
   if (!person) throw missing();
   return person;
 }
-const dataLetter = (p, url) => ({
-  to: p.email,
-  subject: "Your Evendoor data",
-  lines: [
-    `Hello${p.name ? ` ${p.name.split(" ")[0]}` : ""},`,
-    "You asked for the data you saved in Evendoor. The link below lets you download your photos, papers and notes in one file.",
-    "It works for 48 hours. Please don't forward it, because anyone with the link can open your files.",
-    "If you didn't ask for this, please reply and tell us.",
-  ],
-  button: { label: "Download my data", url },
-});
 const note = (req, action, about) => admin.log(req.user.email, action, about);
 
 adminRouter.get("/overview", async (_req, res) => {
@@ -116,7 +106,7 @@ adminRouter.post("/people/:id/data-link", async (req, res) => {
   const { token, expires_at } = await links.create(req.params.id, config.dataLinkHours);
   // After #, so browsers never send it to any server as part of the address.
   const url = `${config.webUrl}/my-data#${token}`;
-  const sent = mailReady() && (await sendMail(dataLetter(person, url)).then(() => true, (err) => (console.error("Email failed:", err.message), false)));
+  const sent = mailReady() && (await sendMail(emails.dataLink(person, url)).then(() => true, (err) => (console.error("Email failed:", err.message), false)));
   await note(req, sent ? "Emailed a data link" : "Made a data link", `Person ${req.params.id}`);
   res.status(201).json({ sent, expires_at, ...(!sent && { url }) });
 });

@@ -8,7 +8,9 @@
 import { Router } from "express";
 import { config } from "../config.js";
 import { randomToken, safeEqual } from "../lib/crypto.js";
+import * as emails from "../lib/emails.js";
 import { readCookie } from "../lib/http.js";
+import { sendLater } from "../lib/mail.js";
 import { authorizeUrl, fetchPerson } from "../lib/google.js";
 import { photoStore } from "../lib/store.js";
 import { isAdmin, requireUser, sameOrigin } from "../middleware/auth.js";
@@ -47,8 +49,9 @@ authRouter.get("/google/callback", async (req, res) => {
   if (error) return res.redirect(302, `${APP}?signin=cancelled`);
   if (typeof code !== "string" || !state || !verifier || !safeEqual(req.query.state, state)) return res.redirect(302, `${APP}?signin=expired`);
   try {
-    const userId = await users.signIn(await fetchPerson(code, verifier));
-    res.cookie(config.session.cookie, await users.startSession(userId, config.session.days), cookie(config.session.days * 86_400_000));
+    const user = await users.signIn(await fetchPerson(code, verifier));
+    res.cookie(config.session.cookie, await users.startSession(user.id, config.session.days), cookie(config.session.days * 86_400_000));
+    sendLater(user.is_new ? emails.welcome(user) : emails.signedIn(user, { userAgent: req.headers["user-agent"] }));
     res.redirect(302, `${APP}?signin=done`);
   } catch (err) {
     console.error("Google sign-in failed:", err.message);
@@ -71,6 +74,7 @@ authRouter.post("/logout", sameOrigin, async (req, res) => {
 authRouter.delete("/me", sameOrigin, requireUser, async (req, res) => {
   await photoStore.remove(await filesOf(req.user.id));
   await users.remove(req.user.id);
+  sendLater(emails.accountDeleted(req.user));
   res.clearCookie(config.session.cookie, { path: "/" });
   res.status(204).end();
 });

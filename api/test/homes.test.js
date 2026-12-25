@@ -10,6 +10,7 @@ delete process.env.DATABASE_URL;
 const { setClientForTests } = await import("../src/db.js");
 const { config } = await import("../src/config.js");
 const { useMemoryStore } = await import("../src/lib/store.js");
+const { useMailForTests } = await import("../src/lib/mail.js");
 const { createApp } = await import("../src/app.js");
 
 const WEB = config.webUrl;
@@ -247,4 +248,19 @@ test("one connection can't seal without end, and that doesn't use up its survey 
   for (let i = 0; i <= config.sealsPerDay; i++) last = await call("/v1/seals", { method: "POST", body: { sha256: sha(`file ${i}`) } });
   assert.equal(last.status, 429);
   assert.equal((await pg.query("SELECT 1 FROM daily_limits")).rows.length, 1);
+});
+
+test("the first sign-in sends a welcome, later ones a notice, and deleting says goodbye", async () => {
+  const letters = [];
+  useMailForTests((m) => letters.push(m));
+  await signIn("ravi");
+  const { cookie } = await signIn("ravi");
+  await call("/auth/me", { cookie, method: "DELETE" });
+  assert.deepEqual(letters.map((m) => m.subject), ["Welcome to Evendoor", "New sign-in to Evendoor", "Your Evendoor account is deleted"]);
+  assert.ok(letters.every((m) => m.to === "ravi@example.com" && m.html.includes("/email/logo.png") && m.text.length > 100));
+
+  // Email is down: signing in still works.
+  useMailForTests(() => { throw new Error("refused"); });
+  assert.match((await signIn("ravi")).to, /signin=done/);
+  useMailForTests(null);
 });

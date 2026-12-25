@@ -6,8 +6,8 @@ export async function signIn({ googleId, email, name }) {
   const [user] = await sql`
     INSERT INTO users (google_id, email, name) VALUES (${googleId}, ${email}, ${name})
     ON CONFLICT (google_id) DO UPDATE SET email = EXCLUDED.email, name = EXCLUDED.name
-    RETURNING id`;
-  return user.id;
+    RETURNING id, email, name, (xmax = 0) AS is_new`; // xmax is 0 only for a row that was just added
+  return user;
 }
 
 // Returns the token for the cookie. Only its hash is stored.

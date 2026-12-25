@@ -30,8 +30,8 @@ after(() => server.close());
 beforeEach(async () => {
   await pg.exec("TRUNCATE users, homes, photos, papers, sessions, storage_use, reports, admin_log, admin_notes CASCADE");
   files.clear();
-  boss = await users.startSession(await users.signIn({ googleId: "1", email: "Boss@example.com", name: "Boss" }), 1);
-  ashaId = String(await users.signIn({ googleId: "2", email: "asha@example.com", name: "Asha Rao" }));
+  boss = await users.startSession((await users.signIn({ googleId: "1", email: "Boss@example.com", name: "Boss" })).id, 1);
+  ashaId = String((await users.signIn({ googleId: "2", email: "asha@example.com", name: "Asha Rao" })).id);
   asha = await users.startSession(ashaId, 1);
 });
 
@@ -185,7 +185,7 @@ test("the data link is emailed to the person, and the admin doesn't see it", asy
   // A name can't put its own HTML into the email.
   await pg.query("UPDATE users SET name = '<img/src=x> Rao' WHERE id = $1", [ashaId]);
   await admin(`/people/${ashaId}/data-link`, { method: "POST" });
-  assert.doesNotMatch(letters[1].html, /<img/);
+  assert.doesNotMatch(letters[1].html, /<img\/src/);
 
   // Gmail says no: the admin still gets a link to send by hand.
   useMailForTests(() => { throw new Error("refused"); });

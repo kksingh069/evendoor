@@ -55,3 +55,7 @@
 **The code sits after `#` in the link.** Browsers never send that part to a server, so it can't end up in our logs or anyone else's.
 
 **The ZIP is made in the person's browser.** Our server only hands over one file at a time, which keeps it inside Vercel's free limits. Each file is checked against its fingerprint before it goes in.
+
+**One layout for every email.** `lib/emails.js` says what each email says, `lib/mailLayout.js` says how it looks and escapes everything. HTML and plain text come from the same words, so they can't drift apart. Mail apps ignore modern CSS, so it uses tables and inline styles.
+
+**A sign-in email each time.** Sessions last 60 days, so this is rare for a normal person, and it is the one email that tells them if someone else got in. Email never holds up a sign-in: the page opens first, and a failed email is only logged.
