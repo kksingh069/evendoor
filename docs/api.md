@@ -88,3 +88,23 @@ All need the session cookie. Changes must come from our own website (`Origin` is
 | `DELETE /v1/homes/:id/papers/:paper` | Deletes it |
 
 Main errors: `signed_out` (401), `bad_origin` (403), `changed`, `not_a_photo` (400), `too_many_homes`, `too_many_photos` (409), `storage_full` (507).
+
+## Admin
+
+Only for the emails in `ADMIN_EMAILS`. Everyone else gets `404`. Changes must come from our own website and are written to the activity list.
+
+| Route | What it does |
+|---|---|
+| `GET /v1/admin/overview` | Totals, stages, limits and follow-ups that are due |
+| `GET /v1/admin/people` | 50 a page. `q` (name or email), `stage` (`joined`, `home`, `photos`, `report`), `due=1`, `page` |
+| `GET /v1/admin/people/:id` | One person: homes with counts, notes, devices |
+| `POST /v1/admin/people/:id/notes` | `{ "body": "…" }`, up to 1,000 letters |
+| `DELETE /v1/admin/people/:id/notes/:note` | Deletes a note |
+| `PUT /v1/admin/people/:id/follow-up` | `{ "on": "2027-01-05" }`, or `null` to clear |
+| `POST /v1/admin/people/:id/sign-out` | Ends all their sessions |
+| `DELETE /v1/admin/people/:id` | `{ "email": "…" }` must match. Deletes the account, homes, photos and papers |
+| `GET /v1/admin/answers` | Survey answers, 50 a page |
+| `PUT /v1/admin/answers/:id` | `{ "hidden": true }` takes it out of the public numbers |
+| `GET /v1/admin/log` | The last 100 changes |
+
+`GET /auth/me` also has `"admin": true` for an admin.

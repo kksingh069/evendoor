@@ -143,6 +143,7 @@ function Account({ data }) {
       {open && (
         <div className={s.menu}>
           <p>{data.me.email}</p>
+          {data.me.admin && <p><Link href="/admin">Open admin</Link></p>}
           <button type="button" onClick={() => { setOpen(false); store.signOut(); }}>Sign out</button>
           {sure ? (
             <button type="button" data-bad onClick={() => { setOpen(false); store.deleteAccount(); }}>Yes, delete my account and safe copy</button>

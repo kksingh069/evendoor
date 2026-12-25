@@ -103,3 +103,23 @@ How the pictures are made: [`art/README.md`](../art/README.md).
 `reports` holds one row per answer, with no name, contact or IP address. `hidden` takes a fake report out
 of every number without deleting it. `homes` and `photos` belong to a user and have no link to `reports`: survey answers stay anonymous. `seals` holds only fingerprints and times. `daily_limits` holds a scrambled code and a count for today.
 Older days are deleted when a new day's first report arrives.
+
+## The admin area
+
+`/admin` is one page with `#` screens, like `/app`. The page itself holds no data, so opening it tells a stranger nothing.
+
+```
+/admin ── /api/v1/admin/… ──▶ sameOrigin ─▶ requireAdmin ─▶ query ─▶ answer
+                                              │                └▶ a change? also one row in admin_log
+                     email in ADMIN_EMAILS? ──┘ no → 404
+```
+
+| Screen | What it is for |
+|---|---|
+| Overview | Whom to contact today, where people stopped, storage and upload limits |
+| People | Search, filter by progress or by a due follow-up |
+| One person | Homes and counts, private notes, a follow-up date, sign out everywhere, delete the account |
+| Survey answers | Hide a fake answer from the public numbers, or bring it back |
+| Activity | The last 100 admin changes |
+
+**Progress is worked out, not saved.** Has a report PDF, else has photos, else has a home, else only signed in. So it can never be out of date.

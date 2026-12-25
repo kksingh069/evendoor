@@ -11,7 +11,7 @@ import { randomToken, safeEqual } from "../lib/crypto.js";
 import { readCookie } from "../lib/http.js";
 import { authorizeUrl, fetchPerson } from "../lib/google.js";
 import { photoStore } from "../lib/store.js";
-import { requireUser, sameOrigin } from "../middleware/auth.js";
+import { isAdmin, requireUser, sameOrigin } from "../middleware/auth.js";
 import { filesOf } from "./homes.js";
 import * as users from "../models/users.js";
 
@@ -58,7 +58,8 @@ authRouter.get("/google/callback", async (req, res) => {
 
 authRouter.get("/me", async (req, res) => {
   const user = ready() ? await users.bySession(readCookie(req, config.session.cookie)) : null;
-  res.set("Cache-Control", "no-store").json({ ready: ready(), user: user && { name: user.name, email: user.email } });
+  if (user) await users.seen(user.id);
+  res.set("Cache-Control", "no-store").json({ ready: ready(), user: user && { name: user.name, email: user.email, ...(isAdmin(user) && { admin: true }) } });
 });
 
 authRouter.post("/logout", sameOrigin, async (req, res) => {

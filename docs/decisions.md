@@ -43,3 +43,9 @@
 **One page for the whole app part.** Several pages would each need to be kept for offline use, and one missing file would break the app in the flat.
 
 **No AI damage finder.** People know what is broken when they look at it. The checklist tells them where to look.
+
+**The admin can manage people, but not open their files.** The admin area shows who signed in, how far they got and how much space they use. It never sends photos, paper names, notes on rooms or the landlord's name. Rent agreements hold Aadhaar and PAN numbers, and helping someone doesn't need them. The privacy page says exactly what the admin sees.
+
+**The admin list is a setting, not a column.** `ADMIN_EMAILS` lives in Vercel. If it were a column in the database, one bad query could make somebody an admin. Everyone else gets "this route does not exist", so the area doesn't advertise itself.
+
+**Every admin change is written down.** `admin_log` keeps what was done, to which account number and when. It holds no name or email of the person, so it can stay after an account is deleted.

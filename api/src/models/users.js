@@ -26,6 +26,9 @@ export async function bySession(token) {
   return user ?? null;
 }
 
+// At most one write an hour per person.
+export const seen = (id) => sql`UPDATE users SET last_seen_at = now() WHERE id = ${id} AND (last_seen_at IS NULL OR last_seen_at < now() - interval '1 hour')`;
+
 export const endSession = (token) => sql`DELETE FROM sessions WHERE token_hash = ${sha256(token || "")}`;
 
 // Homes, photos and sessions go with it (ON DELETE CASCADE).

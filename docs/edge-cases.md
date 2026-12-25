@@ -85,3 +85,18 @@ Survey tests are in `api/test/survey.test.js`, sign-in, photo and seal tests in 
 
 - One person can still send several false reports from different networks. We can hide them, not prevent them.
 - There is no screen yet for hiding a report. It is one SQL line: `update reports set hidden = true where id = ...`
+
+## The admin area
+
+Tests are in `api/test/admin.test.js`.
+
+| Case | What happens | Test |
+|---|---|---|
+| Signed in, but not an admin | Every admin route says it does not exist | `only the admin gets in` |
+| `ADMIN_EMAILS` is empty | Nobody is an admin | `only the admin gets in` |
+| Another website uses the admin's login | Refused | `another website can't use the admin's login` |
+| Admin asks for someone's photo or paper | Not found, like for anyone else | `a person's page shows progress` |
+| `%` typed in the search | A plain sign, not "match everything" | `search and stage filters` |
+| Delete pressed by mistake | The email must be typed, and checked again by the server | `deleting needs the right email` |
+| Admin deletes their own account here | Refused, so nobody locks themselves out by a slip | `deleting needs the right email` |
+| Typing fast in the search | Only the newest answer is shown | Browser |

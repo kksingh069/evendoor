@@ -9,6 +9,15 @@ export async function requireUser(req, _res, next) {
   next();
 }
 
+export const isAdmin = (user) => Boolean(user) && config.adminEmails.includes(user.email.toLowerCase());
+
+// Everyone else gets the same answer as for a page that does not exist.
+export async function requireAdmin(req, _res, next) {
+  req.user = await users.bySession(readCookie(req, config.session.cookie));
+  if (!isAdmin(req.user)) throw new HttpError(404, "not_found", "This route does not exist.");
+  next();
+}
+
 // Changes made with the cookie must come from our own website (stops CSRF).
 export function sameOrigin(req, _res, next) {
   if (req.method === "GET" || req.method === "HEAD") return next();

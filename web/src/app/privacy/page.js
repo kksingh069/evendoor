@@ -16,6 +16,7 @@ export default function Privacy() {
         <ul>
           <li><b>Without signing in,</b> your photos, notes, papers and PDF stay in this browser. We never receive them. GPS place is removed from every photo.</li>
           <li><b>If you sign in with Google,</b> we keep your name, email, notes, photos and the papers you add (such as your agreement or receipts), so you can open them on another phone. Files are in private storage, and only your account can open them.</li>
+          <li><b>What the person who runs Evendoor can see:</b> your name, email, when you joined and last came, the name and type of each home, and how many checks, photos and papers it has. We may keep a short note, for example that you asked for help. We don&apos;t open your photos, your papers or what you wrote about the rooms.</li>
           <li><b>The date on a PDF:</b> we receive only the PDF&apos;s fingerprint, a code that can&apos;t be turned back into the PDF, and keep the time.</li>
           <li><b>Deleting:</b> deleting a home or your account also deletes its photos and papers from our storage. The fingerprint stays, because it says nothing about you.</li>
         </ul>
@@ -23,7 +24,7 @@ export default function Privacy() {
         <h2>What we keep from the survey</h2>
         <ul>
           <li>Your answers: city, type of home, year, rent, deposit, refund, reasons and your two yes or no answers.</li>
-          <li>The area, if you typed one. It is not shown to anyone yet.</li>
+          <li>The area, if you typed one. Only the person who runs Evendoor can see it. It is never published.</li>
         </ul>
         <h2>What the public sees</h2>
         <p>Only totals, and only when at least 10 people are in the group. No single report is ever shown.</p>

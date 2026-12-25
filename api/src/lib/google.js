@@ -40,6 +40,6 @@ export async function fetchPerson(code, verifier) {
 
   const who = await fetch(config.google.endpoints.userinfo, { headers: { authorization: `Bearer ${token}` } });
   const p = await who.json().catch(() => ({}));
-  if (!who.ok || !p.sub || !p.email) throw failed();
+  if (!who.ok || !p.sub || !p.email || p.email_verified === false) throw failed();
   return { googleId: String(p.sub), email: p.email, name: p.name || null };
 }

@@ -4,6 +4,7 @@ import cors from "cors";
 import helmet from "helmet";
 import { config } from "./config.js";
 import { healthRouter } from "./routes/health.js";
+import { adminRouter } from "./routes/admin.js";
 import { authRouter } from "./routes/auth.js";
 import { homesRouter } from "./routes/homes.js";
 import { sealsRouter } from "./routes/seals.js";
@@ -25,6 +26,7 @@ export function createApp() {
   });
   app.use("/health", healthRouter);
   app.use("/auth", authRouter);
+  app.use("/v1/admin", adminRouter);
   app.use("/v1/seals", sealsRouter);
   app.use("/v1", surveyRouter);
   app.use(notFound);
