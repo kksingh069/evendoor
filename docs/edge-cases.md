@@ -29,4 +29,4 @@ Tests are in `api/test/survey.test.js`. "Browser" means checked by hand in a rea
 ## Known limits
 
 - One person can still send several false reports from different networks. We can hide them, not prevent them.
-- There is no screen yet for hiding a report. It is one SQL line: `update reports set hidden_at = now() where id = ...`
+- There is no screen yet for hiding a report. It is one SQL line: `update reports set hidden = true where id = ...`

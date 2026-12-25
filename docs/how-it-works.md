@@ -46,6 +46,6 @@ How the pictures are made: [`art/README.md`](../art/README.md).
 
 ## The database
 
-`reports` holds one row per answer, with no name, contact or IP address. `hidden_at` takes a fake report out
+`reports` holds one row per answer, with no name, contact or IP address. `hidden` takes a fake report out
 of every number without deleting it. `daily_limits` holds a scrambled code and a count for today.
 Older days are deleted when a new day's first report arrives.
