@@ -129,6 +129,7 @@ async function sealAll() {
 // ---- the safe copy ----
 let timer;
 function later() {
+  if (state.sync === "saved") set({ sync: "saving" }); // "Saved" must not stay up while something is waiting
   clearTimeout(timer);
   timer = setTimeout(sync, 1500);
 }

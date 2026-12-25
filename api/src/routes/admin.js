@@ -8,6 +8,8 @@
 //   DELETE /v1/admin/people/:id/notes/:note
 //   PUT    /v1/admin/people/:id/follow-up      { on: "2026-12-30" or null }
 //   POST   /v1/admin/people/:id/sign-out       → signs them out on every device
+//   POST   /v1/admin/people/:id/data-link      → { url }  a private link with their own data, for 48 hours
+//   DELETE /v1/admin/people/:id/data-link      → stops the link
 //   DELETE /v1/admin/people/:id                { email }  must match, so a slip deletes nobody
 //   GET    /v1/admin/answers?page=1            → survey answers
 //   PUT    /v1/admin/answers/:id               { hidden }
@@ -20,6 +22,7 @@ import { photoStore } from "../lib/store.js";
 import { requireAdmin, sameOrigin } from "../middleware/auth.js";
 import { filesOf } from "./homes.js";
 import * as admin from "../models/admin.js";
+import * as links from "../models/dataLinks.js";
 import * as users from "../models/users.js";
 
 export const adminRouter = Router();
@@ -63,7 +66,7 @@ adminRouter.get("/people", async (req, res) => {
 });
 adminRouter.get("/people/:id", async (req, res) => {
   const person = await find(req.params.id);
-  res.json({ ...person, you: person.id === String(req.user.id) });
+  res.json({ ...person, link: await links.of(req.params.id), you: person.id === String(req.user.id) });
 });
 
 adminRouter.post("/people/:id/notes", async (req, res) => {
@@ -91,6 +94,20 @@ adminRouter.post("/people/:id/sign-out", async (req, res) => {
   await find(req.params.id);
   await admin.signOutEverywhere(req.params.id);
   await note(req, "Signed out everywhere", `Person ${req.params.id}`);
+  res.status(204).end();
+});
+
+// The admin passes the link on; the person downloads their own files with it.
+adminRouter.post("/people/:id/data-link", async (req, res) => {
+  await find(req.params.id);
+  const { token, expires_at } = await links.create(req.params.id, config.dataLinkHours);
+  await note(req, "Made a data link", `Person ${req.params.id}`);
+  // After #, so browsers never send it to any server as part of the address.
+  res.status(201).json({ url: `${config.webUrl}/my-data#${token}`, expires_at });
+});
+adminRouter.delete("/people/:id/data-link", async (req, res) => {
+  await links.remove(req.params.id);
+  await note(req, "Stopped a data link", `Person ${req.params.id}`);
   res.status(204).end();
 });
 

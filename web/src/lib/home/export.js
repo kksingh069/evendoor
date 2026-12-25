@@ -1,0 +1,63 @@
+// Puts everything a person saved into one ZIP file, made in their own browser.
+import { strToU8, Zip, ZipPassThrough } from "fflate";
+import { CHECKS } from "./checklist";
+import { showDay } from "./dates";
+import { fingerprint } from "./photo";
+
+const KIND = { report: "Report", agreement: "Rent agreement", receipt: "Deposit receipt", bill: "Bill or quote", other: "Other paper" };
+// Names people typed can hold / or : which a computer doesn't allow in a file name.
+export const safeName = (s) => String(s).replace(/[\\/:*?"<>|\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim().replace(/^\.+|\.+$/g, "").slice(0, 80) || "Untitled";
+
+// Two files with one name would hide each other, so the second becomes "name 2".
+export function namer() {
+  const used = new Set();
+  return (folder, name, end = "") => {
+    let path = `${folder}${name}${end}`;
+    for (let n = 2; used.has(path.toLowerCase()); n++) path = `${folder}${name} ${n}${end}`;
+    used.add(path.toLowerCase());
+    return path;
+  };
+}
+
+export function notesOf(home) {
+  const lines = [home.name, `Moved in: ${showDay(home.moveIn)}`];
+  if (home.tenant) lines.push(`Tenant: ${home.tenant}`);
+  if (home.owner) lines.push(`Owner: ${home.owner}`);
+  for (const room of home.rooms) {
+    lines.push("", room.name);
+    for (const [id, c] of Object.entries(room.checks)) {
+      if (!c.state && !c.note) continue;
+      const about = [c.state === "problem" ? "Problem" : c.state === "ok" ? "Fine" : "Not marked", c.kinds?.join(", "), c.note].filter(Boolean).join(". ");
+      lines.push(`  ${CHECKS[id]?.name ?? id}: ${about}`);
+    }
+  }
+  return lines.join("\r\n");
+}
+
+// `get` fetches one file. Files go in one after another, so a phone never holds two copies of all of them.
+export async function makeZip(homes, get, say) {
+  const parts = [];
+  const of = homes.reduce((n, h) => n + h.photos.length + h.papers.length, 0);
+  let done = 0;
+  let failed = 0;
+  const zip = new Zip((err, chunk) => { if (err) throw err; parts.push(chunk); });
+  const put = (path, bytes) => { const f = new ZipPassThrough(path); zip.add(f); f.push(bytes, true); };
+  const folderOf = namer();
+  for (const home of homes) {
+    const folder = `${folderOf("", safeName(home.name))}/`;
+    const name = namer();
+    put(name(folder, "Notes", ".txt"), strToU8(`\ufeff${notesOf(home)}`)); // the mark at the start keeps Hindi readable in Notepad
+    const files = [
+      ...home.photos.map((p) => ({ p, load: () => get.photo(home.id, p.id), path: () => name(`${folder}Photos/`, safeName(`${home.rooms.find((r) => r.id === p.room)?.name ?? "Room"} - ${CHECKS[p.check]?.name ?? p.check}`), ".jpg") })),
+      ...home.papers.map((p) => ({ p, load: () => get.paper(home.id, p), path: () => name(`${folder}Papers/`, `${KIND[p.kind]} - ${safeName(p.name.replace(/\.\w+$/, ""))}`, p.type === "application/pdf" ? ".pdf" : ".jpg") })),
+    ];
+    for (const { p, load, path } of files) {
+      const blob = await load().catch((err) => { if (err.offline || err.code === "link_over") throw err; return null; });
+      if (blob && (await fingerprint(blob)) === p.sha) put(path(), new Uint8Array(await blob.arrayBuffer()));
+      else failed++;
+      say(++done, of);
+    }
+  }
+  zip.end();
+  return { blob: new Blob(parts, { type: "application/zip" }), files: of - failed, failed };
+}

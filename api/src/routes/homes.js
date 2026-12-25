@@ -83,14 +83,18 @@ homesRouter.put("/:id/photos/:photo", express.raw({ type: "image/jpeg", limit: l
   res.status(201).json({ saved: true, received: await homes.addPhoto(id, photo, info, data.length) });
 });
 
-homesRouter.get("/:id/photos/:photo", async (req, res) => {
+const uuids = (...ids) => ids.every((x) => z.uuid().safeParse(x).success);
+
+// Also used by routes/myData.js. `req.user` decides whose photo may be opened.
+export async function sendPhoto(req, res) {
   const { id, photo } = req.params;
-  if (!(await homes.photo(req.user.id, id, photo))) throw missing();
+  if (!uuids(id, photo) || !(await homes.photo(req.user.id, id, photo))) throw missing();
   const stream = await photoStore.open(photoPath(id, photo));
   if (!stream) throw missing();
   res.set({ "Content-Type": "image/jpeg", "Cache-Control": "private, no-store" });
   Readable.fromWeb(stream).pipe(res);
-});
+}
+homesRouter.get("/:id/photos/:photo", sendPhoto);
 
 homesRouter.delete("/:id/photos/:photo", async (req, res) => {
   const { id, photo } = req.params;
@@ -124,8 +128,9 @@ homesRouter.put("/:id/papers/:paper", express.raw({ type: "application/octet-str
   res.status(201).json({ saved: true, complete: here === known.parts, received: received_at });
 });
 
-homesRouter.get("/:id/papers/:paper/:part", async (req, res) => {
+export async function sendPaperPart(req, res) {
   const { id, paper } = req.params;
+  if (!uuids(id, paper)) throw missing();
   const part = Number(req.params.part);
   const found = await homes.paper(req.user.id, id, paper);
   if (!found?.parts_here.includes(part)) throw missing();
@@ -134,7 +139,8 @@ homesRouter.get("/:id/papers/:paper/:part", async (req, res) => {
   // Always a download, never shown as a page of ours.
   res.set({ "Content-Type": "application/octet-stream", "Content-Disposition": "attachment", "Cache-Control": "private, no-store" });
   Readable.fromWeb(stream).pipe(res);
-});
+}
+homesRouter.get("/:id/papers/:paper/:part", sendPaperPart);
 
 homesRouter.delete("/:id/papers/:paper", async (req, res) => {
   const { id, paper } = req.params;

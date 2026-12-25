@@ -102,9 +102,21 @@ Only for the emails in `ADMIN_EMAILS`. Everyone else gets `404`. Changes must co
 | `DELETE /v1/admin/people/:id/notes/:note` | Deletes a note |
 | `PUT /v1/admin/people/:id/follow-up` | `{ "on": "2027-01-05" }`, or `null` to clear |
 | `POST /v1/admin/people/:id/sign-out` | Ends all their sessions |
+| `POST /v1/admin/people/:id/data-link` | `{ "url": "…", "expires_at": "…" }`. A private link for 48 hours. The old one stops |
+| `DELETE /v1/admin/people/:id/data-link` | Stops the link |
 | `DELETE /v1/admin/people/:id` | `{ "email": "…" }` must match. Deletes the account, homes, photos and papers |
 | `GET /v1/admin/answers` | Survey answers, 50 a page |
 | `PUT /v1/admin/answers/:id` | `{ "hidden": true }` takes it out of the public numbers |
 | `GET /v1/admin/log` | The last 100 changes |
 
 `GET /auth/me` also has `"admin": true` for an admin.
+
+## Giving data back
+
+Read only. The link's code goes in a header: `Authorization: Bearer <code>`. An expired, stopped or replaced link gets `404 link_over`.
+
+| Route | What it does |
+|---|---|
+| `GET /v1/my-data` | The person's homes, same shape as `GET /v1/homes` |
+| `GET /v1/my-data/:id/photos/:photo` | One photo |
+| `GET /v1/my-data/:id/papers/:paper/:part` | One part of a paper |

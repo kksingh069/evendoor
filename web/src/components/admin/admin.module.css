@@ -73,3 +73,5 @@
   .table td::before { content: attr(data-label); grid-row: span 3; color: #d8cab2; font-size: 16px; }
   .table td > * { grid-column: 2; justify-self: start; }
 }
+.give { display: grid; justify-items: start; gap: 6px; margin-top: 30px; padding-top: 18px; border-top: 1px solid rgba(246, 234, 214, 0.25); }
+.give h2 { font-size: 21px; margin: 0; }

@@ -100,3 +100,8 @@ Tests are in `api/test/admin.test.js`.
 | Delete pressed by mistake | The email must be typed, and checked again by the server | `deleting needs the right email` |
 | Admin deletes their own account here | Refused, so nobody locks themselves out by a slip | `deleting needs the right email` |
 | Typing fast in the search | Only the newest answer is shown | Browser |
+| A data link is used after 48 hours, stopped or replaced | "This link no longer works" | `a data link gives one person their own files back` |
+| A data link is used to open somebody else's home | Not found | `a data link gives one person their own files back` |
+| Two photos of the same check, or two papers with one name | The second is called "name 2" | Browser |
+| A home is called "Flat 3/B: HSR" | Signs a computer can't use in a file name become spaces | Browser |
+| The app is closed right after typing a note | The note is saved while typing | Browser |

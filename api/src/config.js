@@ -29,6 +29,7 @@ export const config = {
   },
   // Who may open the admin area. Empty means nobody.
   adminEmails: (process.env.ADMIN_EMAILS || "").toLowerCase().split(",").map((s) => s.trim()).filter(Boolean),
+  dataLinkHours: 48, // how long a "get your data back" link works
   session: { cookie: "ed_session", days: 60 },
   // The free photo storage allows 1 GB and 2,000 uploads a month, and locks for 30 days
   // when that is passed. So we stop a little earlier ourselves.

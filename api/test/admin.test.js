@@ -138,3 +138,35 @@ test("hiding an answer takes it out of the public numbers", async () => {
   await admin(`/answers/${id}`, { method: "PUT", body: { hidden: false } });
   assert.equal((await call("/v1/stats")).body.total, 1);
 });
+
+test("a data link gives one person their own files back, and nothing else", async () => {
+  await fillHome();
+  const made = await admin(`/people/${ashaId}/data-link`, { method: "POST" });
+  const token = made.body.url.split("#")[1];
+  const open = (path = "", t = token) => fetch(`${base}/v1/my-data${path}`, { headers: { authorization: `Bearer ${t}` } });
+  assert.equal((await admin(`/people/${ashaId}`)).body.link.opened_at, null);
+
+  const { homes } = await (await open()).json();
+  assert.deepEqual([homes[0].name, homes[0].photos.length, homes[0].papers.length], ["Flat 302", 1, 1]);
+  assert.equal(await (await open(`/${HOME}/photos/22222222-2222-4222-8222-222222222222`)).text(), "x");
+  assert.equal(await (await open(`/${HOME}/papers/33333333-3333-4333-8333-333333333333/0`)).text(), "x");
+  assert.equal((await open("/not-a-home/photos/not-a-photo")).status, 404);
+  assert.notEqual((await admin(`/people/${ashaId}`)).body.link.opened_at, null);
+
+  // The code is not stored, not in the activity list, and does not sign anybody in.
+  assert.doesNotMatch(JSON.stringify((await pg.query("SELECT * FROM data_links")).rows) + JSON.stringify((await admin("/log")).body), new RegExp(token));
+  assert.equal((await call("/v1/homes", { cookie: token })).status, 401);
+
+  // Somebody else's link does not open this home.
+  const me = (await admin("/people?q=boss")).body.rows[0].id;
+  const other = (await admin(`/people/${me}/data-link`, { method: "POST" })).body.url.split("#")[1];
+  assert.equal((await open(`/${HOME}/photos/22222222-2222-4222-8222-222222222222`, other)).status, 404);
+
+  const second = (await admin(`/people/${ashaId}/data-link`, { method: "POST" })).body.url.split("#")[1];
+  assert.equal((await open()).status, 404, "a new link replaces the old one");
+  await pg.query("UPDATE data_links SET expires_at = now() - interval '1 minute'");
+  assert.equal((await open("", second)).status, 404, "it stops after 48 hours");
+  await admin(`/people/${ashaId}/data-link`, { method: "DELETE" });
+  assert.equal((await open("", "")).status, 404);
+  assert.equal((await admin(`/people/${ashaId}/data-link`, { method: "POST", cookie: asha })).status, 404);
+});

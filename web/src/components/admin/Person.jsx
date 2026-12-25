@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { showDay, showTime } from "@/lib/home/dates";
 import { HOME } from "@/lib/survey";
+import GiveBack from "./GiveBack";
 import { many, megabytes, STAGE, Wait } from "./parts";
 import { admin, useLoad } from "./useLoad";
 import s from "./admin.module.css";
@@ -84,6 +85,7 @@ export default function Person({ id }) {
           <label className={s.write}>Contact them again on<input type="date" value={p.follow_up_on ?? ""} disabled={busy} onChange={(e) => act("PUT", "/follow-up", { on: e.target.value || null }, reload)} /></label>
           {p.follow_up_on && <button type="button" className={s.link} disabled={busy} onClick={() => act("PUT", "/follow-up", { on: null }, reload)}>Clear the date</button>}
 
+          <GiveBack person={p} reload={reload} />
           {!p.you && (
             <div className={s.danger}>
               {sure === "out" ? (

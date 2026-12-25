@@ -123,3 +123,12 @@ Older days are deleted when a new day's first report arrives.
 | Activity | The last 100 admin changes |
 
 **Progress is worked out, not saved.** Has a report PDF, else has photos, else has a home, else only signed in. So it can never be out of date.
+
+## Giving data back
+
+1. Someone writes from their registered email: "I can't open my Google account."
+2. The admin opens that person and presses "Make a private link", then "Write the email".
+3. The person opens `/my-data#code` and gets one ZIP: a folder per home with photos, papers and `Notes.txt`.
+4. The admin sees when the link was first opened, and can stop it.
+
+Anyone who can still sign in doesn't need this: "Download my data" is in their account menu.

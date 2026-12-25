@@ -47,6 +47,21 @@ export async function getPaper(home, p) {
   return new Blob(parts, { type: p.type });
 }
 
+// Reads everything for the download page: with a private link's code, or as the person signed in.
+export function dataSource(code) {
+  const base = `/api/v1/${code ? "my-data" : "homes"}`;
+  const options = { cache: "no-store", ...(code && { headers: { authorization: `Bearer ${code}` } }) };
+  return {
+    list: async () => (await (await ask(base, options)).json()).homes,
+    photo: async (home, id) => (await ask(`${base}/${home}/photos/${id}`, options, 90000)).blob(),
+    async paper(home, p) {
+      const parts = [];
+      for (let i = 0; i < p.parts; i++) parts.push(await (await ask(`${base}/${home}/papers/${p.id}/${i}`, options, 120000)).blob());
+      return new Blob(parts, { type: p.type });
+    },
+  };
+}
+
 // Seals go straight to the API, so its daily limit sees the visitor and not our website.
 export async function seal(sha) {
   const res = await ask(`${API_URL}/v1/seals`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ sha256: sha }) });

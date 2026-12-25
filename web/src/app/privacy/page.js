@@ -19,6 +19,7 @@ export default function Privacy() {
           <li><b>What the person who runs Evendoor can see:</b> your name, email, when you joined and last came, the name and type of each home, and how many checks, photos and papers it has. We may keep a short note, for example that you asked for help. We don&apos;t open your photos, your papers or what you wrote about the rooms.</li>
           <li><b>The date on a PDF:</b> we receive only the PDF&apos;s fingerprint, a code that can&apos;t be turned back into the PDF, and keep the time.</li>
           <li><b>Deleting:</b> deleting a home or your account also deletes its photos and papers from our storage. The fingerprint stays, because it says nothing about you.</li>
+          <li><b>Getting your data back:</b> sign in and choose “Download my data”. If you can&apos;t open your Google account any more, we can send a private link to that same email. It works for 48 hours.</li>
         </ul>
         <p>Before you send the PDF, look through the photos for people, papers or valuables that should not be shared.</p>
         <h2>What we keep from the survey</h2>

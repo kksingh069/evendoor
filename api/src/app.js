@@ -7,6 +7,7 @@ import { healthRouter } from "./routes/health.js";
 import { adminRouter } from "./routes/admin.js";
 import { authRouter } from "./routes/auth.js";
 import { homesRouter } from "./routes/homes.js";
+import { myDataRouter } from "./routes/myData.js";
 import { sealsRouter } from "./routes/seals.js";
 import { surveyRouter } from "./routes/survey.js";
 import { notFound, errorHandler } from "./middleware/errors.js";
@@ -27,6 +28,7 @@ export function createApp() {
   app.use("/health", healthRouter);
   app.use("/auth", authRouter);
   app.use("/v1/admin", adminRouter);
+  app.use("/v1/my-data", myDataRouter);
   app.use("/v1/seals", sealsRouter);
   app.use("/v1", surveyRouter);
   app.use(notFound);

@@ -49,3 +49,9 @@
 **The admin list is a setting, not a column.** `ADMIN_EMAILS` lives in Vercel. If it were a column in the database, one bad query could make somebody an admin. Everyone else gets "this route does not exist", so the area doesn't advertise itself.
 
 **Every admin change is written down.** `admin_log` keeps what was done, to which account number and when. It holds no name or email of the person, so it can stay after an account is deleted.
+
+**Giving data back without opening it.** People will lose phones and Google accounts. The easy answer is an admin who can open everything, but then one stolen admin login opens every client's Aadhaar and PAN. So the admin makes a link and sends it to the person's own email. It works for 48 hours, only reads, belongs to one person, and is written in the activity list. The admin could still open the link, so this is not a lock against the admin. It makes opening someone's files a deliberate step that leaves a record.
+
+**The code sits after `#` in the link.** Browsers never send that part to a server, so it can't end up in our logs or anyone else's.
+
+**The ZIP is made in the person's browser.** Our server only hands over one file at a time, which keeps it inside Vercel's free limits. Each file is checked against its fingerprint before it goes in.

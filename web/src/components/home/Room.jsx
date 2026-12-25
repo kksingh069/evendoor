@@ -84,7 +84,7 @@ function Check({ id, a, photos, onCamera, onFiles, onChange }) {
           <div className={s.kinds} role="group" aria-label="What is wrong?">
             {c.kinds.map((k) => <button key={k} type="button" aria-pressed={a.kinds.includes(k)} onClick={() => onChange({ kinds: a.kinds.includes(k) ? a.kinds.filter((x) => x !== k) : [...a.kinds, k] })}>{k}</button>)}
           </div>
-          <label><span>Where is it? Any detail helps</span><textarea rows={2} maxLength={300} defaultValue={a.note} onBlur={(e) => e.target.value !== a.note && onChange({ note: e.target.value })} /></label>
+          <label><span>Where is it? Any detail helps</span><textarea rows={2} maxLength={300} defaultValue={a.note} onChange={(e) => onChange({ note: e.target.value })} /></label>
           {!photos.length && <p className={s.quiet}>Please add a photo. A problem without a photo is hard to prove.</p>}
         </div>
       )}
