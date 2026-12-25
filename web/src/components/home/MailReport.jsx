@@ -82,7 +82,7 @@ export default function MailReport({ home, pdf, confirmed, codeSent, sending, ac
           : sending ? `Emailing the PDF to ${home.email}`
           : pdf.mailError ? <span className={s.bad}>{pdf.mailError}</span>
           : pdf.mailedAt ? `Emailed to ${pdf.mailTo}, ${showTime(pdf.mailedAt)}. If you don't see it, look in Spam.`
-          : pdf.mailTo ? `The PDF will be emailed to ${home.email} when you are online.`
+          : pdf.mailTo ? (navigator.onLine ? `Getting ready to email the PDF to ${home.email}` : `The PDF will be emailed to ${home.email} when you are online.`)
           : `This PDF was not emailed yet.`}
       </p>
       <div className={s.row}>
