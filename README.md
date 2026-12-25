@@ -2,7 +2,7 @@
 
 Helps tenants in India get a fair share of their rent deposit back.
 
-![A rent agreement whose lines grow into a flat](docs/images/flat.jpg)
+![A brass key on a rent agreement](docs/images/desk.jpg)
 
 Most deposit fights start because nobody wrote down what the home looked like on
 move-in day. Evendoor will fix that with a dated photo report that both sides agree on.
@@ -11,7 +11,7 @@ move-in day. Evendoor will fix that with a dated photo report that both sides ag
 
 | Page | What it does |
 |---|---|
-| `/` | A 3D walk you control by scrolling. Your own deposit shrinks as the landlord cuts it, then comes back with proof. |
+| `/` | One long shot you control by scrolling: a key, a door, a wall. Your own deposit shrinks at every mark, then comes back with proof. |
 | `/survey` | A 2-minute form. No login, no name. |
 | `/data` | The public numbers for Delhi-NCR and Bengaluru. |
 | `/privacy` | What is kept and what is never asked. |
@@ -50,7 +50,7 @@ Secrets go only into `.env` and Vercel, never into the code.
 
 ## Built with
 
-Next.js 16 and React 19 (JavaScript), Three.js and Lenis for the walk, Express 5 and plain SQL on
+Next.js 16 and React 19 (JavaScript), Three.js and Lenis for the walk, Blender for its pictures, Express 5 and plain SQL on
 Postgres (Neon), zod for checking input, Node's own test runner with PGlite.
 
 ## Documents

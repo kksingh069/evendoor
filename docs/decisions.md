@@ -10,10 +10,14 @@
 
 **Five reports a day per connection.** One would block flatmates and offices. Many phones also share one address on Indian mobile networks, so this may need raising. Watch for `429` in the logs.
 
+**The cartoon flat was thrown away.** The first walk was a toy-like 3D flat with flat colours. It worked, but it looked computer-made and nobody would remember it. The second one shows a few real-looking things very close up. Fewer things, made better.
+
+**Pictures from Blender, movement in the browser.** Fully live 3D can't do this light on a normal laptop. A video can't use the visitor's own deposit, and feels stuck when scrolled slowly. Mixing the two gives soft light and smooth movement.
+
+**Only our own pictures.** No Pinterest photos: they belong to other people. No AI pictures: they can look off, and we can't easily change one detail. Every picture here can be made again from the scripts in `art/`.
+
 **Plain Three.js, not React Three Fiber or GSAP.** The scene is one function of one number, so React has nothing to manage inside it. This means two fewer libraries to load and learn.
 
-**Models made in code, not Blender files.** Nothing extra to download, and every wall can rise from its own line. Later phases can bring in Blender models where detail matters.
-
-**Not a video.** The scene uses the visitor's own deposit and lights one building per real report. A video can't.
+**"Who should pay?" stays in the walk.** Guessing first makes people think, and they remember the answer better than a sentence.
 
 **Published figures are kept apart.** NoBroker's percentages sit in their own section with links. They are never mixed with ours.

@@ -18,24 +18,31 @@ The browser talks to the API directly, so the daily limit sees the visitor's con
 
 ## The walk
 
-The whole walk is one number, `t`, from 0 (top of the page) to 1 (end).
+One long shot over real-looking things: a desk, a key, a door, a wall, and back to the desk. It is
+moved by one number, `u`: how many screens you have scrolled, from 0 to 31.
 
-| File in `web/src/` | Job |
+| File in `web/src/real/` | Job |
 |---|---|
-| `components/Walk.jsx` | Turns scrolling into `t`, shows the words, asks for a new frame |
-| `components/walkStory.js` | When each sentence appears, and the money maths |
-| `scene/timeline.js` | The camera's stops |
-| `scene/flat.js` | `draw(t)`: puts everything where it belongs at `t` |
-| `scene/models.js`, `shapes.js`, `city.js` | The flat, furniture, key, stamp and street, all made in code |
-| `scene/paint.js` | The paper, the marked wall and the photo report, painted on a canvas |
+| `Walk.jsx` | Turns scrolling into `u`; shows the words and the money |
+| `story.js` | When every sentence, cut and refund happens, and the money maths |
+| `walkScene.js` | One camera and one key; decides which part is on screen |
+| `desk.js` | The desk, the key lifting off, the return and the stamp |
+| `home.js` | The lock, the door, the wall with its marks, and the move-in photo |
+| `key.js`, `light.js` | The live brass key, its lamps, and the film look (dark corners, grain) |
+| `maths.js` | Smooth lines through points |
 
-`draw(t)` always gives the same picture for the same `t`. So scrolling back works, and nothing drifts.
+**Why it looks real.** Soft light takes minutes per picture to work out, so Blender did that once and saved
+big pictures. The browser moves a camera over them and lays sharper pictures over the parts you see
+close up. The key, the door's swing and the photo are live 3D, so they move smoothly and answer the mouse.
+
+`draw(u)` always gives the same picture for the same `u`. So scrolling back works, and nothing drifts.
 Frames are drawn only while something moves, so a still page uses no battery.
 
-A camera stop says *what must fit on screen*, not where to stand. The distance comes from the screen's
-shape, so one path works on a monitor and a phone.
+**Loading:** the desk and key come first. The door and wall arrive while you look at them. Phones get smaller pictures.
 
-**Plain version:** people who ask for less motion, and devices without 3D, get the same story as a normal page.
+**Plain version:** people who ask for less motion, and devices without 3D, get the same story as a normal page with still pictures.
+
+How the pictures are made: [`art/README.md`](../art/README.md).
 
 ## The database
 

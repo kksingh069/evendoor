@@ -1,23 +1,22 @@
-/* Colours come from Indian flats and rent papers: stamp ink, distemper paint, brass. */
+/* Colours come from the walk: a dark room, old paper, brass, and the teal of the door. */
 :root {
-  --ink: #3f2a7a;
-  --ink-deep: #2a1b55;
-  --pista: #cfe3c4;
-  --paper: #dcead2;
-  --brass: #d99a1c;
-  --white: #f7f9f4;
-  --damp: #5f7f8c;
-  --red: #b3283d;
+  --ink: #f6ead6;        /* words and lines */
+  --ink-deep: #0a0604;   /* the darkest band */
+  --pista: #163d3b;      /* the door */
+  --paper: #0d0907;      /* page background */
+  --brass: #d9a441;
+  --white: #1a120c;      /* raised surfaces, and words on --ink */
+  --red: #e0714f;
   --head: var(--font-anek), var(--font-anek-ext), "Trebuchet MS", sans-serif;
   --body: var(--font-mukta), var(--font-mukta-ext), "Segoe UI", sans-serif;
-  color-scheme: light;
+  color-scheme: dark;
 }
 * { box-sizing: border-box; min-width: 0; }
 html { -webkit-text-size-adjust: 100%; }
 /* Lenis (smooth scroll) needs these. */
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
-body { margin: 0; background: var(--ink-deep); color: var(--ink); font: 400 18px/1.55 var(--body); }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 18px/1.55 var(--body); }
 h1, h2, h3, p, figure, ul, ol, dl, dd, fieldset { margin: 0; padding: 0; border: 0; }
 ul, ol { list-style: none; }
 h1, h2, h3, legend { font-family: var(--head); font-weight: 700; line-height: 1.02; letter-spacing: -0.015em; text-wrap: balance; }
@@ -29,10 +28,10 @@ button { cursor: pointer; }
 
 .button {
   display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 10px 26px 8px;
-  border: 0; border-radius: 6px; background: var(--brass); color: #24143f;
+  border: 0; border-radius: 6px; background: var(--brass); color: #17100b;
   font: 700 20px/1.1 var(--head); text-decoration: none; transition: background 0.15s, transform 0.15s;
 }
-.button:hover { background: #eab039; }
+.button:hover { background: #ecbd62; }
 .button:active { transform: translateY(2px); }
 .button[disabled] { opacity: 0.55; cursor: default; }
 
@@ -43,7 +42,7 @@ button { cursor: pointer; }
 .sheet { min-height: 100svh; background: var(--paper); color: var(--ink); display: flex; flex-direction: column; }
 .bar { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 20px clamp(18px, 4vw, 56px); }
 .bar nav { display: flex; gap: clamp(16px, 3vw, 32px); font-weight: 600; }
-.foot { margin-top: auto; padding: 28px clamp(18px, 4vw, 56px); display: flex; flex-wrap: wrap; gap: 8px 28px; font-size: 16px; background: var(--ink-deep); color: var(--pista); }
+.foot { margin-top: auto; padding: 28px clamp(18px, 4vw, 56px); display: flex; flex-wrap: wrap; gap: 8px 28px; font-size: 16px; background: var(--ink-deep); color: #cdbfa8; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

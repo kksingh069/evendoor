@@ -21,3 +21,26 @@ v,u=np.mgrid[0:h,0:w]; ph=((u+.5)/w-.5)*2*math.pi; t=(.5-(v+.5)/h)*math.pi; dx,d
 lon=np.arctan2(dx,dy); lat=np.arcsin(dz); mx=((lon/(2*math.pi)+.5)*e.shape[1]-.5).astype(np.float32); my=((.5-lat/math.pi)*e.shape[0]-.5).astype(np.float32)
 cv2.imwrite(O+'window.hdr',cv2.remap(cv2.GaussianBlur(e,(0,0),1),mx,my,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)); shutil.copy('key-small.glb',O+'key.glb')
 for f in sorted(os.listdir(O)): print(f,os.path.getsize(O+f)//1024,'KB')
+# ---- door, wall, photo ----
+def pair(name,im,k,s=.55):
+    q(name+'.webp',im,k); sm=cv2.resize(im,None,fx=s,fy=s,interpolation=cv2.INTER_AREA); q(name+'-s.webp',sm,k-2)
+if os.path.exists('door_frame.png'):
+    f=cv2.imread('door_frame.png',cv2.IMREAD_UNCHANGED).copy(); a=f[...,3]                    # colour bleeds under the see-through part, so its edge has no halo
+    b=cv2.inpaint(cv2.resize(f[...,:3],None,fx=.125,fy=.125),cv2.resize((a<250).astype(np.uint8),(f.shape[1]//8,f.shape[0]//8),interpolation=cv2.INTER_NEAREST),3,cv2.INPAINT_TELEA) if False else cv2.dilate(f[...,:3],np.ones((9,9)))
+    f[...,:3]=np.where(a[...,None]<250,b,f[...,:3]); pair('door-frame',f,80)
+if os.path.exists('door_leaf.png'): pair('door-leaf',rd('door_leaf.png'),82)
+if os.path.exists('door_lock.png'): pair('door-lock',rd('door_lock.png'),84,.6)
+pair('wall',rd('wall_all.png'),80,.5)
+for m in ('nail','paint','hole'): pair('wall-'+m,rd(f'wall_{m}.png'),82,.6)
+from PIL import Image,ImageDraw,ImageFont
+P=60; W_,H_=round(22.4*P),round(18.6*P); ph=cv2.resize(rd('wall_print.png'),(round(20.4*P),round(15*P)),interpolation=cv2.INTER_AREA).astype(np.float32)
+yy,xx=np.mgrid[-1:1:ph.shape[0]*1j,-1:1:ph.shape[1]*1j]; ph*=(1.04-.26*np.clip(np.hypot(xx,yy)-.35,0,2)**1.5)[...,None]
+rng=np.random.default_rng(2); card=np.full((H_,W_,3),(214,226,232),np.float32); card*=1-.05*cv2.GaussianBlur(rng.random((H_,W_),dtype=np.float32),(0,0),40)[...,None]; card+=rng.normal(0,1.3,(H_,W_,1))
+card[P:P+ph.shape[0],P:P+ph.shape[1]]=ph
+im=Image.fromarray(np.clip(card,0,255).astype(np.uint8)[...,::-1]); d=ImageDraw.Draw(im); d.text((P*1.5,H_-P*2.35),'Move-in day, 1 March',font=ImageFont.truetype('f/homemade-apple-latin-400-normal.ttf',62),fill=(32,40,92))
+cv2.imwrite(O+'print.webp',np.asarray(im)[...,::-1],[cv2.IMWRITE_WEBP_QUALITY,86])
+pp=rd('paper.png')[3250:3500,200:2300]; pp=rd('paper.png'); blank=pp[1750:2950] if False else None
+r2=np.random.default_rng(8); n=lambda k:cv2.resize(r2.random((1100//k+2,800//k+2),dtype=np.float32),(800,1100),interpolation=cv2.INTER_CUBIC)
+t=np.full((1100,800,3),(196,216,226),np.float32)*(1-.10*(n(220)-.5)-.05*(n(50)-.5)-.035*(n(3)-.5))[...,None]
+for y in (367,733): g=np.exp(-((np.arange(1100)-y)/5.)**2)-.7*np.exp(-((np.arange(1100)-y-9)/7.)**2); t*=(1-.09*g)[:,None,None]
+q('paper.webp',np.clip(t,0,255).astype(np.uint8),84)

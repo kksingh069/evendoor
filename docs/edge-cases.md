@@ -22,6 +22,8 @@ Tests are in `api/test/survey.test.js`. "Browser" means checked by hand in a rea
 | An earlier answer is changed later | Everything is checked again before sending | Code in `Survey.jsx` |
 | Form left open for a day | Gets a new pass and sends again by itself | Code in `Survey.jsx` |
 | API is down | Data page says so; survey keeps the answers | Browser (data page) |
+| Someone scrolls to the door before its pictures arrive | The key waits in the dark, then the door appears | Code in `walkScene.js` |
+| The graphics card gives up halfway | Switches to the plain version | Code in `Walk.jsx` |
 | No 3D, or less motion asked for | Plain version of the walk | Browser (less motion) |
 
 ## Known limits

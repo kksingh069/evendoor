@@ -116,7 +116,7 @@ export default function Survey() {
       <div className={s.left}>
         {status === "done" ? (
           <div className={s.done}>
-            {heading("Thank you. Your building is lit.")}
+            {heading("Thank you. Your story counts.")}
             <p>Your report is saved without your name, phone or email. It joins the public numbers once your city has 10 reports.</p>
             <p>Know someone who rents? Ask them too. Every answer makes the numbers fairer.</p>
             <div className={s.next}>

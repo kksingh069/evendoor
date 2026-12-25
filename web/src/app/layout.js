@@ -36,7 +36,7 @@ export const metadata = {
   title: { default: "Evendoor: get your rent deposit back, fairly", template: "%s | Evendoor" },
   description: "Real rent deposit stories from Delhi-NCR and Bengaluru: how much comes back, how long it takes, and why money is cut.",
 };
-export const viewport = { themeColor: "#2a1b55" };
+export const viewport = { themeColor: "#0d0907" };
 
 export default function RootLayout({ children }) {
   return (
