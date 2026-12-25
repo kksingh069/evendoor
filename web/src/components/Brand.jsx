@@ -25,8 +25,9 @@ export function Bar({ here }) {
     <header className="bar">
       <Brand />
       <nav aria-label="Main">
-        {here !== "data" && <Link href="/data">The data</Link>}
-        {here !== "survey" && <Link href="/survey">Tell your story</Link>}
+        {here !== "agreement" && <Link href="/agreement">Check an agreement</Link>}
+        {here !== "data" && <Link href="/data" data-extra>The data</Link>}
+        {here !== "survey" && <Link data-extra={here !== "agreement" || undefined} href="/survey">Tell your story</Link>}
       </nav>
     </header>
   );
@@ -36,6 +37,7 @@ export function Foot() {
   return (
     <footer className="foot">
       <Link href="/">The walk</Link>
+      <Link href="/agreement">Check an agreement</Link>
       <Link href="/data">The data</Link>
       <Link href="/survey">Tell your story</Link>
       <Link href="/privacy">Privacy</Link>

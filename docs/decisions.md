@@ -21,3 +21,13 @@
 **"Who should pay?" stays in the walk.** Guessing first makes people think, and they remember the answer better than a sentence.
 
 **Published figures are kept apart.** NoBroker's percentages sit in their own section with links. They are never mixed with ours.
+
+**The agreement never leaves the device.** Rent agreements hold names, addresses, and often Aadhaar and PAN numbers. The safest way to look after them is to never have them. The price: we can't see which agreements were read badly, so people have to tell us.
+
+**Rules, not AI, for finding clauses.** The plan was to use Groq or Gemini. That would send a private document to another company, need a key, and could make up a quote. Rules give the same answer every time, cost nothing, and can be tested line by line. They miss unusual wording, and the page says so. An optional AI second look can be added later, with the person's clear yes.
+
+**When in doubt, warn.** Our first version called a costly painting line "the owner's cost" because the owner was named in it. A false warning costs a minute of reading. A false "all good" can cost a month's rent. So "good" now needs clear words, and nothing in the line that makes the tenant pay.
+
+**No state law on the page.** Deposit rules differ by state and are changing. A lawyer should check our table before we show it.
+
+**Our own copies of the reading tools.** The photo reader normally loads from a public server. Then another company would learn that someone here is reading an agreement.

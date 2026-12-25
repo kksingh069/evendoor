@@ -9,12 +9,16 @@ Helps tenants in India get a fair share of their rent deposit back.
 Most deposit fights start because nobody wrote down what the home looked like on
 move-in day. Evendoor will fix that with a dated photo report that both sides agree on.
 
-**Phase 1 (this version) asks a question first:** how much deposit do people really lose, and why?
+**Phase 1** asks a question first: how much deposit do people really lose, and why?
+**Phase 2** checks a rent agreement before you sign it, on your own device.
+
+![A rent agreement with its risky lines underlined](docs/images/agreement.jpg)
 
 | Page | What it does |
 |---|---|
 | `/` | One long shot you control by scrolling: a key, a door, a wall. Your own deposit shrinks at every mark, then comes back with proof. |
 | `/survey` | A 2-minute form. No login, no name. |
+| `/agreement` | Choose a PDF or photos. It finds 13 kinds of costly lines, quotes them, and writes a message to the landlord. Nothing is uploaded. |
 | `/data` | The public numbers for Delhi-NCR and Bengaluru. |
 | `/privacy` | What is kept and what is never asked. |
 
@@ -38,7 +42,7 @@ npm run dev
 Open http://localhost:3000. To see the data page filled in, start the API with
 `npm run dev:memory -- --sample`. Those 37 reports are invented and exist only on your computer.
 
-Tests: `cd api && npm test`
+Tests: `npm test` inside `api`, and `npm test` inside `web`
 
 ## Put it online
 
@@ -52,7 +56,7 @@ Secrets go only into `.env` and Vercel, never into the code.
 
 ## Built with
 
-Next.js 16 and React 19 (JavaScript), Three.js and Lenis for the walk, Blender for its pictures, Express 5 and plain SQL on
+Next.js 16 and React 19 (JavaScript), Three.js and Lenis for the walk, Blender for its pictures, pdf.js and Tesseract for reading agreements in the browser, Express 5 and plain SQL on
 Postgres (Neon), zod for checking input, Node's own test runner with PGlite.
 
 ## Documents

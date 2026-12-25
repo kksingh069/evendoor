@@ -16,6 +16,29 @@ The browser talks to the API directly, so the daily limit sees the visitor's con
 4. The API works out "full", "part" or "nothing" itself. It never trusts the browser for that.
 5. `/data` reads totals only. `api/src/lib/stats.js` is the one place that decides what may be shown.
 
+## The agreement check
+
+Everything happens in the browser. The server only sends the page and the reading tools.
+
+```
+PDF with words ── pdf.js ─────────────┐
+                                      ├─▶ tidy text ─▶ sentences ─▶ 13 rules ─▶ notes, marks, message
+Photo or scan ─── Tesseract (letters) ┘
+```
+
+| File in `web/src/lib/agreement/` | Job |
+|---|---|
+| `read.js` | Opens PDFs and photos. Loads the photo reader (about 6 MB) only when it is needed. Turns sideways photos. |
+| `text.js` | Joins broken lines, drops page numbers, splits text into sentences |
+| `rules.js` | The 13 rules. Each looks at one sentence at a time and says risk, check, missing or good. |
+| `message.js` | Writes the message, one way before signing and a softer way after |
+
+**Quotes are never rewritten.** A rule remembers where its sentence starts and ends, and the quote is cut from the agreement at that place. So it can't invent a line.
+
+**Who pays?** Finding the word "paint" is easy. The hard part is telling "the tenant pays for painting" from "the owner pays" and from "don't paint the walls without asking". `whoPays()` in `rules.js` does that.
+
+`npm run dev` and `npm run build` first copy the reading tools from `node_modules` to `public/reader`, so they come from our own site.
+
 ## The walk
 
 One long shot over real-looking things: a desk, a key, a door, a wall, and back to the desk. It is

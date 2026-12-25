@@ -118,6 +118,7 @@ export default function Survey() {
           <div className={s.done}>
             {heading("Thank you. Your story counts.")}
             <p>Your report is saved without your name, phone or email. It joins the public numbers once your city has 10 reports.</p>
+            <p>Signing for a new home? <Link href="/agreement">Check the agreement first</Link>. It takes a minute.</p>
             <p>Know someone who rents? Ask them too. Every answer makes the numbers fairer.</p>
             <div className={s.next}>
               <Link href="/data" className="button">See the data</Link>

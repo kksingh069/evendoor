@@ -1,6 +1,6 @@
 # Edge cases, and the test for each
 
-Tests are in `api/test/survey.test.js`. "Browser" means checked by hand in a real browser, with no automatic test yet.
+Survey tests are in `api/test/survey.test.js`, agreement tests in `web/test/agreement.test.js`. "Browser" means checked by hand in a real browser, with no automatic test yet.
 
 | What can go wrong | What happens | Checked by |
 |---|---|---|
@@ -26,7 +26,30 @@ Tests are in `api/test/survey.test.js`. "Browser" means checked by hand in a rea
 | The graphics card gives up halfway | Switches to the plain version | Code in `Walk.jsx` |
 | No 3D, or less motion asked for | Plain version of the walk | Browser (less motion) |
 
+## Agreement check
+
+| What can go wrong | What happens | Checked by |
+|---|---|---|
+| Painting charge hidden in a refund sentence | Found and quoted | `painting clause found: 03` |
+| "Tenant shall not paint without consent" | No warning | `painting lines that cost the tenant nothing` |
+| "The owner pays for painting" | Marked as good | same test |
+| The owner is named in a line where the tenant pays | Still a warning | `painting clause found: 02`, `single lines, one trick each` |
+| Tenant is called the "First Party" | Still knows who pays | `painting clause found: 06` |
+| Clause runs over two pages | Quoted whole | `a clause that runs over two pages` |
+| One sentence is a whole page long | Quote is shortened around the key words | `a very long line is shortened` |
+| "Two months' rent" next to a 6-month lock-in | Not mixed up | `the lock-in length is found` |
+| Photo is tilted, or sideways | Read correctly | Browser, with test photos |
+| Photo reading mistakes, such as "palnting" | Still found | `painting clause found: 07` |
+| PDF has a password, file is Word, photo has no words | Told what to do instead | Browser |
+| Hindi agreement | Told it can't be read yet | `files we can't help with` |
+| Something is sent to a server by mistake | Nothing is | Browser, by watching every request |
+| Agreement already signed | Message changes, and the page says the line still counts | `the message asks before signing` |
+
 ## Known limits
+
+- The 12 test agreements are invented. Real ones will have wording we have not seen.
+- Only English agreements. Handwritten ones will not be read well.
+- HEIC photos open in Safari only.
 
 - One person can still send several false reports from different networks. We can hide them, not prevent them.
 - There is no screen yet for hiding a report. It is one SQL line: `update reports set hidden = true where id = ...`

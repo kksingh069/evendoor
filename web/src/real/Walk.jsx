@@ -272,8 +272,8 @@ export default function Walk({ base = "/real/" }) {
             </p>
             <div className={s.ends}>
               <Link href="/survey" className="button">Tell your story</Link>
+              <Link href="/agreement">Check your agreement</Link>
               <Link href="/data">See the data</Link>
-              <Link href="/privacy">Privacy</Link>
             </div>
             <p className={s.small}>2 minutes, no login, no name.</p>
           </section>
