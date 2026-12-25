@@ -54,6 +54,20 @@
 .ready .row { margin-top: 14px; }
 .left { margin: 4px 0 18px; }
 .left li { padding: 6px 0; }
+.papers { margin-top: 34px; padding-top: 26px; border-top: 2px solid var(--ink); }
+.papers h2 { font-size: 32px; margin-bottom: 10px; }
+.papers > p { max-width: 52ch; }
+.papers ul { margin: 18px 0 8px; }
+.papers li { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; }
+.paper { flex: 1; padding: 14px 18px 11px; border: 0; border-radius: 4px; background: #e6dcc6; color: #2b1d12; text-align: left; }
+.paper:hover { background: #f1e8d5; }
+.paper strong { display: block; font: 700 21px/1.1 var(--head); }
+.paper span { display: block; margin-top: 4px; overflow-wrap: anywhere; }
+.paper small { display: block; margin-top: 2px; font-size: 15px; color: #5d4937; }
+.pick { position: relative; display: flex; align-items: center; min-height: 58px; padding: 10px 16px 7px; border: 2px solid var(--ink); border-radius: 6px; background: var(--white); font: 600 19px/1.15 var(--head); cursor: pointer; }
+.pick input { position: absolute; inset: 0; width: 100%; opacity: 0; font-size: 0; cursor: pointer; }
+.pick:focus-within { outline: 3px solid var(--brass); outline-offset: 3px; }
+
 .danger { margin-top: 40px; }
 .danger p { max-width: 50ch; margin-bottom: 10px; }
 .danger button { margin-right: 24px; }

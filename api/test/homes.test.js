@@ -174,6 +174,54 @@ test("deleting a home or the account removes the photos too", async () => {
   assert.equal((await pg.query("SELECT 1 FROM homes")).rows.length, 0);
 });
 
+const pdf = (size) => Buffer.concat([Buffer.from("%PDF-1.4\n"), Buffer.alloc(size, 7)]);
+const PART = config.storage.partBytes;
+async function sendPaper(cookie, h, id, data, over = {}) {
+  const parts = Math.ceil(data.length / PART);
+  let last;
+  for (let part = 0; part < parts; part++) {
+    const about = new URLSearchParams({ kind: "agreement", name: "Agreement.pdf", type: "application/pdf", sha: sha(data), made: now(), bytes: data.length, parts, part, ...over });
+    last = await call(`/v1/homes/${h}/papers/${id}?${about}`, { cookie, method: "PUT", body: data.subarray(part * PART, (part + 1) * PART), type: "application/octet-stream" });
+  }
+  return last;
+}
+
+test("a big paper is sent in parts and comes back the same", async () => {
+  const { cookie } = await signIn();
+  const [h, id, data] = [randomUUID(), randomUUID(), pdf(PART * 2 + 100)];
+  await call(`/v1/homes/${h}`, { cookie, method: "PUT", body: home() });
+  assert.equal((await (await sendPaper(cookie, h, id, data)).json()).complete, true);
+  const [paper] = (await (await call("/v1/homes", { cookie })).json()).homes[0].papers;
+  assert.equal(paper.name, "Agreement.pdf");
+  const got = [];
+  for (let i = 0; i < paper.parts; i++) got.push(Buffer.from(await (await call(`/v1/homes/${h}/papers/${id}/${i}`, { cookie })).arrayBuffer()));
+  assert.equal(sha(Buffer.concat(got)), paper.sha);
+  await call(`/v1/homes/${h}/papers/${id}`, { cookie, method: "DELETE" });
+  assert.equal(files.size, 0);
+});
+
+test("a half-sent paper is not listed, and nobody else can open a paper", async () => {
+  const a = (await signIn("asha")).cookie;
+  const b = (await signIn("bala")).cookie;
+  const [h, id, data] = [randomUUID(), randomUUID(), pdf(PART + 10)];
+  await call(`/v1/homes/${h}`, { cookie: a, method: "PUT", body: home() });
+  await sendPaper(a, h, id, data.subarray(0, PART), { parts: 2, bytes: data.length });
+  assert.deepEqual((await (await call("/v1/homes", { cookie: a })).json()).homes[0].papers, []);
+  assert.equal((await call(`/v1/homes/${h}/papers/${id}/0`, { cookie: b })).status, 404);
+  assert.equal((await sendPaper(b, h, randomUUID(), pdf(10))).status, 404);
+});
+
+test("only PDFs and photos are kept as papers, and a home has a limit", async () => {
+  const { cookie } = await signIn();
+  const h = randomUUID();
+  await call(`/v1/homes/${h}`, { cookie, method: "PUT", body: home() });
+  assert.equal((await (await sendPaper(cookie, h, randomUUID(), Buffer.from("<script>alert(1)</script>"))).json()).error.code, "not_a_paper");
+  for (let i = 0; i < config.storage.papersPerHome; i++) assert.equal((await sendPaper(cookie, h, randomUUID(), pdf(10))).status, 201);
+  assert.equal((await (await sendPaper(cookie, h, randomUUID(), pdf(10))).json()).error.code, "too_many_papers");
+  await call("/auth/me", { cookie, method: "DELETE" });
+  assert.equal(files.size, 0);
+});
+
 test("a home with bad details is refused with a clear message", async () => {
   const { cookie } = await signIn();
   const put = async (over) => (await (await call(`/v1/homes/${randomUUID()}`, { cookie, method: "PUT", body: home(over) })).json()).error;

@@ -7,12 +7,19 @@ export async function list(userId) {
   const photos = await sql`
     SELECT p.id, p.home_id, p.room_id, p.check_id, p.source, p.sha256, p.taken_at, p.received_at
     FROM photos p JOIN homes h ON h.id = p.home_id WHERE h.user_id = ${userId} ORDER BY p.taken_at`;
+  const papers = await sql`
+    SELECT p.id, p.home_id, p.kind, p.name, p.type, p.sha256, p.bytes, p.parts, p.made_at, s.sealed_at, p.received_at
+    FROM papers p JOIN homes h ON h.id = p.home_id LEFT JOIN seals s ON s.sha256 = p.sha256
+    WHERE h.user_id = ${userId} AND cardinality(p.parts_here) = p.parts ORDER BY p.made_at`;
   return homes.map((h) => ({
     ...h.data,
     id: h.id,
     photos: photos
       .filter((p) => p.home_id === h.id)
       .map((p) => ({ id: p.id, room: p.room_id, check: p.check_id, source: p.source, sha: p.sha256, taken: p.taken_at, received: p.received_at })),
+    papers: papers
+      .filter((p) => p.home_id === h.id)
+      .map((p) => ({ id: p.id, kind: p.kind, name: p.name, type: p.type, sha: p.sha256, bytes: p.bytes, parts: p.parts, made: p.made_at, sealedAt: p.sealed_at, received: p.received_at })),
   }));
 }
 
@@ -62,10 +69,39 @@ export async function addPhoto(homeId, id, p, bytes) {
 
 export const removePhoto = (homeId, id) => sql`DELETE FROM photos WHERE id = ${id} AND home_id = ${homeId}`;
 
+// ---- papers ----
+export async function paper(userId, homeId, id) {
+  const [row] = await sql`
+    SELECT p.id, p.type, p.parts, p.parts_here FROM papers p JOIN homes h ON h.id = p.home_id
+    WHERE p.id = ${id} AND p.home_id = ${homeId} AND h.user_id = ${userId}`;
+  return row ?? null;
+}
+
+export async function paperParts(userId, homeId = null) {
+  return sql`
+    SELECT p.id, p.home_id, p.parts FROM papers p JOIN homes h ON h.id = p.home_id
+    WHERE h.user_id = ${userId} AND (${homeId}::uuid IS NULL OR h.id = ${homeId}::uuid)`;
+}
+
+export const addPaper = (homeId, id, p) => sql`
+  INSERT INTO papers (id, home_id, kind, name, type, sha256, bytes, parts, made_at)
+  VALUES (${id}, ${homeId}, ${p.kind}, ${p.name}, ${p.type}, ${p.sha}, ${p.bytes}, ${p.parts}, ${p.made})
+  ON CONFLICT (id) DO NOTHING`;
+
+// Notes that a part is stored. Returns how many are here now.
+export async function partArrived(id, part) {
+  const [row] = await sql`
+    UPDATE papers SET parts_here = CASE WHEN ${part} = ANY(parts_here) THEN parts_here ELSE parts_here || ${part}::smallint END
+    WHERE id = ${id} RETURNING cardinality(parts_here) AS here, received_at`;
+  return row;
+}
+
+export const removePaper = (homeId, id) => sql`DELETE FROM papers WHERE id = ${id} AND home_id = ${homeId}`;
+
 // Takes one upload from this month's allowance, in one step, so two uploads can't both
 // take the last one. False when the month or the space is used up.
 export async function takeUpload(month, bytes, limits) {
-  const [space] = await sql`SELECT coalesce(sum(bytes), 0)::bigint AS used FROM photos`;
+  const [space] = await sql`SELECT (SELECT coalesce(sum(bytes), 0) FROM photos) + (SELECT coalesce(sum(bytes), 0) FROM papers) AS used`;
   if (Number(space.used) + bytes > limits.totalBytes) return false;
   const rows = await sql`
     INSERT INTO storage_use (month, uploads) VALUES (${month}, 1)

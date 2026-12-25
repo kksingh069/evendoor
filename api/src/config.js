@@ -36,6 +36,8 @@ export const config = {
     photoBytes: 1.5 * 1024 * 1024,
     photosPerHome: 100,
     homesPerUser: 5,
+    partBytes: 3 * 1024 * 1024,
+    papersPerHome: 12,
   },
   sealsPerDay: 20, // per connection
   survey: {

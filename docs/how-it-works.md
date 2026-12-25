@@ -64,6 +64,8 @@ Camera ─▶ photo + time + fingerprint ─▶ the browser's database (IndexedD
 
 **Saving to the account.** Homes go first, then photos one by one, each checked by its fingerprint. If the internet drops, it goes on from the same place later. For one home changed on two phones, the newest change wins. When a home is deleted on one phone, other phones keep their copy: losing proof by accident is worse than keeping it too long.
 
+**Papers.** The finished report, the rent agreement and receipts are kept with the home. Making the same report again gives a different fingerprint, so the exact file that was sent must be kept, not made again. Files go up in parts of 3 MB, because a Vercel function accepts about 4 MB at a time.
+
 **Seals.** A PDF's fingerprint (SHA-256) changes if one letter changes. The API keeps the first time it saw each fingerprint. `/verify` works out the fingerprint of any PDF in the browser and asks for that time. The PDF itself is never sent.
 
 **Signing in.** Google sign-in with `state` and PKCE. Our own session is a random token in an `httpOnly` cookie, and the database keeps only its hash. Calls go through `/api` on the website, so the cookie belongs to the website.

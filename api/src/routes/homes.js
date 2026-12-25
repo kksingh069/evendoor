@@ -7,15 +7,18 @@
 //   PUT    /v1/homes/:id/photos/:photo  → one JPEG; details are in the query
 //   GET    /v1/homes/:id/photos/:photo
 //   DELETE /v1/homes/:id/photos/:photo
+//   PUT    /v1/homes/:id/papers/:paper        → one part of a PDF or picture; details in the query
+//   GET    /v1/homes/:id/papers/:paper/:part
+//   DELETE /v1/homes/:id/papers/:paper
 import { Readable } from "node:stream";
 import express, { Router } from "express";
 import { z } from "zod";
 import { config } from "../config.js";
 import { sha256 } from "../lib/crypto.js";
-import { homeSchema, photoSchema } from "../lib/homeSchema.js";
+import { homeSchema, paperSchema, photoSchema } from "../lib/homeSchema.js";
 import { HttpError, validate } from "../lib/http.js";
 import { photoStore } from "../lib/store.js";
-import { photoPath, requireUser, sameOrigin } from "../middleware/auth.js";
+import { paperPath, photoPath, requireUser, sameOrigin } from "../middleware/auth.js";
 import * as homes from "../models/homes.js";
 
 export const homesRouter = Router();
@@ -25,6 +28,22 @@ const missing = () => new HttpError(404, "not_found", "This was not found in you
 homesRouter.use(sameOrigin, requireUser);
 homesRouter.param("id", (_req, _res, next, id) => next(z.uuid().safeParse(id).success ? undefined : missing()));
 homesRouter.param("photo", (_req, _res, next, id) => next(z.uuid().safeParse(id).success ? undefined : missing()));
+
+homesRouter.param("paper", (_req, _res, next, id) => next(z.uuid().safeParse(id).success ? undefined : missing()));
+
+const partsOf = (p) => Array.from({ length: p.parts }, (_, i) => paperPath(p.home_id, p.id, i));
+
+// Every stored file of one home, or of the whole account.
+export async function filesOf(userId, homeId = null) {
+  const [photos, papers] = [await homes.photoIds(userId, homeId), await homes.paperParts(userId, homeId)];
+  return [...photos.map((p) => photoPath(p.home_id, p.id)), ...papers.flatMap(partsOf)];
+}
+
+async function takeSpace(bytes) {
+  if (!(await homes.takeUpload(new Date().toISOString().slice(0, 7), bytes, limits))) {
+    throw new HttpError(507, "storage_full", "Our free storage is full for now. Everything is safe on this phone. Please send yourself the PDF.");
+  }
+}
 
 homesRouter.get("/", async (req, res) => {
   res.set("Cache-Control", "no-store").json({ homes: await homes.list(req.user.id) });
@@ -42,9 +61,9 @@ homesRouter.put("/:id", express.json({ limit: "100kb" }), async (req, res) => {
 });
 
 homesRouter.delete("/:id", async (req, res) => {
-  const photos = await homes.photoIds(req.user.id, req.params.id);
+  const files = await filesOf(req.user.id, req.params.id);
   await homes.remove(req.user.id, req.params.id);
-  await photoStore.remove(photos.map((p) => photoPath(req.params.id, p.id)));
+  await photoStore.remove(files);
   res.status(204).end();
 });
 
@@ -59,9 +78,7 @@ homesRouter.put("/:id/photos/:photo", express.raw({ type: "image/jpeg", limit: l
   if (!Buffer.isBuffer(data) || data.length < 4 || data.readUInt16BE(0) !== 0xffd8) throw new HttpError(400, "not_a_photo", "This is not a JPEG photo.");
   if (sha256(data) !== info.sha) throw new HttpError(400, "changed", "The photo changed on the way. Please send it again.");
   if ((await homes.photoIds(req.user.id, id)).length >= limits.photosPerHome) throw new HttpError(409, "too_many_photos", `A home can keep ${limits.photosPerHome} photos.`);
-  if (!(await homes.takeUpload(new Date().toISOString().slice(0, 7), data.length, limits))) {
-    throw new HttpError(507, "storage_full", "Our free storage is full for now. Your photos are safe on this phone. Please keep the PDF.");
-  }
+  await takeSpace(data.length);
   await photoStore.save(photoPath(id, photo), data);
   res.status(201).json({ saved: true, received: await homes.addPhoto(id, photo, info, data.length) });
 });
@@ -80,5 +97,51 @@ homesRouter.delete("/:id/photos/:photo", async (req, res) => {
   if (!(await homes.photo(req.user.id, id, photo))) return res.status(204).end();
   await homes.removePhoto(id, photo);
   await photoStore.remove([photoPath(id, photo)]);
+  res.status(204).end();
+});
+
+// ---- papers ----
+homesRouter.put("/:id/papers/:paper", express.raw({ type: "application/octet-stream", limit: limits.partBytes }), async (req, res) => {
+  const { id, paper } = req.params;
+  if ((await homes.ownerOf(id)) !== req.user.id) throw missing();
+  const info = validate(paperSchema, req.query);
+  const data = req.body;
+  if (!Buffer.isBuffer(data) || !data.length || info.part >= info.parts) throw new HttpError(400, "bad_part", "This part of the file is not right. Please send it again.");
+  const pdf = info.type === "application/pdf";
+  if (info.part === 0 && !(pdf ? data.subarray(0, 1024).includes("%PDF") : data.readUInt16BE(0) === 0xffd8)) throw new HttpError(400, "not_a_paper", "Papers can be PDF files or photos.");
+
+  let known = await homes.paper(req.user.id, id, paper);
+  if (known?.parts_here.includes(info.part)) return res.json({ saved: true, repeated: true });
+  if (!known) {
+    if ((await homes.paperParts(req.user.id, id)).length >= limits.papersPerHome) throw new HttpError(409, "too_many_papers", `A home can keep ${limits.papersPerHome} papers. Delete one first.`);
+    await homes.addPaper(id, paper, info);
+    known = await homes.paper(req.user.id, id, paper);
+    if (!known) throw missing(); // the id belongs to someone else's paper
+  }
+  await takeSpace(data.length);
+  await photoStore.save(paperPath(id, paper, info.part), data, info.type);
+  const { here, received_at } = await homes.partArrived(paper, info.part);
+  res.status(201).json({ saved: true, complete: here === known.parts, received: received_at });
+});
+
+homesRouter.get("/:id/papers/:paper/:part", async (req, res) => {
+  const { id, paper } = req.params;
+  const part = Number(req.params.part);
+  const found = await homes.paper(req.user.id, id, paper);
+  if (!found?.parts_here.includes(part)) throw missing();
+  const stream = await photoStore.open(paperPath(id, paper, part));
+  if (!stream) throw missing();
+  // Always a download, never shown as a page of ours.
+  res.set({ "Content-Type": "application/octet-stream", "Content-Disposition": "attachment", "Cache-Control": "private, no-store" });
+  Readable.fromWeb(stream).pipe(res);
+});
+
+homesRouter.delete("/:id/papers/:paper", async (req, res) => {
+  const { id, paper } = req.params;
+  const found = await homes.paper(req.user.id, id, paper);
+  if (found) {
+    await homes.removePaper(id, paper);
+    await photoStore.remove(partsOf({ ...found, home_id: id }));
+  }
   res.status(204).end();
 });

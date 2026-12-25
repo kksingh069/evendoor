@@ -66,6 +66,10 @@ Survey tests are in `api/test/survey.test.js`, sign-in, photo and seal tests in 
 | Another website tries to use the login | Refused | `without signing in, or from another website` |
 | Photo is damaged on the way, or is not a photo | Refused, and sent again | `a photo sent twice is stored once` |
 | Free storage nearly full | We stop first, and photos stay on the phone | `we stop before the free storage does` |
+| Report made again after the first was sent | Both are kept: the landlord has the first one | Code in `store.js` |
+| Big agreement, over 4 MB | Sent in parts, and comes back the same | `a big paper is sent in parts` |
+| Upload stops halfway | Not shown on other phones until complete | `a half-sent paper is not listed` |
+| A web page pretending to be a PDF | Refused | `only PDFs and photos are kept` |
 | Two phones change the same home | The newest change wins | `an old copy from a second phone` |
 | Account deleted | Photos are deleted from storage too | `deleting a home or the account` |
 

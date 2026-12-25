@@ -4,15 +4,15 @@
 //   GET    /auth/google/callback   → back from Google; we start a session
 //   GET    /auth/me                → { ready, user }  (ready: is sign-in switched on here?)
 //   POST   /auth/logout
-//   DELETE /auth/me                → deletes the account, homes and photos
+//   DELETE /auth/me                → deletes the account, homes, photos and papers
 import { Router } from "express";
 import { config } from "../config.js";
 import { randomToken, safeEqual } from "../lib/crypto.js";
 import { readCookie } from "../lib/http.js";
 import { authorizeUrl, fetchPerson } from "../lib/google.js";
 import { photoStore } from "../lib/store.js";
-import { photoPath, requireUser, sameOrigin } from "../middleware/auth.js";
-import * as homes from "../models/homes.js";
+import { requireUser, sameOrigin } from "../middleware/auth.js";
+import { filesOf } from "./homes.js";
 import * as users from "../models/users.js";
 
 export const authRouter = Router();
@@ -68,8 +68,7 @@ authRouter.post("/logout", sameOrigin, async (req, res) => {
 });
 
 authRouter.delete("/me", sameOrigin, requireUser, async (req, res) => {
-  const photos = await homes.photoIds(req.user.id);
-  await photoStore.remove(photos.map((p) => photoPath(p.home_id, p.id)));
+  await photoStore.remove(await filesOf(req.user.id));
   await users.remove(req.user.id);
   res.clearCookie(config.session.cookie, { path: "/" });
   res.status(204).end();

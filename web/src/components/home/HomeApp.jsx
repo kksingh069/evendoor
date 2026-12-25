@@ -81,7 +81,7 @@ export default function HomeApp() {
         ) : room ? (
           <Room key={room.id} home={home} room={room} photos={photos} />
         ) : home ? (
-          <Home key={home.id} home={home} photos={photos} pdf={data.pdfs.find((p) => p.id === home.id)} signedIn={Boolean(data.me)} canSignIn={data.canSignIn} />
+          <Home key={home.id} home={home} photos={photos} papers={data.papers.filter((p) => p.home === home.id)} signedIn={Boolean(data.me)} canSignIn={data.canSignIn} />
         ) : (
           <List homes={homes} photos={data.photos} data={data} offlineReady={offlineReady} />
         )}
@@ -136,7 +136,7 @@ function Account({ data }) {
     // A plain link: signing in leaves this page for Google.
     return data.canSignIn ? <a className={s.signin} href="/api/auth/google">Sign in</a> : <Link className={s.signin} href="/agreement">Check an agreement</Link>;
   }
-  const words = { saving: data.left ? `Saving ${data.left} ${data.left === 1 ? "photo" : "photos"}` : "Saving", saved: "Safe copy saved", waiting: "Waiting for internet", trouble: "Not saved", idle: "" }[data.sync];
+  const words = { saving: data.left ? `Saving ${data.left} ${data.left === 1 ? "file" : "files"}` : "Saving", saved: "Safe copy saved", waiting: "Waiting for internet", trouble: "Not saved", idle: "" }[data.sync];
   return (
     <div className={s.account}>
       <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}><span role="status">{words}</span> {data.me.name?.split(" ")[0] || "Account"}</button>

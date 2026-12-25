@@ -5,9 +5,10 @@ import { ADDABLE, CHECKS, ROOMS, makeRoom, progress } from "@/lib/home/checklist
 import { fingerprint } from "@/lib/home/photo";
 import * as store from "@/lib/home/store";
 import Keeping from "./Keeping";
+import Papers, { download } from "./Papers";
 import s from "./home.module.css";
 
-export default function Home({ home, photos, pdf, signedIn, canSignIn }) {
+export default function Home({ home, photos, papers, signedIn, canSignIn }) {
   const p = progress(home, photos);
   const [adding, setAdding] = useState(false);
   const [sure, setSure] = useState(false);
@@ -49,13 +50,14 @@ export default function Home({ home, photos, pdf, signedIn, canSignIn }) {
         </div>
       ) : home.rooms.length < 20 && <button type="button" className={s.link} onClick={() => setAdding(true)}>Add a room</button>}
 
-      <Report home={home} photos={photos} pdf={pdf} p={p} />
+      <Report home={home} photos={photos} pdf={papers.find((x) => x.kind === "report")} p={p} />
+      <Papers home={home} papers={papers} signedIn={signedIn} />
       <Keeping signedIn={signedIn} canSignIn={canSignIn} />
 
       <div className={s.danger}>
         {sure ? (
           <>
-            <p>This deletes {home.name} with {photos.length} {photos.length === 1 ? "photo" : "photos"}{signedIn ? ", here and in your account" : " from this phone"}. It can&apos;t be brought back.</p>
+            <p>This deletes {home.name} with {photos.length} {photos.length === 1 ? "photo" : "photos"} and {papers.length} {papers.length === 1 ? "paper" : "papers"}{signedIn ? ", here and in your account" : " from this phone"}. It can&apos;t be brought back.</p>
             <button type="button" data-bad onClick={async () => { await store.deleteHome(home.id); location.replace("#/"); }}>Yes, delete it</button>
             <button type="button" className={s.link} onClick={() => setSure(false)}>Keep it</button>
           </>
@@ -68,7 +70,6 @@ export default function Home({ home, photos, pdf, signedIn, canSignIn }) {
 function Report({ home, photos, pdf, p }) {
   const [busy, setBusy] = useState(null);
   const [error, setError] = useState(null);
-  const [name, setName] = useState("report.pdf");
   const left = p.rooms.flatMap((r) => r.checks.filter((c) => !c.done && !(c.optional && !c.photo)).map((c) => ({ ...c, room: r.room })));
   const old = pdf && pdf.made < home.changedAt;
 
@@ -78,35 +79,23 @@ function Report({ home, photos, pdf, p }) {
     try {
       const { makePdf, pdfName } = await import("@/lib/home/pdf");
       const blob = await makePdf(home, photos, setBusy);
-      setName(pdfName(home));
-      await store.savePdf(home.id, blob, await fingerprint(blob));
+      await store.addPaper(home.id, { kind: "report", name: pdfName(home), type: "application/pdf", blob, sha: await fingerprint(blob) });
     } catch (err) {
       console.error(err);
       setError("The PDF could not be made. Please close other apps and try again. Your photos are safe.");
     }
     setBusy(null);
   }
-  async function file() {
-    const { pdfName } = await import("@/lib/home/pdf");
-    return new File([pdf.blob], pdfName(home), { type: "application/pdf" });
-  }
   async function share() {
-    const f = await file();
+    const f = new File([pdf.blob], pdf.name, { type: "application/pdf" });
     try {
-      await navigator.share({ files: [f], title: f.name });
+      await navigator.share({ files: [f], title: pdf.name });
+      store.usedPaper(pdf.id);
     } catch (err) {
-      if (err.name !== "AbortError") download();
+      if (err.name !== "AbortError") download(pdf);
     }
   }
-  async function download() {
-    const f = await file();
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(f);
-    a.download = f.name;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
-  }
-  const canShare = typeof navigator !== "undefined" && navigator.canShare?.({ files: [new File([""], name, { type: "application/pdf" })] });
+  const canShare = typeof navigator !== "undefined" && navigator.canShare?.({ files: [new File([""], "report.pdf", { type: "application/pdf" })] });
 
   return (
     <div className={s.report}>
@@ -128,7 +117,7 @@ function Report({ home, photos, pdf, p }) {
               <p>{old ? "You changed something after this PDF was made. Make it again before you send it." : pdf.sealedAt ? "Your PDF is ready and dated. Send it to your landlord today, as a document." : "Your PDF is ready. Its date will be added when you are online, so keep this page open once you have internet."}</p>
               <div className={s.row}>
                 {canShare && <button type="button" className="button" onClick={share}>Send the PDF</button>}
-                <button type="button" className={canShare ? s.link : "button"} onClick={download}>Save the PDF</button>
+                <button type="button" className={canShare ? s.link : "button"} onClick={() => download(pdf)}>Save the PDF</button>
               </div>
             </div>
           )}

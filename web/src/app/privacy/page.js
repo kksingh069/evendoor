@@ -11,13 +11,13 @@ export default function Privacy() {
         <h1>What we keep, and what we never see</h1>
         <p className={s.lead}>The survey and the agreement check have no login. The survey never asks for your name, phone, email, address or landlord&apos;s name.</p>
         <h2>Your rent agreement</h2>
-        <p>The agreement check runs inside your own browser. Your file, its words and the results are never sent to us or anyone else, and they are gone when you close or reload the page. If you tap “Open in WhatsApp”, only the message you see is handed to WhatsApp.</p>
+        <p>The agreement check runs inside your own browser. (Adding the agreement to a home in the app is different: that keeps a copy, as explained below.) Your file, its words and the results are never sent to us or anyone else, and they are gone when you close or reload the page. If you tap “Open in WhatsApp”, only the message you see is handed to WhatsApp.</p>
         <h2>Your move-in report</h2>
         <ul>
-          <li><b>Without signing in,</b> your photos, notes and PDF stay in this browser. We never receive them. GPS place is removed from every photo.</li>
-          <li><b>If you sign in with Google,</b> we keep your name, email, notes and photos, so you can open them on another phone. Photos are in private storage, and only your account can open them.</li>
+          <li><b>Without signing in,</b> your photos, notes, papers and PDF stay in this browser. We never receive them. GPS place is removed from every photo.</li>
+          <li><b>If you sign in with Google,</b> we keep your name, email, notes, photos and the papers you add (such as your agreement or receipts), so you can open them on another phone. Files are in private storage, and only your account can open them.</li>
           <li><b>The date on a PDF:</b> we receive only the PDF&apos;s fingerprint, a code that can&apos;t be turned back into the PDF, and keep the time.</li>
-          <li><b>Deleting:</b> deleting a home or your account also deletes its photos from our storage. The fingerprint stays, because it says nothing about you.</li>
+          <li><b>Deleting:</b> deleting a home or your account also deletes its photos and papers from our storage. The fingerprint stays, because it says nothing about you.</li>
         </ul>
         <p>Before you send the PDF, look through the photos for people, papers or valuables that should not be shared.</p>
         <h2>What we keep from the survey</h2>

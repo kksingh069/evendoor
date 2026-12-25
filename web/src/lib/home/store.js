@@ -5,7 +5,7 @@ import { roomsFor } from "./checklist";
 import * as db from "./db";
 import * as remote from "./remote";
 
-let state = { loaded: false, broken: false, homes: [], photos: [], pdfs: [], me: null, canSignIn: false, sync: "idle", left: 0, trouble: null };
+let state = { loaded: false, broken: false, homes: [], photos: [], papers: [], me: null, canSignIn: false, sync: "idle", left: 0, trouble: null };
 const listeners = new Set();
 function set(change) {
   state = { ...state, ...change };
@@ -16,13 +16,14 @@ const server = state;
 export const useHomes = () => useSyncExternalStore(subscribe, () => state, () => server);
 
 const now = () => new Date().toISOString();
+const newest = (a, b) => b.made.localeCompare(a.made);
 const byDate = (a, b) => b.createdAt.localeCompare(a.createdAt);
 
 export async function start() {
   if (state.loaded) return;
   try {
-    const [homes, photos, pdfs] = await Promise.all([db.all("homes"), db.all("photos"), db.all("pdfs")]);
-    set({ loaded: true, homes: homes.sort(byDate), photos: photos.sort((a, b) => a.taken.localeCompare(b.taken)), pdfs });
+    const [homes, photos, papers] = await Promise.all([db.all("homes"), db.all("photos"), db.all("papers")]);
+    set({ loaded: true, homes: homes.sort(byDate), photos: photos.sort((a, b) => a.taken.localeCompare(b.taken)), papers: papers.sort(newest) });
   } catch {
     // Some private windows have no database. Say so before anyone takes 40 photos.
     set({ loaded: true, broken: true });
@@ -66,9 +67,9 @@ export function setCheck(homeId, roomId, checkId, change) {
 
 export async function deleteHome(id) {
   const home = state.homes.find((h) => h.id === id);
-  await db.removeHome(id, state.photos.filter((p) => p.home === id).map((p) => p.id));
+  await db.removeHome(id, state.photos.filter((p) => p.home === id).map((p) => p.id), state.papers.filter((p) => p.home === id).map((p) => p.id));
   if (home?.savedAt) await db.put("gone", { id, path: `/v1/homes/${id}`, account: home.account });
-  set({ homes: state.homes.filter((h) => h.id !== id), photos: state.photos.filter((p) => p.home !== id), pdfs: state.pdfs.filter((p) => p.id !== id) });
+  set({ homes: state.homes.filter((h) => h.id !== id), photos: state.photos.filter((p) => p.home !== id), papers: state.papers.filter((p) => p.home !== id) });
   later();
 }
 
@@ -94,23 +95,34 @@ export async function deletePhoto(id) {
   await changeHome(p.home, {});
 }
 
-// ---- the PDF and its seal ----
-export async function savePdf(homeId, blob, sha) {
-  const pdf = { id: homeId, blob, sha, made: now(), sealedAt: null };
-  await db.put("pdfs", pdf);
-  set({ pdfs: [...state.pdfs.filter((p) => p.id !== homeId), pdf] });
+// ---- papers: the finished report, the agreement, receipts ----
+export async function addPaper(homeId, { kind, name, type, blob, sha }) {
+  const paper = { id: crypto.randomUUID(), home: homeId, kind, name: name.slice(0, 120), type, blob, sha, bytes: blob.size, made: now(), sealedAt: null, received: null, used: false };
+  await db.put("papers", paper);
+  set({ papers: [paper, ...state.papers] });
+  // A new report replaces older ones, but never one that was sent or saved: somebody may have it.
+  if (kind === "report") for (const old of state.papers.filter((p) => p.home === homeId && p.kind === "report" && p.id !== paper.id && !p.used)) await deletePaper(old.id);
   await sealAll();
+  later();
 }
 
+export const usedPaper = (id) => mark("papers", id, { used: true });
+
+export async function deletePaper(id) {
+  const p = state.papers.find((x) => x.id === id);
+  if (!p) return;
+  await db.remove("papers", id);
+  if (p.received) await db.put("gone", { id, path: `/v1/homes/${p.home}/papers/${id}`, account: state.homes.find((h) => h.id === p.home)?.account });
+  set({ papers: state.papers.filter((x) => x.id !== id) });
+  later();
+}
+
+// Only our own reports are dated. Other papers stay private: not even a fingerprint is sent without an account.
 async function sealAll() {
-  for (const pdf of state.pdfs.filter((p) => !p.sealedAt)) {
-    const sealedAt = await remote.seal(pdf.sha).catch(() => null);
+  for (const { id, sha } of state.papers.filter((p) => p.kind === "report" && !p.sealedAt)) {
+    const sealedAt = await remote.seal(sha).catch(() => null);
     if (!sealedAt) return; // no internet: tried again when it is back
-    const done = { ...pdf, sealedAt };
-    // A newer PDF may have been made while we were asking.
-    if (state.pdfs.find((p) => p.id === pdf.id)?.sha !== pdf.sha) continue;
-    await db.put("pdfs", done);
-    set({ pdfs: state.pdfs.map((p) => (p.id === pdf.id ? done : p)) });
+    await mark("papers", id, { sealedAt });
   }
 }
 
@@ -165,12 +177,14 @@ async function sendAll() {
       await mark("homes", id, { savedAt: home.changedAt, account });
     }
     for (;;) {
-      const waiting = state.photos.filter((p) => !p.received && state.homes.some((h) => h.id === p.home && mine(h, state.me)));
-      set({ left: waiting.length });
-      const p = waiting.find((x) => x.home === id);
-      if (!p) break;
-      const { received } = await remote.sendPhoto(p);
-      await mark("photos", p.id, { received: received ?? now() });
+      const waits = (p) => !p.received && state.homes.some((h) => h.id === p.home && mine(h, state.me));
+      const [photos, papers] = [state.photos.filter(waits), state.papers.filter(waits)];
+      set({ left: photos.length + papers.length });
+      const photo = photos.find((x) => x.home === id);
+      const paper = !photo && papers.find((x) => x.home === id);
+      if (photo) await mark("photos", photo.id, { received: (await remote.sendPhoto(photo)).received ?? now() });
+      else if (paper) await mark("papers", paper.id, { received: (await remote.sendPaper(paper)) ?? now() });
+      else break;
     }
   }
 }
@@ -188,7 +202,7 @@ async function mark(store, id, change) {
 async function fetchAll() {
   const account = state.me.email;
   const { homes } = await remote.send("GET", "/v1/homes");
-  for (const { photos, ...data } of homes) {
+  for (const { photos, papers, ...data } of homes) {
     const local = state.homes.find((h) => h.id === data.id);
     // Photos can arrive after the home itself, so look for missing ones every time.
     for (const p of photos) {
@@ -197,6 +211,17 @@ async function fetchAll() {
       const photo = { ...p, home: data.id, blob };
       await db.put("photos", photo);
       set({ photos: [...state.photos, photo] });
+    }
+    for (const p of papers) {
+      if (state.papers.some((x) => x.id === p.id)) continue;
+      const paper = { ...p, home: data.id, blob: await remote.getPaper(data.id, p), used: true };
+      await db.put("papers", paper);
+      set({ papers: [paper, ...state.papers].sort(newest) });
+    }
+    // Papers have no "changed" time of their own: gone there and received before means deleted there.
+    for (const p of state.papers.filter((x) => x.home === data.id && x.received && !papers.some((y) => y.id === x.id))) {
+      await db.remove("papers", p.id);
+      set({ papers: state.papers.filter((x) => x.id !== p.id) });
     }
     if (local && local.changedAt >= data.changedAt) continue; // ours is the same or newer
     // Deleted on the other device, after both had it.
@@ -221,5 +246,6 @@ export async function deleteAccount() {
   const account = state.me.email;
   for (const h of state.homes.filter((x) => x.account === account)) await mark("homes", h.id, { account: null, savedAt: null });
   for (const p of state.photos.filter((x) => x.received)) await mark("photos", p.id, { received: null });
+  for (const p of state.papers.filter((x) => x.received)) await mark("papers", p.id, { received: null });
   set({ me: null, sync: "idle" });
 }

@@ -1,17 +1,13 @@
 // Makes the report PDF on the phone. Works without internet.
 import { jsPDF } from "jspdf";
 import { CHECKS, answer, progress } from "./checklist";
+import { showDay, showTime } from "./dates";
 
 const INK = [34, 24, 16];
 const SOFT = [110, 96, 82];
 const RED = [160, 38, 26];
 const GREEN = [30, 96, 62];
 const [W, H, M] = [210, 297, 16]; // A4 and margin, in mm
-
-const day = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "long", year: "numeric" });
-const clock = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" });
-export const showDay = (d) => day.format(new Date(d));
-export const showTime = (d) => clock.format(new Date(d));
 
 async function font(url) {
   const bytes = new Uint8Array(await (await fetch(url)).arrayBuffer());

@@ -83,4 +83,8 @@ All need the session cookie. Changes must come from our own website (`Origin` is
 | `PUT /v1/homes/:id/photos/:photo?room&check&source&sha&taken` | The body is one JPEG, up to 1.5 MB. `sha` must match |
 | `GET` / `DELETE /v1/homes/:id/photos/:photo` | One photo |
 
+| `PUT /v1/homes/:id/papers/:paper?kind&name&type&sha&made&bytes&parts&part` | One part (up to 3 MB) of a PDF or photo. Listed only when every part is here |
+| `GET /v1/homes/:id/papers/:paper/:part` | One part, always as a download |
+| `DELETE /v1/homes/:id/papers/:paper` | Deletes it |
+
 Main errors: `signed_out` (401), `bad_origin` (403), `changed`, `not_a_photo` (400), `too_many_homes`, `too_many_photos` (409), `storage_full` (507).

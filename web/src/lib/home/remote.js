@@ -30,6 +30,23 @@ export async function sendPhoto(p) {
 }
 export const getPhoto = async (home, id) => (await ask(`/api/v1/homes/${home}/photos/${id}`, {}, 90000)).blob();
 
+const PART = 3 * 1024 * 1024; // one request to our server may hold about 4 MB
+export async function sendPaper(p) {
+  const parts = Math.ceil(p.blob.size / PART);
+  let received;
+  for (let part = 0; part < parts; part++) {
+    const about = new URLSearchParams({ kind: p.kind, name: p.name, type: p.type, sha: p.sha, made: p.made, bytes: p.blob.size, parts, part });
+    const res = await ask(`/api/v1/homes/${p.home}/papers/${p.id}?${about}`, { method: "PUT", headers: { "content-type": "application/octet-stream" }, body: p.blob.slice(part * PART, (part + 1) * PART) }, 120000);
+    received = (await res.json()).received;
+  }
+  return received;
+}
+export async function getPaper(home, p) {
+  const parts = [];
+  for (let i = 0; i < p.parts; i++) parts.push(await (await ask(`/api/v1/homes/${home}/papers/${p.id}/${i}`, {}, 120000)).blob());
+  return new Blob(parts, { type: p.type });
+}
+
 // Seals go straight to the API, so its daily limit sees the visitor and not our website.
 export async function seal(sha) {
   const res = await ask(`${API_URL}/v1/seals`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ sha256: sha }) });

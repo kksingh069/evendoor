@@ -3,10 +3,11 @@
 let opening;
 function open() {
   opening ??= new Promise((resolve, reject) => {
-    const req = indexedDB.open("evendoor", 1);
+    const req = indexedDB.open("evendoor", 2);
     req.onupgradeneeded = () => {
       const db = req.result;
-      for (const name of ["homes", "photos", "pdfs", "gone"]) db.createObjectStore(name, { keyPath: "id" });
+      for (const name of ["homes", "photos", "papers", "gone"]) if (!db.objectStoreNames.contains(name)) db.createObjectStore(name, { keyPath: "id" });
+      if (db.objectStoreNames.contains("pdfs")) db.deleteObjectStore("pdfs"); // the first day's version
     };
     req.onsuccess = () => {
       req.result.onversionchange = () => req.result.close();
@@ -36,9 +37,9 @@ async function run(stores, mode, work) {
 export const all = (store) => run([store], "readonly", (s) => s.getAll());
 export const put = (store, value) => run([store], "readwrite", (s) => void s.put(value));
 export const remove = (store, id) => run([store], "readwrite", (s) => void s.delete(id));
-export const removeHome = (id, photoIds) =>
-  run(["homes", "photos", "pdfs"], "readwrite", (homes, photos, pdfs) => {
+export const removeHome = (id, photoIds, paperIds) =>
+  run(["homes", "photos", "papers"], "readwrite", (homes, photos, papers) => {
     homes.delete(id);
-    pdfs.delete(id);
     photoIds.forEach((p) => photos.delete(p));
+    paperIds.forEach((p) => papers.delete(p));
   });

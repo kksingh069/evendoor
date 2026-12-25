@@ -33,6 +33,17 @@ export const homeSchema = z.object({
   changedAt: time,
 });
 
+export const paperSchema = z.object({
+  kind: z.enum(["report", "agreement", "receipt", "bill", "other"]),
+  name: short(120).min(1),
+  type: z.enum(["application/pdf", "image/jpeg"]),
+  sha: z.string().regex(/^[0-9a-f]{64}$/),
+  made: time,
+  bytes: z.coerce.number().int().min(1),
+  parts: z.coerce.number().int().min(1).max(5, "This file is too big. Papers can be up to 15 MB."),
+  part: z.coerce.number().int().min(0).max(4),
+});
+
 export const photoSchema = z.object({
   room: short(40).min(1),
   check: short(20).min(1),
