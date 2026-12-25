@@ -7,7 +7,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { config } from "../config.js";
 import { HttpError } from "./http.js";
 
-function sign(text) {
+export function sign(text) {
   if (!config.formSecret) throw new Error("FORM_SECRET is not set.");
   return createHmac("sha256", config.formSecret).update(text).digest("base64url");
 }

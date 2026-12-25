@@ -57,6 +57,36 @@ export const dataLink = (p, url) =>
     why: "You get this because someone wrote to us from this email address and asked for the data.",
   });
 
+const day = new Intl.DateTimeFormat("en-IN", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" });
+
+// Goes out with the PDF attached.
+export const report = (to, r) =>
+  make(to, `${r.late ? "Condition report" : "Move-in report"}: ${r.home}`, {
+    preview: r.problems.length ? `${r.problems.length} ${r.problems.length === 1 ? "problem" : "problems"} and ${r.photos} ${r.photos === 1 ? "photo" : "photos"}. The PDF is attached.` : "The PDF is attached.",
+    title: "Your report is ready",
+    picture: { file: "report.jpg", says: true },
+    blocks: [
+      "The PDF is attached to this email. This is what is in it:",
+      { facts: [["Home", r.home], ["Moved in", day.format(new Date(r.moveIn))], ["Photos", String(r.photos)], ["Checks done", `${r.done} of ${r.of}`]] },
+      ...(r.problems.length ? [`${r.problems.length} ${r.problems.length === 1 ? "problem" : "problems"} you marked:`, { list: r.problems.slice(0, 30) }] : ["You marked no problems."]),
+      ...(r.problems.length > 30 ? [`The other ${r.problems.length - 30} are in the PDF.`] : []),
+      "Send this exact file to your landlord today, as a document. Please don't open and save it again in another app: that changes the file, and then its date can't be checked.",
+    ],
+    button: { label: "Open my homes", url: `${config.webUrl}/app` },
+    after: [`Anyone can check that the PDF was not changed at ${config.webUrl}/verify`],
+    why: "You get this because you asked Evendoor to email the report to this address.",
+  });
+
+export const confirmAddress = (to, code) =>
+  make(to, `${code} is your Evendoor code`, {
+    preview: "It works for 15 minutes.",
+    title: "Confirm your email",
+    picture: { file: "code.jpg", says: true },
+    blocks: ["Type this code in Evendoor. After that, we can email your report to this address.", { code }],
+    after: ["It works for 15 minutes and only once.", "If you didn't ask for it, you can ignore this email. Nothing will be sent to you."],
+    why: "Someone typed this email address in Evendoor.",
+  });
+
 export const accountDeleted = (p) =>
   make(p.email, "Your Evendoor account is deleted", {
     preview: "Your homes, photos and papers are gone from our storage.",

@@ -5,13 +5,17 @@ import { ADDABLE, CHECKS, ROOMS, makeRoom, progress } from "@/lib/home/checklist
 import { fingerprint } from "@/lib/home/photo";
 import * as store from "@/lib/home/store";
 import Keeping from "./Keeping";
+import MailReport from "./MailReport";
 import Papers, { download } from "./Papers";
 import s from "./home.module.css";
 
-export default function Home({ home, photos, papers, signedIn, canSignIn }) {
+export default function Home({ home, photos, papers, signedIn, canSignIn, mail }) {
   const p = progress(home, photos);
   const [adding, setAdding] = useState(false);
   const [sure, setSure] = useState(false);
+  const pdf = papers.find((x) => x.kind === "report");
+  // An address that still needs its code stands at the top, where it is seen.
+  const mailReport = <MailReport home={home} pdf={pdf} confirmed={mail.confirmed} codeSent={mail.codeSent} sending={Boolean(pdf) && mail.mailing === pdf.id} account={mail.account} />;
 
   async function addRoom(type) {
     const same = home.rooms.filter((r) => r.type === type).length;
@@ -30,6 +34,7 @@ export default function Home({ home, photos, papers, signedIn, canSignIn }) {
         {p.done === 0 ? "Start at the front door and go room by room." : p.done === p.of ? "Every check is done." : `${p.done} of ${p.of} checks done.`}
         {p.problems.length > 0 && ` ${p.problems.length} ${p.problems.length === 1 ? "problem" : "problems"} found.`}
       </p>
+      {home.email && !mail.confirmed && mailReport}
       <ul className={s.rooms}>
         {p.rooms.map(({ room, checks, done, of }) => (
           <li key={room.id}>
@@ -50,7 +55,7 @@ export default function Home({ home, photos, papers, signedIn, canSignIn }) {
         </div>
       ) : home.rooms.length < 20 && <button type="button" className={s.link} onClick={() => setAdding(true)}>Add a room</button>}
 
-      <Report home={home} photos={photos} pdf={papers.find((x) => x.kind === "report")} p={p} />
+      <Report home={home} photos={photos} pdf={pdf} p={p}>{(!home.email || mail.confirmed) && mailReport}</Report>
       <Papers home={home} papers={papers} signedIn={signedIn} />
       <Keeping signedIn={signedIn} canSignIn={canSignIn} />
 
@@ -67,11 +72,11 @@ export default function Home({ home, photos, papers, signedIn, canSignIn }) {
   );
 }
 
-function Report({ home, photos, pdf, p }) {
+function Report({ home, photos, pdf, p, children }) {
   const [busy, setBusy] = useState(null);
   const [error, setError] = useState(null);
   const left = p.rooms.flatMap((r) => r.checks.filter((c) => !c.done && !(c.optional && !c.photo)).map((c) => ({ ...c, room: r.room })));
-  const old = pdf && pdf.made < home.changedAt;
+  const old = pdf && pdf.made < (home.contentAt ?? home.changedAt);
 
   async function make() {
     setError(null);
@@ -125,6 +130,7 @@ function Report({ home, photos, pdf, p }) {
           <p className={s.error} role="alert">{error}</p>
         </>
       )}
+      {children}
     </div>
   );
 }

@@ -12,6 +12,7 @@ export const homeSchema = z.object({
   moveIn: z.iso.date(),
   tenant: optional(60),
   owner: optional(60),
+  email: optional(120), // where the finished PDF is sent
   rooms: z
     .array(
       z.object({

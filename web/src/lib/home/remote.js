@@ -47,6 +47,22 @@ export async function getPaper(home, p) {
   return new Blob(parts, { type: p.type });
 }
 
+// ---- emailing the PDF ----
+// Straight to the API, like seals, so its daily limits see the visitor and not our website.
+const direct = async (path, body) => (await ask(`${API_URL}/v1/report-mail${path}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }, 60000)).json();
+export const mailCode = (email) => direct("/code", { email });
+export const confirmCode = async (email, code) => (await direct("/confirm", { email, code })).pass;
+export const myMailPass = () => send("POST", "/v1/report-mail/my-pass"); // for the signed-in address
+
+export async function mailReport({ id, email, pass, report, paper }) {
+  const parts = Math.ceil(paper.blob.size / PART);
+  let { sent } = await direct("", { id, email, pass, report, file: { name: paper.name, sha: paper.sha, parts } });
+  for (let part = 0; part < parts && !sent; part++) {
+    const body = paper.blob.slice(part * PART, (part + 1) * PART);
+    ({ sent } = await (await ask(`${API_URL}/v1/report-mail/${id}/${part}`, { method: "PUT", headers: { "content-type": "application/octet-stream" }, body }, 120000)).json());
+  }
+}
+
 // Reads everything for the download page: with a private link's code, or as the person signed in.
 export function dataSource(code) {
   const base = `/api/v1/${code ? "my-data" : "homes"}`;

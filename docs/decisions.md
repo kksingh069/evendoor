@@ -64,6 +64,10 @@
 
 **One layout for every email.** `lib/emails.js` says what each email says, `lib/mailLayout.js` says how it looks and escapes everything. HTML and plain text come from the same words, so they can't drift apart. Mail apps ignore modern CSS, so it uses tables and inline styles.
 
+**The PDF is emailed only to a confirmed address.** An open "send to" box would let anyone write to strangers from our Gmail, and Google would soon block it. So an address needs a 6-digit code once. The proof is a signature kept in the person's browser, not a list of addresses on our side. A signed-in person skips the code for their own address, because Google has confirmed it. WhatsApp comes later.
+
+**The PDF goes out with its date, never before.** A PDF made without internet waits on the phone. When the internet is back it is dated first and emailed second, so the emailed file and the saved file are the same and both can be checked.
+
 **Emails are dark by themselves.** Gmail never tells an email whether the reader uses dark mode, so an email can't switch there. It has to choose. Evendoor is a dark brand, so the email is dark, and apps that do tell (like Apple Mail) get a light version in light mode. The headline is drawn in the picture, because mail apps can't load our font; with pictures off, the same words show as text.
 
 **A sign-in email each time.** Sessions last 60 days, so this is rare for a normal person, and it is the one email that tells them if someone else got in. Email never holds up a sign-in: the page opens first, and a failed email is only logged.

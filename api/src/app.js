@@ -8,6 +8,7 @@ import { adminRouter } from "./routes/admin.js";
 import { authRouter } from "./routes/auth.js";
 import { homesRouter } from "./routes/homes.js";
 import { myDataRouter } from "./routes/myData.js";
+import { reportMailRouter } from "./routes/reportMail.js";
 import { sealsRouter } from "./routes/seals.js";
 import { surveyRouter } from "./routes/survey.js";
 import { notFound, errorHandler } from "./middleware/errors.js";
@@ -20,6 +21,7 @@ export function createApp() {
   // and not our own website. Only our website may do so.
   app.use(cors({ origin: config.webOrigins }));
   app.use("/v1/homes", homesRouter); // reads its own, bigger bodies
+  app.post("/v1/report-mail", express.json({ limit: "200kb" })); // a long list of problems
   app.use(express.json({ limit: "10kb" }));
 
   app.get("/", (_req, res) => {
@@ -29,6 +31,7 @@ export function createApp() {
   app.use("/auth", authRouter);
   app.use("/v1/admin", adminRouter);
   app.use("/v1/my-data", myDataRouter);
+  app.use("/v1/report-mail", reportMailRouter);
   app.use("/v1/seals", sealsRouter);
   app.use("/v1", surveyRouter);
   app.use(notFound);

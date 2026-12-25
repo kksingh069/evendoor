@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { HOME } from "@/lib/survey";
+import { cleanEmail, looksLikeEmail } from "@/lib/home/mail";
 import { addHome } from "@/lib/home/store";
 import s from "./home.module.css";
 
@@ -9,8 +10,8 @@ const today = () => {
   return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 };
 
-export default function NewHome({ first }) {
-  const [a, setA] = useState(() => ({ name: "", homeType: null, kind: "movein", moveIn: today(), tenant: "", owner: "" }));
+export default function NewHome({ first, account }) {
+  const [a, setA] = useState(() => ({ name: "", homeType: null, kind: "movein", moveIn: today(), tenant: "", owner: "", email: account ?? "" }));
   const [error, setError] = useState(null);
   const change = (x) => { setA({ ...a, ...x }); setError(null); };
 
@@ -19,8 +20,9 @@ export default function NewHome({ first }) {
     if (!a.name.trim()) return setError("Please give this home a name.");
     if (!a.homeType) return setError("Please choose the type of home.");
     if (!a.moveIn) return setError("Please choose the date.");
+    if (a.email.trim() && !looksLikeEmail(a.email)) return setError("Please check the email address, or leave it empty.");
     try {
-      const id = await addHome({ ...a, name: a.name.trim(), tenant: a.tenant.trim() || null, owner: a.owner.trim() || null });
+      const id = await addHome({ ...a, name: a.name.trim(), tenant: a.tenant.trim() || null, owner: a.owner.trim() || null, email: cleanEmail(a.email) || null });
       location.replace(`#/h/${id}`);
     } catch {
       setError("This phone could not save it. Please free some space and try again.");
@@ -53,6 +55,11 @@ export default function NewHome({ first }) {
       <label>
         <span>{a.kind === "later" ? "Date you moved in" : "Move-in date"}</span>
         <input type="date" value={a.moveIn} onChange={(e) => change({ moveIn: e.target.value })} />
+      </label>
+      <label>
+        <span>Your email (optional)</span>
+        <input type="email" value={a.email} maxLength={120} autoComplete="email" onChange={(e) => change({ email: e.target.value })} />
+        <small>We send the finished PDF here, with a list of the problems you marked.</small>
       </label>
       <details>
         <summary>Add names for the report (optional)</summary>

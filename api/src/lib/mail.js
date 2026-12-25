@@ -11,14 +11,14 @@ export const mailReady = () => Boolean(post || (config.mail.user && config.mail.
 export const useMailForTests = (fn) => { post = fn; };
 
 // Throws when Gmail refuses, so the caller can decide what that means.
-export async function sendMail({ to, subject, html, text }) {
+export async function sendMail({ to, subject, html, text, attachments }) {
   if (!mailReady()) throw new Error("Email is not set up");
-  const message = { from: { name: "Evendoor", address: config.mail.user || "test@example.com" }, to, subject, text, html };
+  const message = { from: { name: "Evendoor", address: config.mail.user || "test@example.com" }, to, subject, text, html, ...(attachments && { attachments }) };
   if (post) return post(message);
   const gmail = nodemailer.createTransport({
     host: "smtp.gmail.com", port: 465, secure: true,
     auth: { user: config.mail.user, pass: config.mail.password },
-    connectionTimeout: 8000, greetingTimeout: 8000, socketTimeout: 12000,
+    connectionTimeout: 8000, greetingTimeout: 8000, socketTimeout: 20000,
   });
   await gmail.sendMail(message);
 }

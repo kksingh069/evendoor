@@ -105,3 +105,15 @@ Tests are in `api/test/admin.test.js`.
 | Two photos of the same check, or two papers with one name | The second is called "name 2" | Browser |
 | A home is called "Flat 3/B: HSR" | Signs a computer can't use in a file name become spaces | Browser |
 | The app is closed right after typing a note | The note is saved while typing | Browser |
+
+## Emailing the PDF
+
+| What can go wrong | What happens | Test |
+|---|---|---|
+| Someone types a stranger's address | Only a code goes there, never a report | `nobody can send to an address they did not confirm` |
+| Someone guesses the code | 5 tries, then a new code is needed | `a code can't be guessed, and works once` |
+| Someone asks for codes again and again | Stops after 5 a day for one address | `one address can't be flooded with codes` |
+| The PDF is over 3 MB | Sent in parts. The parts are deleted once the email is out | `a big PDF comes in parts, in any order, and nothing of it stays` |
+| The answer gets lost and the phone sends again | Same `id`, so the email goes out once | `a confirmed address gets the exact PDF and what is in it` |
+| Gmail refuses | The person sees it and can send again | `a changed file is refused, and when Gmail is down it can be tried again` |
+| The PDF was made without internet | It waits, gets its date, then is emailed | Checked by hand in a browser |

@@ -60,6 +60,20 @@ Says whether the API and database are answering.
 `POST /v1/seals` with `{ "sha256": "…64 letters…" }` returns `{ "sealedAt": "…" }`. Sending it again returns the first date.
 `GET /v1/seals/:sha256` returns the same, or `404 not_sealed`. 20 new seals a day per connection.
 
+## Emailing the finished PDF
+
+Needs `GMAIL_USER` and `GMAIL_APP_PASSWORD`; without them the answer is `503 mail_off`.
+
+| Request | What it does |
+|---|---|
+| `POST /v1/report-mail/code` | `{ "email" }`. Sends a 6-digit code. It works for 15 minutes |
+| `POST /v1/report-mail/confirm` | `{ "email", "code" }` gives `{ "pass" }`, good for 180 days. 5 tries per code |
+| `POST /v1/report-mail/my-pass` | For a signed-in person: a pass for their own address |
+| `POST /v1/report-mail` | `{ "id", "email", "pass", "report", "file" }` starts an email. The same `id` is never sent twice |
+| `PUT /v1/report-mail/:id/:part` | One part of the PDF (up to 3 MB). The email goes out when the last part is here |
+
+Limits a day: 5 codes and 10 reports for one address, 10 codes for one connection, 250 emails for everyone together.
+
 ## Signing in
 
 Called through the website as `/api/auth/…`, so the cookie belongs to the website.

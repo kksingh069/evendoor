@@ -83,11 +83,11 @@ export default function HomeApp() {
             <p className={s.lead}>It may be a private window. Please open evendoor.vercel.app/app in a normal window.</p>
           </section>
         ) : screen === "new" ? (
-          <NewHome first={!homes.length} />
+          <NewHome first={!homes.length} account={data.me?.email} />
         ) : room ? (
           <Room key={room.id} home={home} room={room} photos={photos} />
         ) : home ? (
-          <Home key={home.id} home={home} photos={photos} papers={data.papers.filter((p) => p.home === home.id)} signedIn={Boolean(data.me)} canSignIn={data.canSignIn} />
+          <Home key={home.id} home={home} photos={photos} papers={data.papers.filter((p) => p.home === home.id)} signedIn={Boolean(data.me)} canSignIn={data.canSignIn} mail={{ confirmed: Boolean(data.passes[home.email]), codeSent: data.codeFor === home.email, mailing: data.mailing, account: data.me?.email }} />
         ) : (
           <List homes={homes} photos={data.photos} data={data} offlineReady={offlineReady} />
         )}

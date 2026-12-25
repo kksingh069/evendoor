@@ -25,12 +25,12 @@
 .tag strong { font: 400 29px/1.05 var(--head); letter-spacing: -0.01em; align-self: end; overflow-wrap: anywhere; }
 .tag span { align-self: start; margin-top: 5px; }
 
-.form label { display: block; margin-top: 26px; max-width: 460px; }
-.form label > span, .form legend, .what label > span { display: block; font: 600 18px/1.4 var(--body); letter-spacing: 0; }
+.form label, .mail label { display: block; margin-top: 26px; max-width: 460px; }
+.form label > span, .mail label > span, .form legend, .what label > span { display: block; font: 600 18px/1.4 var(--body); letter-spacing: 0; }
 .form legend { margin-bottom: 10px; }
 .form fieldset { margin-top: 30px; }
-.form input { width: 100%; min-height: 50px; margin-top: 2px; padding: 8px 2px 4px; border: 0; border-bottom: 2px solid var(--ink); border-radius: 0; background: none; font-size: 22px; }
-.form small { display: block; margin-top: 6px; font-size: 16px; }
+.form input, .mail input { width: 100%; min-height: 50px; margin-top: 2px; padding: 8px 2px 4px; border: 0; border-bottom: 2px solid var(--ink); border-radius: 0; background: none; font-size: 22px; }
+.form small, .mail small { display: block; margin-top: 6px; font-size: 16px; }
 .form details { margin-top: 28px; }
 .form summary, .report summary { min-height: 44px; font-weight: 600; cursor: pointer; }
 .options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; max-width: 520px; margin-top: 10px; }
@@ -56,6 +56,14 @@
 .ready .row { margin-top: 14px; }
 .left { margin: 4px 0 18px; }
 .left li { padding: 6px 0; }
+/* A slip pinned to the form. */
+.mail { max-width: 540px; margin: 22px 0 8px; padding: 20px 24px 14px; background: var(--white); box-shadow: 2px 4px 10px rgba(40, 24, 10, 0.35); }
+.mail label { margin-top: 0; }
+.mail .code { max-width: 220px; font: 800 32px/1 var(--label); letter-spacing: 0.22em; }
+.mail .error { min-height: 0; margin: 8px 0 6px; }
+.mailline { margin-top: 18px; max-width: 54ch; }
+.mailline .row { margin-top: 2px; }
+.bad { color: var(--alert); font-weight: 600; }
 .papers { margin-top: 34px; padding-top: 26px; border-top: 2px solid var(--ink); }
 .papers h2 { font-size: 32px; margin-bottom: 10px; }
 .papers > p { max-width: 52ch; }
