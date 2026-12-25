@@ -11,8 +11,9 @@ const today = () => {
 };
 
 export default function NewHome({ first, account }) {
-  const [a, setA] = useState(() => ({ name: "", homeType: null, kind: "movein", moveIn: today(), tenant: "", owner: "", email: account ?? "" }));
+  const [a, setA] = useState(() => ({ name: "", homeType: null, kind: "movein", moveIn: today(), tenant: "", owner: "", email: null }));
   const [error, setError] = useState(null);
+  const email = a.email ?? account ?? ""; // their own address, until they type another
   const change = (x) => { setA({ ...a, ...x }); setError(null); };
 
   async function save(e) {
@@ -20,9 +21,9 @@ export default function NewHome({ first, account }) {
     if (!a.name.trim()) return setError("Please give this home a name.");
     if (!a.homeType) return setError("Please choose the type of home.");
     if (!a.moveIn) return setError("Please choose the date.");
-    if (a.email.trim() && !looksLikeEmail(a.email)) return setError("Please check the email address, or leave it empty.");
+    if (email.trim() && !looksLikeEmail(email)) return setError("Please check the email address, or leave it empty.");
     try {
-      const id = await addHome({ ...a, name: a.name.trim(), tenant: a.tenant.trim() || null, owner: a.owner.trim() || null, email: cleanEmail(a.email) || null });
+      const id = await addHome({ ...a, name: a.name.trim(), tenant: a.tenant.trim() || null, owner: a.owner.trim() || null, email: cleanEmail(email) || null });
       location.replace(`#/h/${id}`);
     } catch {
       setError("This phone could not save it. Please free some space and try again.");
@@ -58,7 +59,7 @@ export default function NewHome({ first, account }) {
       </label>
       <label>
         <span>Your email (optional)</span>
-        <input type="email" value={a.email} maxLength={120} autoComplete="email" onChange={(e) => change({ email: e.target.value })} />
+        <input type="email" value={email} maxLength={120} autoComplete="email" onChange={(e) => change({ email: e.target.value })} />
         <small>We send the finished PDF here, with a list of the problems you marked.</small>
       </label>
       <details>

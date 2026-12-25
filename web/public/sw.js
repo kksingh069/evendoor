@@ -32,20 +32,20 @@ self.addEventListener("fetch", (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== "GET" || url.origin !== location.origin) return;
 
-  // The page itself: newest first, the kept copy when there is no internet (or it is very slow).
+  // The page itself: newest first. After 4 seconds, or with no internet, the kept copy. A slow
+  // answer is still kept when it arrives, so the next visit is never an old version again.
   if (e.request.mode === "navigate" && url.pathname === SHELL) {
+    const fresh = fetch(e.request).then(async (res) => {
+      if (res.ok) await (await caches.open(CACHE)).put(SHELL, res.clone());
+      return res;
+    });
+    e.waitUntil(fresh.catch(() => {}));
     e.respondWith(
       (async () => {
-        const cache = await caches.open(CACHE);
-        const kept = await cache.match(SHELL);
-        try {
-          const res = await fetch(e.request, kept ? { signal: AbortSignal.timeout(4000) } : {});
-          if (res.ok) await cache.put(SHELL, res.clone());
-          return res;
-        } catch (err) {
-          if (kept) return kept;
-          throw err;
-        }
+        const kept = await (await caches.open(CACHE)).match(SHELL);
+        if (!kept) return fresh;
+        const slow = new Promise((done) => setTimeout(done, 4000, kept));
+        return Promise.race([fresh, slow]).catch(() => kept);
       })(),
     );
     return;
