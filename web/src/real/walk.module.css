@@ -21,6 +21,7 @@
 .words .go, .words .small { font-weight: 600; }
 .words .small { font-size: 17px; font-weight: 400; }
 .open { bottom: 25vh; width: min(44vw, 800px); }
+.open p { max-width: 16em; }
 .clause { width: min(29vw, 480px); }
 .key, .lock { bottom: auto; top: 50%; transform: translateY(-50%); }
 .end { width: min(35vw, 600px); bottom: 17vh; }
