@@ -4,7 +4,7 @@
 //   GET  /v1/approvals                → the report they are asked about, and the answer if there is one
 //   GET  /v1/approvals/photos/:photo
 //   GET  /v1/approvals/paper/:part    → the PDF
-//   PUT  /v1/approvals/photos/:photo?sha=…  the landlord's own photo, before answering
+//   PUT  /v1/approvals/photos/:photo?sha=…  the landlord's own photo, or a bill for routes/settle.js
 //   POST /v1/approvals/answer         { answer, name, reason, items, photos }   once
 //   POST /v1/approvals/copy           { email, pass }                   the answer and the PDF by email
 //
@@ -39,9 +39,9 @@ homeApprovals.post("/", async (req, res) => {
   const now = await approvals.openFor(paper);
   if (now && (now.answer || now.works)) return res.json({ id: now.id }); // the link they already have
   await limit("approval", String(req.user.id), limits.linksPerDay, "Many links were made today. Please try again tomorrow.");
-  await approvals.closeUnanswered(homeId);
+  await approvals.closeUnanswered(homeId, "report");
   const { name, kind, moveIn, tenant, owner, rooms } = report.data;
-  const photos = (await approvals.photosOf(homeId)).map((p) => ({ id: p.id, room: p.room_id, check: p.check_id, source: p.source, taken: p.taken_at }));
+  const photos = (await approvals.photosOf(homeId, ["in"])).map(approvals.photoForLink);
   const id = randomUUID();
   await approvals.create(id, homeId, report, { name, kind, moveIn, tenant, owner, rooms, photos }, limits.days);
   // Two taps at once: both get the link that was really made.
@@ -63,21 +63,23 @@ export async function sendLandlordPhoto(req, res) {
 homeApprovals.get("/:approval/photos/:photo", sendLandlordPhoto);
 
 // ---- the landlord ----
-export const approvalsRouter = Router();
-
-approvalsRouter.use(sameOrigin, async (req, res, next) => {
+// The private link is the key. `kind` is "report" or "settle"; without it, both may come in.
+export const needsLink = (kind) => async (req, res, next) => {
   const id = approvals.idFrom(/^Bearer (\S+)$/.exec(req.headers.authorization || "")?.[1]);
   const a = id && (await approvals.find(id));
-  if (!a) throw new HttpError(404, "no_link", "This link is not complete. Please open it again from the message you got.");
+  if (!a || (kind && a.kind !== kind)) throw new HttpError(404, "no_link", "This link is not complete. Please open it again from the message you got.");
   if (a.closed_at) throw new HttpError(410, "link_off", "This link was turned off. Please ask your tenant for the newest one.");
   if (!a.answer && !a.works) throw new HttpError(410, "link_old", "This link is too old. Please ask your tenant for a new one.");
   req.approval = a;
   res.set("Cache-Control", "no-store");
   next();
-});
+};
+
+export const approvalsRouter = Router();
+approvalsRouter.use(sameOrigin);
 
 // The tenant trying their own link must not look like the landlord.
-async function isOwn(req) {
+export async function isOwn(req) {
   const token = readCookie(req, config.session.cookie);
   return Boolean(token) && (await users.bySession(token))?.id === req.approval.user_id;
 }
@@ -89,7 +91,7 @@ const view = (a, own) => ({
   answer: a.answer, answeredBy: a.name, reason: a.reason, items: a.items, landlordPhotos: a.photos, answered: a.answered_at, email: approvals.hint(a.email),
 });
 
-approvalsRouter.get("/", async (req, res) => {
+approvalsRouter.get("/", needsLink("report"), async (req, res) => {
   const own = await isOwn(req);
   if (!own) await approvals.opened(req.approval.id);
   res.json(view(req.approval, own));
@@ -102,7 +104,7 @@ async function send(path, type, res) {
   Readable.fromWeb(stream).pipe(res);
 }
 // Only photos that were in the report when it was sent, never ones added later.
-approvalsRouter.get("/photos/:photo", async (req, res) => {
+approvalsRouter.get("/photos/:photo", needsLink(), async (req, res) => {
   const { id, home_id, snapshot, photos } = req.approval;
   const { photo } = req.params;
   if (photos.some((p) => p.id === photo)) return send(landlordPhotoPath(home_id, id, photo), "image/jpeg", res);
@@ -110,9 +112,9 @@ approvalsRouter.get("/photos/:photo", async (req, res) => {
   await send(photoPath(home_id, photo), "image/jpeg", res);
 });
 
-const ownLink = () => new HttpError(403, "own_link", "This is your own report. Only your landlord can answer it.");
+export const ownLink = () => new HttpError(403, "own_link", "This is your own report. Only your landlord can answer it.");
 
-approvalsRouter.put("/photos/:photo", express.raw({ type: "image/jpeg", limit: config.storage.photoBytes }), async (req, res) => {
+approvalsRouter.put("/photos/:photo", needsLink(), express.raw({ type: "image/jpeg", limit: config.storage.photoBytes }), async (req, res) => {
   const a = req.approval;
   const { photo } = req.params;
   const { sha } = validate(z.object({ sha: z.string().regex(/^[0-9a-f]{64}$/) }), req.query);
@@ -124,13 +126,13 @@ approvalsRouter.put("/photos/:photo", express.raw({ type: "image/jpeg", limit: c
   if (sha256(data) !== sha) throw new HttpError(400, "changed", "The photo changed on the way. Please send it again.");
   const here = await approvals.photosFrom(a.id);
   if (here.some((p) => p.id === photo)) return res.json({ saved: true });
-  if (here.length >= limits.uploads) throw new HttpError(409, "too_many_photos", "Too many photos were sent with this link. Please answer without more photos.");
+  if (here.length >= (a.kind === "settle" ? config.settle : limits).uploads) throw new HttpError(409, "too_many_photos", "Too many photos were sent with this link. Please answer without more photos.");
   if (!(await takeUpload(new Date().toISOString().slice(0, 7), data.length, config.storage))) throw new HttpError(507, "storage_full", "We can't take more photos right now. Please answer without them.");
   await photoStore.save(landlordPhotoPath(a.home_id, a.id, photo), data);
   await approvals.addPhoto(a.id, photo, sha, data.length);
   res.status(201).json({ saved: true });
 });
-approvalsRouter.get("/paper/:part", async (req, res) => {
+approvalsRouter.get("/paper/:part", needsLink(), async (req, res) => {
   const part = Number(req.params.part);
   const { paper_id, paper_parts, home_id } = req.approval;
   if (!paper_id || !Number.isInteger(part) || part < 0 || part >= paper_parts) throw missing();
@@ -147,7 +149,7 @@ const answerSchema = z
   })
   .refine((a) => a.answer === "agree" || a.reason || a.items.length || a.photos.length, { message: "Please choose what is wrong, or write it.", path: ["reason"] });
 
-approvalsRouter.post("/answer", async (req, res) => {
+approvalsRouter.post("/answer", needsLink("report"), async (req, res) => {
   const a = req.approval;
   const said = validate(answerSchema, req.body);
   if (await isOwn(req)) throw ownLink();
@@ -167,7 +169,7 @@ approvalsRouter.post("/answer", async (req, res) => {
   res.json(view(saved, false));
 });
 
-approvalsRouter.post("/copy", async (req, res) => {
+approvalsRouter.post("/copy", needsLink("report"), async (req, res) => {
   const a = req.approval;
   const { email, pass } = validate(z.object({ email: address, pass: z.string().max(200) }), req.body);
   checkPass(email, pass);

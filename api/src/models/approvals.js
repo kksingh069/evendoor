@@ -16,7 +16,7 @@ export const hint = (email) => (email ? email.replace(/^(.).*(@.*)$/, "$1…$2")
 // What the tenant sees.
 export async function list(userId) {
   const rows = await sql`
-    SELECT a.* FROM approvals a JOIN homes h ON h.id = a.home_id WHERE h.user_id = ${userId} ORDER BY a.created_at DESC`;
+    SELECT a.* FROM approvals a JOIN homes h ON h.id = a.home_id WHERE h.user_id = ${userId} AND a.kind = 'report' ORDER BY a.created_at DESC`;
   return rows.map((a) => ({
     home: a.home_id, id: a.id, paper: a.paper_id, sha: a.sha256, code: a.closed_at ? null : codeFor(a.id),
     created: a.created_at, expires: a.expires_at, opened: a.opened_at, closed: a.closed_at,
@@ -31,14 +31,16 @@ export async function report(userId, homeId, paperId) {
     WHERE p.id = ${paperId} AND p.home_id = ${homeId} AND h.user_id = ${userId} AND p.kind = 'report' AND cardinality(p.parts_here) = p.parts`;
   return row ?? null;
 }
-export const photosOf = (homeId) => sql`SELECT id, room_id, check_id, source, sha256, taken_at FROM photos WHERE home_id = ${homeId} AND stage = 'in' ORDER BY taken_at`;
+export const photosOf = (homeId, stages) => sql`
+  SELECT id, room_id, check_id, stage, before_id, source, taken_at FROM photos WHERE home_id = ${homeId} AND stage = ANY(${stages}) ORDER BY taken_at`;
+export const photoForLink = (p) => ({ id: p.id, room: p.room_id, check: p.check_id, stage: p.stage, before: p.before_id, source: p.source, taken: p.taken_at });
 
 export async function openFor(paperId) {
   const [row] = await sql`SELECT id, answer, expires_at > now() AS works FROM approvals WHERE paper_id = ${paperId} AND closed_at IS NULL`;
   return row ?? null;
 }
 // Older links nobody answered stop working, so the landlord can't answer the wrong report.
-export const closeUnanswered = (homeId) => sql`UPDATE approvals SET closed_at = now() WHERE home_id = ${homeId} AND answer IS NULL AND closed_at IS NULL`;
+export const closeUnanswered = (homeId, kind) => sql`UPDATE approvals SET closed_at = now() WHERE home_id = ${homeId} AND kind = ${kind} AND answer IS NULL AND closed_at IS NULL`;
 export const create = (id, homeId, r, snapshot, days) => sql`
   INSERT INTO approvals (id, home_id, paper_id, sha256, snapshot, expires_at)
   VALUES (${id}, ${homeId}, ${r.id}, ${r.sha256}, ${JSON.stringify(snapshot)}::jsonb, now() + make_interval(days => ${days}))
@@ -88,13 +90,13 @@ export async function answeredPhoto(userId, homeId, approvalId, photo) {
 export const claimReminders = (days, most) => sql`
   UPDATE approvals a SET reminded_at = now() FROM homes h, users u
   WHERE h.id = a.home_id AND u.id = h.user_id AND a.id IN (
-    SELECT id FROM approvals WHERE answer IS NULL AND closed_at IS NULL AND reminded_at IS NULL AND expires_at > now()
+    SELECT id FROM approvals WHERE kind = 'report' AND answer IS NULL AND closed_at IS NULL AND reminded_at IS NULL AND expires_at > now()
       AND created_at < now() - make_interval(days => ${days}) ORDER BY created_at LIMIT ${most})
   RETURNING a.id, a.home_id, a.snapshot, a.opened_at, u.email AS owner_email`;
 export const unclaimReminder = (id) => sql`UPDATE approvals SET reminded_at = NULL WHERE id = ${id}`;
 
 // For the public "was this changed?" page: the answer and its date, never a name.
 export async function forFile(sha) {
-  const [row] = await sql`SELECT answer, answered_at FROM approvals WHERE sha256 = ${sha} AND answer IS NOT NULL ORDER BY answered_at DESC LIMIT 1`;
+  const [row] = await sql`SELECT answer, answered_at FROM approvals WHERE sha256 = ${sha} AND kind = 'report' AND answer IS NOT NULL ORDER BY answered_at DESC LIMIT 1`;
   return row ? { answer: row.answer, at: row.answered_at } : null;
 }

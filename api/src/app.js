@@ -12,6 +12,7 @@ import { myDataRouter } from "./routes/myData.js";
 import { remindersRouter } from "./routes/reminders.js";
 import { reportMailRouter } from "./routes/reportMail.js";
 import { sealsRouter } from "./routes/seals.js";
+import { settleRouter } from "./routes/settle.js";
 import { surveyRouter } from "./routes/survey.js";
 import { notFound, errorHandler } from "./middleware/errors.js";
 
@@ -22,7 +23,8 @@ export function createApp() {
   // The browser calls this API directly, so the daily limit sees the visitor
   // and not our own website. Only our website may do so.
   app.use(cors({ origin: config.webOrigins }));
-  app.use("/v1/homes", homesRouter); // reads its own, bigger bodies
+  app.use("/v1/homes", homesRouter); // these two read their own, bigger bodies
+  app.use("/v1/settle", settleRouter);
   app.post("/v1/report-mail", express.json({ limit: "200kb" })); // a long list of problems
   app.use(express.json({ limit: "10kb" }));
 

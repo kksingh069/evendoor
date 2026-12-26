@@ -4,6 +4,7 @@ import { CHECKS, itemName } from "./checklist";
 import { showDay, showTime } from "./dates";
 import { isAfter } from "./moveout";
 import { KIND } from "./papers";
+import { rupees } from "../money";
 import { fingerprint } from "./photo";
 
 // Names people typed can hold / or : which a computer doesn't allow in a file name.
@@ -46,13 +47,22 @@ export function notesOf(home) {
     if (a.photos?.length) lines.push(`  They added ${a.photos.length} ${a.photos.length === 1 ? "photo" : "photos"}, in the folder "Landlord's photos"`);
     lines.push(`  Fingerprint of the PDF: ${a.sha}`);
   }
+  const s = home.settlement;
+  if (s?.cuts.length || s?.settled) {
+    lines.push("", `Deposit: ${rupees(s.deposit)}`);
+    for (const c of s.cuts) lines.push(`  ${rupees(c.amount)}: ${c.why}. ${c.reply?.accept ? "Accepted" : "Not agreed"}`);
+    if (s.settled) lines.push(`  Settled on ${showTime(s.settled)}. Comes back: ${rupees(s.sums.refund)}`);
+  }
   return lines.join("\r\n");
 }
 
 // `get` fetches one file. Files go in one after another, so a phone never holds two copies of all of them.
 export async function makeZip(homes, get, say) {
   const parts = [];
-  const theirs = (home) => (home.approvals ?? []).flatMap((a) => (a.photos ?? []).map((p) => ({ ...p, approval: a.id })));
+  const theirs = (home) => [
+    ...(home.approvals ?? []).flatMap((a) => (a.photos ?? []).map((p) => ({ ...p, approval: a.id, name: "Photo from the landlord" }))),
+    ...(home.settlement?.bills ?? []).map((p) => ({ ...p, approval: home.settlement.id, name: "Bill" })),
+  ];
   const of = homes.reduce((n, h) => n + h.photos.length + h.papers.length + theirs(h).length, 0);
   let done = 0;
   let failed = 0;
@@ -66,7 +76,7 @@ export async function makeZip(homes, get, say) {
     const files = [
       ...home.photos.map((p) => ({ p, load: () => get.photo(home.id, p.id), path: () => name(`${folder}${isAfter(p) ? "Move-out photos" : "Photos"}/`, safeName(`${home.rooms.find((r) => r.id === p.room)?.name ?? "Room"} - ${CHECKS[p.check]?.name ?? p.check}`), ".jpg") })),
       ...home.papers.map((p) => ({ p, load: () => get.paper(home.id, p), path: () => name(`${folder}Papers/`, `${KIND[p.kind]} - ${safeName(p.name.replace(/\.\w+$/, ""))}`, p.type === "application/pdf" ? ".pdf" : ".jpg") })),
-      ...theirs(home).map((p) => ({ p, load: () => get.landlordPhoto(home.id, p.approval, p.id), path: () => name(`${folder}Landlord's photos/`, "Photo from the landlord", ".jpg") })),
+      ...theirs(home).map((p) => ({ p, load: () => get.landlordPhoto(home.id, p.approval, p.id), path: () => name(`${folder}Landlord's photos/`, p.name, ".jpg") })),
     ];
     for (const { p, load, path } of files) {
       const blob = await load().catch((err) => { if (err.offline || err.code === "link_over") throw err; return null; });

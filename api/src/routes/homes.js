@@ -22,9 +22,11 @@ import { homeSchema, paperSchema, photoSchema } from "../lib/homeSchema.js";
 import { HttpError, validate } from "../lib/http.js";
 import { photoStore } from "../lib/store.js";
 import { homeApprovals } from "./approvals.js";
+import { homeSettlement } from "./settle.js";
 import { landlordPhotoPath, paperPath, photoPath, requireUser, sameOrigin } from "../middleware/auth.js";
 import * as approvals from "../models/approvals.js";
 import * as homes from "../models/homes.js";
+import * as settlements from "../models/settlements.js";
 
 export const homesRouter = Router();
 const limits = config.storage;
@@ -52,11 +54,13 @@ async function takeSpace(bytes) {
 }
 
 homesRouter.use("/:id/approvals", express.json({ limit: "2kb" }), homeApprovals);
+homesRouter.use("/:id/settlement", homeSettlement);
 
 // Everything of one person, with the landlord's answers. Also used by routes/myData.js.
 export async function everything(userId) {
-  const [mine, answers] = [await homes.list(userId), await approvals.list(userId)];
-  return mine.map((h) => ({ ...h, approvals: answers.filter((a) => a.home === h.id).map(({ home: _home, ...a }) => a) }));
+  const [mine, answers, money] = [await homes.list(userId), await approvals.list(userId), await settlements.list(userId)];
+  const of = (rows, h) => rows.filter((r) => r.home === h.id).map(({ home: _home, ...r }) => r);
+  return mine.map((h) => ({ ...h, approvals: of(answers, h), settlement: of(money, h)[0] ?? null }));
 }
 homesRouter.get("/", async (req, res) => {
   res.set("Cache-Control", "no-store").json({ homes: await everything(req.user.id) });

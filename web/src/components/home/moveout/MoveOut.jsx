@@ -70,7 +70,7 @@ export function MoveOutReport({ home, photos, moveInPdf, pdf, c }) {
         <MakePdf home={home} kind="moveout" pdf={pdf} old={pdf && pdf.made < home.moveOut.changedAt} unfinished={left > 0} make={make}
           ready="Your move-out PDF is ready and dated. Send it to your landlord the same day." />
       )}
-      <Cancel home={home} taken={taken} />
+      {!home.settlement && <Cancel home={home} taken={taken} />}
     </div>
   );
 }

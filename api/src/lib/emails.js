@@ -99,6 +99,40 @@ export const landlordAnswered = (p, a) =>
     why: "You get this because you asked your landlord to look at your report.",
   });
 
+const money = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
+const rupees = (n) => money.format(n);
+
+// The landlord sent or changed the cuts. `s` is the settlement as models/settlements.js shapes it.
+export const cutsArrived = (p, a, s) => {
+  if (s.turn === "done") return depositSettled(p, a, s);
+  const waiting = s.cuts.filter((c) => !c.reply?.accept);
+  return make(p.email, `${a.name} wants to cut ${rupees(s.sums.open)}: ${a.snapshot.name}`, {
+    preview: `${waiting.length} ${waiting.length === 1 ? "cut" : "cuts"} to look at. Nothing is agreed until you answer.`,
+    title: "Your landlord listed the cuts",
+    picture: "top-disagreed.jpg",
+    blocks: [
+      { facts: [["Home", a.snapshot.name], ["Deposit", rupees(s.deposit)], ["They want to cut", rupees(s.sums.open)], ["Name written", a.name]] },
+      { list: waiting.map((c) => ({ text: `${rupees(c.amount)}: ${c.why}`, note: c.bills.length ? "With a bill" : "No bill shown" })) },
+      "Open each one, look at the photos and accept or question it. Nothing is agreed until you answer.",
+    ],
+    button: { label: "Look at the cuts", url: `${config.webUrl}/app#/h/${a.home_id}` },
+    why: "You get this because you asked your landlord to settle the deposit.",
+  });
+};
+
+export const depositSettled = (p, a, s) =>
+  make(p.email, `Settled: ${rupees(s.sums.refund)} comes back to you`, {
+    preview: `${a.snapshot.name}. Both of you accepted the same numbers.`,
+    title: "The deposit is settled",
+    picture: "top-agreed.jpg",
+    blocks: [
+      { facts: [["Home", a.snapshot.name], ["Deposit", rupees(s.deposit)], ["Cuts you both accept", rupees(s.sums.accepted)], ["Comes back to you", rupees(s.sums.refund)]] },
+      "Open Evendoor and make the settlement PDF. Send it to your landlord with the account the money should go to.",
+    ],
+    button: { label: "Open the settlement", url: `${config.webUrl}/app#/h/${a.home_id}` },
+    why: "You get this because you asked your landlord to settle the deposit.",
+  });
+
 export const landlordSilent = (p, a) =>
   make(p.email, `No answer yet: ${a.snapshot.name}`, {
     preview: "One tap sends your landlord a reminder.",

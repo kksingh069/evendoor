@@ -97,7 +97,7 @@ export const itemIn = (t, rooms, item) => {
 };
 
 // ---- the messages the tenant sends ----
-export const landlordLink = (origin, a, hindi) => `${origin}/agree${hindi ? "?hi" : ""}#${a.code}`;
+export const landlordLink = (origin, a, hindi, page = "agree") => `${origin}/${page}${hindi ? "?hi" : ""}#${a.code}`;
 export function landlordMessage(home, link, { hindi = false, reminder = false } = {}) {
   const later = home.kind === "later";
   if (hindi) {

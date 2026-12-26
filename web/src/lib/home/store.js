@@ -216,7 +216,7 @@ async function mailAll() {
 }
 
 // ---- the landlord ----
-const waitsForLandlord = (h) => (h.approvals ?? []).some((a) => !a.answer && !a.closed);
+const waitsForLandlord = (h) => (h.approvals ?? []).some((a) => !a.answer && !a.closed) || h.settlement?.turn === "landlord";
 export async function askLandlord(homeId, paperId) {
   await remote.makeLink(homeId, paperId);
   await usedPaper(paperId); // it must not be replaced: somebody may have it
@@ -225,6 +225,19 @@ export async function askLandlord(homeId, paperId) {
 export async function stopLink(homeId, id) {
   await remote.closeLink(homeId, id);
   await fetchAll();
+}
+
+export async function askSettlement(homeId, paperId, deposit) {
+  await remote.makeSettlement(homeId, paperId, deposit);
+  await usedPaper(paperId);
+  await fetchAll();
+}
+export async function replyToCuts(homeId, { id, round }, replies) {
+  try {
+    await remote.replyToCuts(homeId, id, round, replies);
+  } finally {
+    await fetchAll(); // also after "something changed meanwhile"
+  }
 }
 
 // ---- the safe copy ----
@@ -275,7 +288,7 @@ async function sendAll() {
     const home = state.homes.find((h) => h.id === id);
     if (!home) continue;
     if (home.savedAt !== home.changedAt || home.account !== account) {
-      const { id: _id, savedAt: _s, account: _a, approvals: _p, ...data } = home;
+      const { id: _id, savedAt: _s, account: _a, approvals: _p, settlement: _m, ...data } = home;
       await remote.send("PUT", `/v1/homes/${id}`, data);
       await mark("homes", id, { savedAt: home.changedAt, account });
     }
@@ -305,10 +318,11 @@ async function mark(store, id, change) {
 async function fetchAll() {
   const account = state.me.email;
   const { homes } = await remote.send("GET", "/v1/homes");
-  for (const { photos, papers, approvals = [], ...data } of homes) {
+  for (const { photos, papers, approvals = [], settlement = null, ...data } of homes) {
     const local = state.homes.find((h) => h.id === data.id);
     // The landlord's answers only ever come from the server.
-    if (local && JSON.stringify(local.approvals ?? []) !== JSON.stringify(approvals)) await mark("homes", local.id, { approvals });
+    const theirs = { approvals, settlement };
+    if (local && JSON.stringify({ approvals: local.approvals ?? [], settlement: local.settlement ?? null }) !== JSON.stringify(theirs)) await mark("homes", local.id, theirs);
     // Photos can arrive after the home itself, so look for missing ones every time.
     for (const p of photos) {
       if (state.photos.some((x) => x.id === p.id)) continue;
@@ -334,7 +348,7 @@ async function fetchAll() {
       await db.remove("photos", p.id);
       set({ photos: state.photos.filter((x) => x.id !== p.id) });
     }
-    const home = { ...data, approvals, savedAt: data.changedAt, account };
+    const home = { ...data, ...theirs, savedAt: data.changedAt, account };
     await db.put("homes", home);
     set({ homes: [home, ...state.homes.filter((h) => h.id !== data.id)].sort(byDate) });
   }

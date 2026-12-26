@@ -7,28 +7,14 @@ import { WORDS, itemIn } from "@/lib/home/landlordWords";
 import { landlordSource } from "@/lib/home/remote";
 import Answer from "./Answer";
 import Done from "./Done";
+import LandlordPage, { NotOpen } from "./LandlordPage";
+import PdfLink from "./PdfLink";
 import { Photo } from "./Photos";
-import { Words, firstLanguage, keepLanguage, useWords } from "./language";
+import { firstLanguage, useWords } from "./language";
 import s from "./landlord.module.css";
 
 export default function Landlord() {
-  const [lang, setLang] = useState(null);
-  const t = WORDS[lang ?? "en"];
-  function other() {
-    const next = lang === "hi" ? "en" : "hi";
-    setLang(next);
-    keepLanguage(next);
-  }
-  return (
-    <Words.Provider value={t}>
-      <main className={`leaf ${s.main} ${lang === "hi" ? s.hindi : ""}`} lang={t.lang}>
-        {lang && (
-          <button type="button" className={s.language} lang={lang === "hi" ? "en" : "hi"} onClick={other}>{t.other}</button>
-        )}
-        <Report onLanguage={setLang} />
-      </main>
-    </Words.Provider>
-  );
+  return <LandlordPage words={WORDS}>{(onLanguage) => <Report onLanguage={onLanguage} />}</LandlordPage>;
 }
 
 // Each room with the checks that have something to show.
@@ -56,16 +42,7 @@ function Report({ onLanguage }) {
     from.open().then((d) => { setSource(from); setData(d); }, setError).finally(() => onLanguage(firstLanguage()));
   }, [onLanguage]);
 
-  if (error) {
-    return (
-      <>
-        <h1>{error.offline ? t.noNet : t.noOpen}</h1>
-        <p className={s.lead}>{error.offline ? t.noNetHelp : t.error(error)}</p>
-        {error.offline && <button type="button" className="button" onClick={() => location.reload()}>{t.again}</button>}
-      </>
-    );
-  }
-  if (!data) return <p className={s.lead} role="status">Opening the report. <span lang="hi">रिपोर्ट खुल रही है।</span></p>;
+  if (!data) return <NotOpen error={error} />;
 
   const rooms = roomsOf(data);
   const problems = rooms.flatMap((r) => r.checks).filter((c) => c.state === "problem");
@@ -94,34 +71,6 @@ function Report({ onLanguage }) {
       {data.answer && <Done data={data} source={source} />}
       {!data.answer && !data.own && <Answer data={data} rooms={rooms} source={source} onDone={setData} />}
     </>
-  );
-}
-
-function PdfLink({ data, source }) {
-  const t = useWords();
-  const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState(false);
-  if (!data.pdf) return null;
-  async function save() {
-    setBusy(true);
-    setFailed(false);
-    try {
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(await source.pdf(data.pdf.parts));
-      a.download = data.pdf.name;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 60000);
-    } catch {
-      setFailed(true);
-    }
-    setBusy(false);
-  }
-  return (
-    <p className={s.pdf}>
-      <button type="button" className={s.link} disabled={busy} onClick={save}>{busy ? t.pdfBusy : t.pdf}</button>
-      {data.sealed && <small>{t.dated(t.time(data.sealed))}</small>}
-      {failed && <small role="alert">{t.pdfFailed}</small>}
-    </p>
   );
 }
 

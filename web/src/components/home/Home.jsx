@@ -12,6 +12,7 @@ import Papers from "./Papers";
 import Report from "./Report";
 import RoomList from "./RoomList";
 import { MoveOutReport, StartMoveOut } from "./moveout/MoveOut";
+import Settle from "./settle/Settle";
 import s from "./home.module.css";
 
 const plural = (n, one) => `${n} ${n === 1 ? one : `${one}s`}`;
@@ -72,6 +73,7 @@ export default function Home({ home, photos, papers, signedIn, canSignIn, mail }
       ) : !out && home.rooms.length < 20 && <button type="button" className={s.link} onClick={() => setAdding(true)}>Add a room</button>}
 
       {out && <MoveOutReport home={home} photos={photos} moveInPdf={pdf} pdf={papers.find((x) => x.kind === "moveout")} c={out} />}
+      {out && <Settle home={home} photos={photos} papers={papers} signedIn={signedIn} canSignIn={canSignIn} />}
       <Report home={home} photos={before} pdf={pdf} p={p}>{(!home.email || mail.confirmed) && mailReport}</Report>
       {pdf && <Landlord home={home} pdf={pdf} signedIn={signedIn} canSignIn={canSignIn} />}
       {!out && before.length > 0 && <StartMoveOut home={home} />}
@@ -81,7 +83,7 @@ export default function Home({ home, photos, papers, signedIn, canSignIn, mail }
       <div className={s.danger}>
         {sure ? (
           <>
-            <p>This deletes {home.name} with {plural(photos.length, "photo")} and {plural(papers.length, "paper")}{signedIn ? ", here and in your account" : " from this phone"}. {(home.approvals ?? []).length > 0 && " Your landlord's link and their answer are deleted too."} It can&apos;t be brought back.</p>
+            <p>This deletes {home.name} with {plural(photos.length, "photo")} and {plural(papers.length, "paper")}{signedIn ? ", here and in your account" : " from this phone"}. {(home.approvals ?? []).length > 0 && " Your landlord's link and their answer are deleted too."}{home.settlement && " The settlement of the deposit is deleted too."} It can&apos;t be brought back.</p>
             <button type="button" data-bad onClick={async () => { await store.deleteHome(home.id); location.replace("#/"); }}>Yes, delete it</button>
             <button type="button" className={s.link} onClick={() => setSure(false)}>Keep it</button>
           </>

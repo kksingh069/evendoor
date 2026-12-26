@@ -1,10 +1,13 @@
 "use client";
 // The landlord's one answer: agree, or disagree with a reason and their own photos.
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { itemIn } from "@/lib/home/landlordWords";
 import { MyPhotos } from "./Photos";
 import { useWords } from "./language";
+import { useSendPhotos } from "./useSendPhotos";
 import s from "./landlord.module.css";
+
+const MOST = 6; // photos, the same as api/src/config.js
 
 export default function Answer({ data, rooms, source, onDone }) {
   const t = useWords();
@@ -13,8 +16,7 @@ export default function Answer({ data, rooms, source, onDone }) {
   const [reason, setReason] = useState("");
   const [items, setItems] = useState([]);
   const [photos, setPhotos] = useState([]);
-  const arrived = useRef(new Set()); // photos the server already has
-  const [step, setStep] = useState(0); // which photo is on its way
+  const { step, send } = useSendPhotos(source);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
 
@@ -28,16 +30,6 @@ export default function Answer({ data, rooms, source, onDone }) {
   const choose = change(setSide);
   const tick = (key, on) => change(setItems)(on ? [...items, key] : items.filter((x) => x !== key));
 
-  async function sendPhotos() {
-    for (const [i, p] of photos.entries()) {
-      if (arrived.current.has(p.id)) continue; // sent before the internet went away
-      setStep(i + 1);
-      await source.sendPhoto(p);
-      arrived.current.add(p.id);
-    }
-    setStep(0);
-    return photos.map((p) => p.id);
-  }
   async function submit(e) {
     e.preventDefault();
     if (!agrees && !items.length && !reason.trim() && !photos.length) return setError(t.needReason);
@@ -45,12 +37,12 @@ export default function Answer({ data, rooms, source, onDone }) {
     setBusy(true);
     setError(null);
     try {
-      const sent = agrees ? [] : await sendPhotos();
-      onDone(await source.answer({ answer: side, name, reason, items, photos: sent }));
+      const mine = agrees ? [] : photos;
+      await send(mine);
+      onDone(await source.answer({ answer: side, name, reason, items, photos: mine.map((p) => p.id) }));
     } catch (err) {
       if (err.code === "answered") return onDone(await source.open());
       setError(err.offline ? t.notSent : t.error(err));
-      setStep(0);
       setBusy(false);
     }
   }
@@ -81,7 +73,7 @@ export default function Answer({ data, rooms, source, onDone }) {
             <span>{t.differently}</span>
             <textarea rows={3} maxLength={1000} value={reason} onChange={(e) => change(setReason)(e.target.value)} />
           </label>
-          <MyPhotos photos={photos} onChange={setPhotos} onError={setError} />
+          <MyPhotos photos={photos} most={MOST} legend={t.yours} help={t.yoursHelp(MOST)} onChange={setPhotos} onError={setError} />
         </>
       )}
       {side && (

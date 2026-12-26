@@ -58,7 +58,8 @@ Camera ─▶ photo + time + fingerprint ─▶ the browser's database (IndexedD
 | `db.js` | Small wrapper around IndexedDB. "Saved" means really written |
 | `photo.js` | Shrinks a photo, removes GPS, warns if it is dark, works out its fingerprint |
 | `moveout.js` | Puts each move-in photo next to its move-out photo, and lists what changed |
-| `pdf.js`, `pdfMoveOut.js` | Make the two PDFs with the tools in `pdfPage.js`. Hindi lines are drawn by the browser, because PDF tools can't join Hindi letters |
+| `settleWords.js` | The words for settling the deposit, in English and Hindi, and the WhatsApp messages |
+| `pdf.js`, `pdfMoveOut.js`, `pdfSettlement.js` | Make the three PDFs with the tools in `pdfPage.js`. Hindi lines are drawn by the browser, because PDF tools can't join Hindi letters |
 | `remote.js` | Talks to the API |
 
 `public/sw.js` keeps `/app` and its files for use without internet. The app is one page, and its screens are chosen by the part after `#`, so one kept page is enough.
@@ -78,6 +79,8 @@ Camera ─▶ photo + time + fingerprint ─▶ the browser's database (IndexedD
 Starting the move-out adds `moveOut` to the home. From then on the rooms open `moveout/OutRoom.jsx` instead of `Room.jsx`, so the move-in report can't be changed by accident. Every new photo has `stage: "out"` and `before`, the id of the move-in photo it repeats. The camera shows that old photo pale over the live picture.
 
 A home has two times: `contentAt` for the move-in PDF and `moveOut.changedAt` for the move-out PDF. So a change on the last day never makes the first PDF look old. The move-out PDF names the first one with its date and fingerprint.
+
+**Settling the deposit.** A link of kind `settle` points to a row in `settlements`: the deposit, whose turn it is, the cuts as they stand, and a history that is only ever added to. All rules are in `api/src/lib/settle.js`, which has no database code, so they are easy to read and test. On the website, `components/settle/` is what the landlord opens and `components/home/settle/` is the tenant's side. Both draw the same `Bill.jsx`, so they always see the same sums.
 
 ## The walk
 

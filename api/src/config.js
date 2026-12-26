@@ -51,6 +51,7 @@ export const config = {
   // Emailing the finished PDF. Gmail allows about 500 emails a day for everything together.
   reportMail: { codeMinutes: 15, codeTries: 5, codesPerAddress: 5, codesPerConnection: 10, reportsPerAddress: 10, allPerDay: 250, passDays: 180 },
   approvals: { days: 90, linksPerDay: 20, copiesPerDay: 3, photos: 6, uploads: 20, remindAfterDays: 3, remindersPerRun: 40 }, // the landlord has 90 days to answer
+  settle: { mostRupees: 10_000_000, cuts: 15, billsPerCut: 3, uploads: 45 },
   sealsPerDay: 20, // per connection
   survey: {
     perDay: 5, // reports per connection per day (flatmates and offices share one)

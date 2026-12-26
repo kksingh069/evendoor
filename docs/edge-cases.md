@@ -87,6 +87,22 @@ Survey tests are in `api/test/survey.test.js`, sign-in, photo and seal tests in 
 | Move-out was started by mistake | It can be undone. Only the move-out photos are deleted | Browser |
 | No internet in the empty flat | Camera, comparing and the PDF all work | Browser, offline |
 
+## Settling the deposit
+
+| What can go wrong | What happens | Test |
+|---|---|---|
+| The cuts are more than the deposit | Refused, on the page and by the server | `cuts can never be more than the deposit` |
+| The landlord raises a cut or adds one later | Refused | `later rounds: lower, explain or drop, but never raise or add` |
+| The landlord comes down to the tenant's offer | That cut is agreed at once, without another round | `coming down to the tenant's offer agrees that cut` |
+| There is nothing to cut | Settled at once with the whole deposit | `no cuts settles at once` |
+| Both sides answer at the same moment, or twice | One counts. The other sees how it stands now | `two answers at the same moment: only one counts` |
+| The tenant opens the landlord's link | They can look, but not write cuts | `nobody can play both sides, and strangers get nothing` |
+| A move-in link is used for the deposit | Refused | `the two kinds of links stay apart` |
+| Somebody guesses the id of a bill photo | Refused | `a bill belongs to its cut, and only the tenant and the landlord can open it` |
+| The internet drops while the list is sent | It says "not sent yet". The words and photos stay on the page | Browser, offline |
+| Someone wants to undo the move-out after sending the link | Not offered any more, because the landlord is looking at it | Browser |
+| They never agree | Nothing is settled. The deposit letter (next step) is for this | Not built yet |
+
 ## Known limits
 
 - Photo times come from the phone, and a phone's date can be wrong. The seal's time is ours.

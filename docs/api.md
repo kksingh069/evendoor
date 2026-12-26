@@ -88,6 +88,27 @@ A link works for 90 days, or for good once it is answered. Answers: `404 no_link
 
 `GET /v1/seals/:sha256` also gives `landlord`: the answer and its date, never a name.
 
+## Settling the deposit
+
+The link works like the one above, but is of kind `settle` and only opens `/settle`.
+
+The tenant, signed in:
+
+| Request | What it does |
+|---|---|
+| `POST /v1/homes/:id/settlement` | `{ "paper", "deposit" }` gives `{ "id" }`. `paper` is a saved and dated move-out PDF, `deposit` is in whole rupees |
+| `POST /v1/homes/:id/settlement/:sid/reply` | `{ "round", "replies": { "<cut id>": { "accept", "offer", "note" } } }`. Every open cut needs a reply. A question needs a note or a lower offer |
+| `GET /v1/homes` | Each home now has `settlement`: whose turn it is, the cuts, the history and the sums |
+
+The landlord, with the code from the link:
+
+| Request | What it does |
+|---|---|
+| `GET /v1/settle` | The photos of both days, the deposit and the cuts as they stand |
+| `POST /v1/settle/cuts` | `{ "round", "name", "cuts": [{ "id", "item", "why", "amount", "bills", "note" }] }`. An empty list in the first round returns everything |
+
+Bill photos use the photo requests above: 3 for each cut, 15 cuts, 45 uploads for each link. `round` makes sure both sides answer what they see. If it changed meanwhile, the answer is `409 moved_on`. Other answers: `over_deposit`, `new_cut`, `higher`, `no_change`, `missing_reply`, `no_reason`, `offer_high`, `409 settled`.
+
 ## Emailing the finished PDF
 
 Needs `GMAIL_USER` and `GMAIL_APP_PASSWORD`; without them the answer is `503 mail_off`.

@@ -86,13 +86,16 @@ export function dataSource(code) {
 export const makeLink = (home, paper) => send("POST", `/v1/homes/${home}/approvals`, { paper });
 export const closeLink = (home, id) => send("DELETE", `/v1/homes/${home}/approvals/${id}`);
 
+export const makeSettlement = (home, paper, deposit) => send("POST", `/v1/homes/${home}/settlement`, { paper, deposit });
+export const replyToCuts = (home, id, round, replies) => send("POST", `/v1/homes/${home}/settlement/${id}/reply`, { round, replies });
+
 export const landlordPhotoUrl = (home, approval, id) => `/api/v1/homes/${home}/approvals/${approval}/photos/${id}`;
 
 // Everything the landlord's page needs, with the code from their link.
 export function landlordSource(code) {
   const base = "/api/v1/approvals";
   const headers = { authorization: `Bearer ${code}` };
-  const post = async (path, body) => (await ask(base + path, { method: "POST", headers: { ...headers, "content-type": "application/json" }, body: JSON.stringify(body) }, 60000)).json();
+  const post = async (url, body) => (await ask(url, { method: "POST", headers: { ...headers, "content-type": "application/json" }, body: JSON.stringify(body) }, 60000)).json();
   return {
     open: async () => (await ask(base, { headers, cache: "no-store" })).json(),
     photo: (id) => twice(async () => (await ask(`${base}/photos/${id}`, { headers }, 90000)).blob()),
@@ -102,8 +105,10 @@ export function landlordSource(code) {
       return new Blob(all, { type: "application/pdf" });
     },
     sendPhoto: (p) => ask(`${base}/photos/${p.id}?sha=${p.sha}`, { method: "PUT", headers: { ...headers, "content-type": "image/jpeg" }, body: p.blob }, 90000),
-    answer: (body) => post("/answer", body),
-    copy: (email, pass) => post("/copy", { email, pass }),
+    answer: (body) => post(`${base}/answer`, body),
+    copy: (email, pass) => post(`${base}/copy`, { email, pass }),
+    settlement: async () => (await ask("/api/v1/settle", { headers, cache: "no-store" })).json(),
+    sendCuts: (body) => post("/api/v1/settle/cuts", body),
   };
 }
 

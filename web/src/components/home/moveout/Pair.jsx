@@ -1,5 +1,6 @@
 "use client";
 // A move-in photo and the same photo on the last day, laid side by side like two prints.
+// Without `onCamera` they can only be looked at.
 import { useState } from "react";
 import { showDay } from "@/lib/home/dates";
 import * as store from "@/lib/home/store";
@@ -16,7 +17,7 @@ export default function Pair({ name, pair: { before, after }, onCamera, onFiles 
       <div className={m.pair}>
         <Print photo={before} alt={`${name}, move-in`} words={`Move-in, ${showDay(before.taken)}`} onOpen={open} />
         {after
-          ? <Print photo={after} alt={`${name}, move-out`} words={`Move-out, ${showDay(after.taken)}`} onOpen={open} onDelete={() => store.deletePhoto(after.id)} />
+          ? <Print photo={after} alt={`${name}, move-out`} words={`Move-out, ${showDay(after.taken)}`} onOpen={open} onDelete={onCamera && (() => store.deletePhoto(after.id))} />
           : <AddPhoto big label="Take the same photo" name={name} onCamera={onCamera} onFiles={onFiles} />}
       </div>
       {after && <button type="button" className={s.link} onClick={open}>Compare closely</button>}

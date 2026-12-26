@@ -47,7 +47,7 @@
 .tick { display: flex; align-items: center; gap: 14px; min-height: 48px; border-bottom: 1px solid var(--line); }
 .tick input { width: 24px; height: 24px; flex: none; accent-color: var(--bad); }
 .help { max-width: 52ch; color: var(--soft); }
-.add { display: inline-flex; align-items: center; min-height: 52px; margin-top: 14px; padding: 0 22px; border: 2px dashed var(--ink); font: 800 19px/1.2 var(--label); cursor: pointer; }
+.add { display: inline-flex; align-items: center; min-height: 52px; margin-top: 14px; padding: 0 22px; border: 2px dashed var(--ink); font: 800 19px/1.2 var(--label); cursor: pointer; background: none; color: inherit; }
 .add:focus-within { outline: 3px solid var(--brass); outline-offset: 3px; }
 .photos .remove { min-height: 44px; margin-top: 4px; color: #5a4634; font: 700 16px/1.2 var(--body); text-align: left; text-decoration: underline; cursor: pointer; }
 .field { display: block; margin-top: 24px; max-width: 520px; }

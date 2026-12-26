@@ -5,7 +5,6 @@ import { photoFromFile } from "@/lib/home/photo";
 import { useWords } from "./language";
 import s from "./landlord.module.css";
 
-const MOST = 6; // the same as api/src/config.js
 
 // Loads when it is nearly on the screen: a report can have 100 photos, and mobile data costs money.
 export function Photo({ id, alt, says, source }) {
@@ -49,13 +48,13 @@ export function Photo({ id, alt, says, source }) {
 }
 
 // Photos the landlord picks. They are sent only together with the answer.
-export function MyPhotos({ photos, onChange, onError }) {
+export function MyPhotos({ photos, most, legend, help, onChange, onError }) {
   const t = useWords();
   const [busy, setBusy] = useState(false);
   async function pick(files) {
     setBusy(true);
-    const free = MOST - photos.length;
-    onError(files.length > free ? t.tooMany(MOST) : null);
+    const free = most - photos.length;
+    onError(files.length > free ? t.tooMany(most) : null);
     const made = [];
     for (const f of files.slice(0, free)) {
       try {
@@ -74,8 +73,8 @@ export function MyPhotos({ photos, onChange, onError }) {
   }
   return (
     <fieldset>
-      <legend>{t.yours}</legend>
-      <p className={s.help}>{t.yoursHelp(MOST)}</p>
+      <legend>{legend}</legend>
+      {help && <p className={s.help}>{help}</p>}
       {photos.length > 0 && (
         <div className={s.photos}>
           {photos.map((p, i) => (
@@ -87,7 +86,7 @@ export function MyPhotos({ photos, onChange, onError }) {
           ))}
         </div>
       )}
-      {photos.length < MOST && (
+      {photos.length < most && (
         <label className={s.add} aria-disabled={busy}>
           <input
             type="file" className="hush" accept="image/*" multiple disabled={busy}

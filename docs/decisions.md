@@ -74,6 +74,12 @@
 
 **"Same" or "Changed", not "Damage".** The tenant says what is different and why. Whether a change may cost money is a separate question, with its own step, because old paint also changes.
 
+**Cuts only go down.** After the first list the landlord can lower, explain or remove a cut, but not raise one or add a new one. Otherwise questioning a small cut could be answered with a bigger one, and people would be afraid to ask.
+
+**A cut without a bill is allowed, and says so.** Some costs have no bill yet, and a strict rule would send people back to phone calls. So it is marked "No bill shown" for both sides and in the PDF.
+
+**The app adds up, it doesn't judge.** It never says which cut is fair. It shows the photos of both days, says when something was already in the move-in report, and leaves the answer to the two people.
+
 **Hindi on the landlord's page first.** They didn't choose this website, so it has to be easy for them. All words are in one file, and a test fails if one language misses a word. What people typed is never translated: it is their statement. Emails and the PDF are still in English.
 
 **One reminder, sent by the tenant.** We don't have the landlord's number or email, and writing to them ourselves would feel like pressure from a company. So we tell the tenant once, after 3 days, and prepare the WhatsApp message.

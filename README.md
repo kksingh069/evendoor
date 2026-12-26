@@ -15,7 +15,7 @@ move-in day. Evendoor fixes that with a dated photo report. The landlord then op
 **Phase 2** checks a rent agreement before you sign it, on your own device.
 **Phase 3** makes a dated photo report on move-in day, room by room, even without internet.  
 **Phase 4** asks the landlord. They need no account, answer once, and the answer belongs to one exact PDF. The page is in English and Hindi, and they can add their own photos.  
-**Phase 5** (started) is moving out: take the same photos again over a pale copy of the old ones, compare each pair, and get a move-out PDF.
+**Phase 5** (started) is moving out: take the same photos again over a pale copy of the old ones, compare each pair, and get a move-out PDF. Then the landlord lists each cut with a reason, an amount and a bill, the tenant accepts or questions each one, and the app works out what comes back.
 
 ![A rent agreement with its risky lines underlined](docs/images/agreement.jpg)
 
@@ -24,6 +24,7 @@ move-in day. Evendoor fixes that with a dated photo report. The landlord then op
 | `/` | One long shot you control by scrolling: a key, a door, a wall. Your own deposit shrinks at every mark, then comes back with proof. |
 | `/app` | The move-in report: a checklist and camera for each room, a damp check, and a dated PDF. On the last day, the same photos again, side by side. Installable, works offline, no account needed. |
 | `/agree` | What the landlord opens from their link: the photos, the problems, and one answer: agree or disagree. |
+| `/settle` | What the landlord opens to settle the deposit: both days side by side, and a list of cuts or "return it all". English and Hindi. |
 | `/verify` | Choose a report PDF to see if it was changed since the day it was made. |
 | `/survey` | A 2-minute form. No login, no name. |
 | `/agreement` | Choose a PDF or photos. It finds 13 kinds of costly lines, quotes them, and writes a message to the landlord. Nothing is uploaded. |

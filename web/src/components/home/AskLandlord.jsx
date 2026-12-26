@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { showDay, showTime } from "@/lib/home/dates";
+import { landlordMessage } from "@/lib/home/landlordWords";
 import * as store from "@/lib/home/store";
 import LandlordAnswer from "./LandlordAnswer";
 import SendLink from "./SendLink";
@@ -35,7 +36,8 @@ export default function AskLandlord({ home, pdf, signedIn, canSignIn }) {
           {" "}It works until {showDay(now.expires)}.
           {old && " You changed something since then. The link still shows the PDF you sent."}
         </p>
-        <SendLink home={home} link={now} busy={busy} onError={setError} onStop={() => run(() => store.stopLink(home.id, now.id))} />
+        <SendLink link={now} page="agree" message={(address, how) => landlordMessage(home, address, how)} busy={busy} onError={setError}
+          onStop={() => run(() => store.stopLink(home.id, now.id))} />
       </>
     );
   } else if (!signedIn && canSignIn) {
