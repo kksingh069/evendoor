@@ -70,6 +70,12 @@
 
 **The link's code is a signature, not a stored secret.** It is made from the approval's id with `FORM_SECRET`, so the tenant can see the link again on any device and a copy of the database opens nothing. Changing `FORM_SECRET` stops all links. The code sits after `#`, so it never reaches a log or WhatsApp's link preview.
 
+**Hindi on the landlord's page first.** They didn't choose this website, so it has to be easy for them. All words are in one file, and a test fails if one language misses a word. What people typed is never translated: it is their statement. Emails and the PDF are still in English.
+
+**One reminder, sent by the tenant.** We don't have the landlord's number or email, and writing to them ourselves would feel like pressure from a company. So we tell the tenant once, after 3 days, and prepare the WhatsApp message.
+
+**The landlord's photos only come with a disagreement.** They are sent when the answer is sent, without the GPS place, and are fixed with it. They are not checked: a photo from the gallery can be old, so the tenant sees them as the landlord's side, not as proof.
+
 **The PDF is emailed only to a confirmed address.** An open "send to" box would let anyone write to strangers from our Gmail, and Google would soon block it. So an address needs a 6-digit code once. The proof is a signature kept in the person's browser, not a list of addresses on our side. A signed-in person skips the code for their own address, because Google has confirmed it. WhatsApp comes later.
 
 **The PDF goes out with its date, never before.** A PDF made without internet waits on the phone. When the internet is back it is dated first and emailed second, so the emailed file and the saved file are the same and both can be checked.

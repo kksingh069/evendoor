@@ -4,21 +4,24 @@
 //   GET  /v1/approvals                → the report they are asked about, and the answer if there is one
 //   GET  /v1/approvals/photos/:photo
 //   GET  /v1/approvals/paper/:part    → the PDF
-//   POST /v1/approvals/answer         { answer, name, reason, items }   once
+//   PUT  /v1/approvals/photos/:photo?sha=…  the landlord's own photo, before answering
+//   POST /v1/approvals/answer         { answer, name, reason, items, photos }   once
 //   POST /v1/approvals/copy           { email, pass }                   the answer and the PDF by email
 //
 // The tenant's side (make a link, turn it off) is in homeApprovals, mounted by routes/homes.js.
 import { randomUUID } from "node:crypto";
 import { Readable } from "node:stream";
-import { Router } from "express";
+import express, { Router } from "express";
 import { z } from "zod";
 import { config } from "../config.js";
+import { sha256 } from "../lib/crypto.js";
 import * as emails from "../lib/emails.js";
 import { HttpError, readCookie, validate } from "../lib/http.js";
 import { sendLater, sendMail } from "../lib/mail.js";
 import { photoStore } from "../lib/store.js";
-import { paperPath, photoPath, sameOrigin } from "../middleware/auth.js";
+import { landlordPhotoPath, paperPath, photoPath, sameOrigin } from "../middleware/auth.js";
 import * as approvals from "../models/approvals.js";
+import { takeUpload } from "../models/homes.js";
 import * as users from "../models/users.js";
 import { address, checkPass, limit } from "./reportMail.js";
 
@@ -51,6 +54,14 @@ homeApprovals.delete("/:approval", async (req, res) => {
   res.status(204).end();
 });
 
+// One photo the landlord sent. Also used by routes/myData.js.
+export async function sendLandlordPhoto(req, res) {
+  const { id, approval, photo } = req.params;
+  if (![id, approval, photo].every((x) => z.uuid().safeParse(x).success) || !(await approvals.answeredPhoto(req.user.id, id, approval, photo))) throw missing();
+  await send(landlordPhotoPath(id, approval, photo), "image/jpeg", res);
+}
+homeApprovals.get("/:approval/photos/:photo", sendLandlordPhoto);
+
 // ---- the landlord ----
 export const approvalsRouter = Router();
 
@@ -75,7 +86,7 @@ const view = (a, own) => ({
   ...a.snapshot, own,
   pdf: a.paper_id ? { name: a.paper_name, parts: a.paper_parts } : null,
   sealed: a.sealed_at, sent: a.created_at, expires: a.expires_at,
-  answer: a.answer, answeredBy: a.name, reason: a.reason, items: a.items, answered: a.answered_at, email: approvals.hint(a.email),
+  answer: a.answer, answeredBy: a.name, reason: a.reason, items: a.items, landlordPhotos: a.photos, answered: a.answered_at, email: approvals.hint(a.email),
 });
 
 approvalsRouter.get("/", async (req, res) => {
@@ -92,8 +103,32 @@ async function send(path, type, res) {
 }
 // Only photos that were in the report when it was sent, never ones added later.
 approvalsRouter.get("/photos/:photo", async (req, res) => {
-  if (!req.approval.snapshot.photos.some((p) => p.id === req.params.photo)) throw missing();
-  await send(photoPath(req.approval.home_id, req.params.photo), "image/jpeg", res);
+  const { id, home_id, snapshot, photos } = req.approval;
+  const { photo } = req.params;
+  if (photos.some((p) => p.id === photo)) return send(landlordPhotoPath(home_id, id, photo), "image/jpeg", res);
+  if (!snapshot.photos.some((p) => p.id === photo)) throw missing();
+  await send(photoPath(home_id, photo), "image/jpeg", res);
+});
+
+const ownLink = () => new HttpError(403, "own_link", "This is your own report. Only your landlord can answer it.");
+
+approvalsRouter.put("/photos/:photo", express.raw({ type: "image/jpeg", limit: config.storage.photoBytes }), async (req, res) => {
+  const a = req.approval;
+  const { photo } = req.params;
+  const { sha } = validate(z.object({ sha: z.string().regex(/^[0-9a-f]{64}$/) }), req.query);
+  if (!z.uuid().safeParse(photo).success) throw missing();
+  if (a.answer) throw new HttpError(409, "answered", "This report was already answered.");
+  if (await isOwn(req)) throw ownLink();
+  const data = req.body;
+  if (!Buffer.isBuffer(data) || data.length < 4 || data.readUInt16BE(0) !== 0xffd8) throw new HttpError(400, "not_a_photo", "This is not a JPEG photo.");
+  if (sha256(data) !== sha) throw new HttpError(400, "changed", "The photo changed on the way. Please send it again.");
+  const here = await approvals.photosFrom(a.id);
+  if (here.some((p) => p.id === photo)) return res.json({ saved: true });
+  if (here.length >= limits.uploads) throw new HttpError(409, "too_many_photos", "Too many photos were sent with this link. Please answer without more photos.");
+  if (!(await takeUpload(new Date().toISOString().slice(0, 7), data.length, config.storage))) throw new HttpError(507, "storage_full", "We can't take more photos right now. Please answer without them.");
+  await photoStore.save(landlordPhotoPath(a.home_id, a.id, photo), data);
+  await approvals.addPhoto(a.id, photo, sha, data.length);
+  res.status(201).json({ saved: true });
 });
 approvalsRouter.get("/paper/:part", async (req, res) => {
   const part = Number(req.params.part);
@@ -108,17 +143,20 @@ const answerSchema = z
     name: z.string().trim().min(2, "Please write your name.").max(60),
     reason: z.string().trim().max(1000).default(""),
     items: z.array(z.string().max(70)).max(200).default([]),
+    photos: z.array(z.uuid()).max(limits.photos, `You can add ${limits.photos} photos.`).default([]),
   })
-  .refine((a) => a.answer === "agree" || a.reason || a.items.length, { message: "Please choose what is wrong, or write it.", path: ["reason"] });
+  .refine((a) => a.answer === "agree" || a.reason || a.items.length || a.photos.length, { message: "Please choose what is wrong, or write it.", path: ["reason"] });
 
 approvalsRouter.post("/answer", async (req, res) => {
   const a = req.approval;
   const said = validate(answerSchema, req.body);
-  if (await isOwn(req)) throw new HttpError(403, "own_link", "This is your own report. Only your landlord can answer it.");
+  if (await isOwn(req)) throw ownLink();
   const known = new Set(a.snapshot.rooms.flatMap((r) => Object.keys(r.checks).map((c) => `${r.id}/${c}`)));
   const items = said.answer === "disagree" ? [...new Set(said.items)].filter((i) => known.has(i)) : [];
   const reason = said.answer === "disagree" ? said.reason : "";
-  const at = await approvals.answer(a.id, { ...said, reason, items, device: emails.deviceName(req.headers["user-agent"]) });
+  const sent = said.answer === "disagree" && said.photos.length ? await approvals.photosFrom(a.id) : [];
+  const photos = sent.filter((p) => said.photos.includes(p.id)).map((p) => ({ id: p.id, sha: p.sha256 }));
+  const at = await approvals.answer(a.id, { ...said, reason, items, photos, device: emails.deviceName(req.headers["user-agent"]) });
   const saved = await approvals.find(a.id);
   if (!at) {
     // The first answer was saved but its reply got lost: the same answer again is fine.

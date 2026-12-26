@@ -9,6 +9,7 @@ import { approvalsRouter } from "./routes/approvals.js";
 import { authRouter } from "./routes/auth.js";
 import { homesRouter } from "./routes/homes.js";
 import { myDataRouter } from "./routes/myData.js";
+import { remindersRouter } from "./routes/reminders.js";
 import { reportMailRouter } from "./routes/reportMail.js";
 import { sealsRouter } from "./routes/seals.js";
 import { surveyRouter } from "./routes/survey.js";
@@ -33,6 +34,7 @@ export function createApp() {
   app.use("/v1/admin", adminRouter);
   app.use("/v1/my-data", myDataRouter);
   app.use("/v1/approvals", approvalsRouter);
+  app.use("/v1/reminders", remindersRouter);
   app.use("/v1/report-mail", reportMailRouter);
   app.use("/v1/seals", sealsRouter);
   app.use("/v1", surveyRouter);

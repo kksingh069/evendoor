@@ -136,3 +136,7 @@
 .earlier { margin-top: 10px; }
 .earlier summary { min-height: 44px; font-weight: 600; cursor: pointer; }
 .answer li { display: list-item; margin-bottom: 4px; }
+.inHindi { display: flex; align-items: center; gap: 12px; min-height: 48px; margin-top: 10px; }
+.inHindi input { width: 22px; height: 22px; flex: none; accent-color: var(--good); }
+.theirs { display: flex; flex-wrap: wrap; gap: 12px; margin: 14px 0; }
+.theirs img { display: block; width: 160px; aspect-ratio: 4 / 3; object-fit: cover; padding: 6px; background: #f7f1e3; box-shadow: 1px 3px 8px rgba(40, 24, 10, 0.35); }

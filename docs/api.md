@@ -68,6 +68,7 @@ The tenant, signed in:
 |---|---|
 | `POST /v1/homes/:id/approvals` | `{ "paper" }` gives `{ "id" }`. The PDF must be saved and dated. The same PDF keeps the same link; older links nobody answered are turned off |
 | `DELETE /v1/homes/:id/approvals/:approval` | Turns the link off. An answer stays |
+| `GET /v1/homes/:id/approvals/:approval/photos/:photo` | A photo the landlord sent with their answer |
 | `GET /v1/homes` | Each home now has `approvals`, with the link's `code`, when it was opened, and the answer |
 
 The landlord, with `Authorization: Bearer <code from the link>`:
@@ -75,12 +76,15 @@ The landlord, with `Authorization: Bearer <code from the link>`:
 | Request | What it does |
 |---|---|
 | `GET /v1/approvals` | The report as it was sent, and the answer if there is one |
-| `GET /v1/approvals/photos/:photo` | One photo, only if it was in that report |
+| `GET /v1/approvals/photos/:photo` | One photo, only if it was in that report or came with the answer |
+| `PUT /v1/approvals/photos/:photo?sha` | The landlord's own photo: one JPEG, before answering. 20 uploads for each link |
 | `GET /v1/approvals/paper/:part` | The PDF |
-| `POST /v1/approvals/answer` | `{ "answer": "agree" or "disagree", "name", "reason", "items" }`. Once |
+| `POST /v1/approvals/answer` | `{ "answer": "agree" or "disagree", "name", "reason", "items", "photos" }`. Once. `photos` are the ids of up to 6 uploaded photos |
 | `POST /v1/approvals/copy` | `{ "email", "pass" }` emails the answer and the PDF. The pass comes from `/v1/report-mail/confirm` |
 
 A link works for 90 days, or for good once it is answered. Answers: `404 no_link`, `410 link_off`, `410 link_old`, `403 own_link`, `409 answered`.
+
+`GET /v1/reminders/run` is called by Vercel once a day (`api/vercel.json`, 10:00 in India). A tenant whose link has had no answer for 3 days gets one email. It is open to anyone, because a second call sends nothing more.
 
 `GET /v1/seals/:sha256` also gives `landlord`: the answer and its date, never a name.
 

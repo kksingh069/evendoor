@@ -19,6 +19,13 @@
   --body: var(--font-alegreya), "Trebuchet MS", sans-serif;
   color-scheme: dark;
 }
+/* Pages that can show Hindi: our fonts first, then the Hindi letters they don't have. */
+.hindi {
+  --head: var(--font-rozha), var(--font-hindi-head), Georgia, serif;
+  --label: var(--font-alegreya), var(--font-hindi-body), "Trebuchet MS", sans-serif;
+  --body: var(--font-alegreya), var(--font-hindi-body), "Trebuchet MS", sans-serif;
+  font-family: var(--body);
+}
 * { box-sizing: border-box; min-width: 0; }
 html { -webkit-text-size-adjust: 100%; background: #0d0907; }
 /* Lenis (smooth scroll) needs these. */

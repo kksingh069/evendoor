@@ -26,4 +26,5 @@ export function sameOrigin(req, _res, next) {
 }
 
 export const paperPath = (homeId, paperId, part) => `homes/${homeId}/papers/${paperId}/${part}`;
+export const landlordPhotoPath = (homeId, approvalId, photoId) => `homes/${homeId}/approvals/${approvalId}/${photoId}.jpg`;
 export const photoPath = (homeId, photoId) => `homes/${homeId}/${photoId}.jpg`;

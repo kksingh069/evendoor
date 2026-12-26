@@ -20,7 +20,7 @@ export async function list(userId) {
   return rows.map((a) => ({
     home: a.home_id, id: a.id, paper: a.paper_id, sha: a.sha256, code: a.closed_at ? null : codeFor(a.id),
     created: a.created_at, expires: a.expires_at, opened: a.opened_at, closed: a.closed_at,
-    answer: a.answer, name: a.name, reason: a.reason, items: a.items, email: hint(a.email), answered: a.answered_at,
+    answer: a.answer, name: a.name, reason: a.reason, items: a.items, photos: a.photos, email: hint(a.email), answered: a.answered_at,
   }));
 }
 
@@ -61,11 +61,37 @@ export const opened = (id) => sql`UPDATE approvals SET opened_at = now() WHERE i
 // One answer, ever. Two taps at the same moment can't both win.
 export async function answer(id, a) {
   const rows = await sql`
-    UPDATE approvals SET answer = ${a.answer}, name = ${a.name}, reason = ${a.reason}, items = ${JSON.stringify(a.items)}::jsonb, device = ${a.device}, answered_at = now(), opened_at = coalesce(opened_at, now())
+    UPDATE approvals SET answer = ${a.answer}, name = ${a.name}, reason = ${a.reason}, items = ${JSON.stringify(a.items)}::jsonb, photos = ${JSON.stringify(a.photos)}::jsonb, device = ${a.device}, answered_at = now(), opened_at = coalesce(opened_at, now())
     WHERE id = ${id} AND answer IS NULL AND closed_at IS NULL AND expires_at > now() RETURNING answered_at`;
   return rows[0]?.answered_at ?? null;
 }
 export const setEmail = (id, email) => sql`UPDATE approvals SET email = coalesce(email, ${email}) WHERE id = ${id}`;
+
+// ---- the landlord's photos ----
+export const photosFrom = (id) => sql`SELECT id, sha256 FROM approval_photos WHERE approval_id = ${id} ORDER BY received_at`;
+export const addPhoto = (approvalId, id, sha, bytes) => sql`
+  INSERT INTO approval_photos (id, approval_id, sha256, bytes) VALUES (${id}, ${approvalId}, ${sha}, ${bytes}) ON CONFLICT (id) DO NOTHING`;
+// For deleting a home or an account: every photo landlords sent about it.
+export const photosAbout = (userId, homeId = null) => sql`
+  SELECT p.id, p.approval_id, a.home_id FROM approval_photos p JOIN approvals a ON a.id = p.approval_id JOIN homes h ON h.id = a.home_id
+  WHERE h.user_id = ${userId} AND (${homeId}::uuid IS NULL OR h.id = ${homeId}::uuid)`;
+// The tenant opening one: only photos that came with an answer.
+export async function answeredPhoto(userId, homeId, approvalId, photo) {
+  const [row] = await sql`
+    SELECT a.photos FROM approvals a JOIN homes h ON h.id = a.home_id
+    WHERE a.id = ${approvalId} AND a.home_id = ${homeId} AND h.user_id = ${userId}`;
+  return Boolean(row?.photos.some((p) => p.id === photo));
+}
+
+// ---- reminders ----
+// Claims and returns them in one step, so two runs can't send the same one.
+export const claimReminders = (days, most) => sql`
+  UPDATE approvals a SET reminded_at = now() FROM homes h, users u
+  WHERE h.id = a.home_id AND u.id = h.user_id AND a.id IN (
+    SELECT id FROM approvals WHERE answer IS NULL AND closed_at IS NULL AND reminded_at IS NULL AND expires_at > now()
+      AND created_at < now() - make_interval(days => ${days}) ORDER BY created_at LIMIT ${most})
+  RETURNING a.id, a.home_id, a.snapshot, a.opened_at, u.email AS owner_email`;
+export const unclaimReminder = (id) => sql`UPDATE approvals SET reminded_at = NULL WHERE id = ${id}`;
 
 // For the public "was this changed?" page: the answer and its date, never a name.
 export async function forFile(sha) {

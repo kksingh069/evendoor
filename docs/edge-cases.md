@@ -125,6 +125,9 @@ Tests are in `api/test/admin.test.js`.
 | The tenant changes the report after sending it | The link shows what was sent | `later changes don't change what was sent` |
 | The tenant opens the link and presses Agree | Not possible while signed in. The answer always says "name written", not "verified" | `a tenant can't answer their own report` |
 | The landlord changes their mind | The first answer stays. A new PDF gets a new link | `an answer is final` |
+| The internet stops halfway through the landlord's photos | The answer is not sent. Trying again sends only the missing photos | Browser test |
+| Photos were uploaded but not chosen in the answer | The tenant never sees them, and they go when the home is deleted | `the landlord's own photos come with a disagreement, and only the chosen ones` |
+| Two reminder runs at the same moment, or Gmail refuses one | One email only; a refused one is tried again the next day | `one reminder, only when there is no answer after three days` |
 | Two people answer at the same moment | One is saved, the other sees it | `two answers at the same moment: only one is kept` |
 | The internet drops while sending the answer | It says "not sent yet". Sending the same answer again is fine | `an answer is final` |
 | The link goes to the wrong person | Turn it off. The next link is a different one | `a link can be turned off, gets old, and can't be guessed` |

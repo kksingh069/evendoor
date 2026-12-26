@@ -70,6 +70,7 @@ export function dataSource(code) {
   return {
     list: async () => (await (await ask(base, options)).json()).homes,
     photo: async (home, id) => (await ask(`${base}/${home}/photos/${id}`, options, 90000)).blob(),
+    landlordPhoto: async (home, approval, id) => (await ask(`${base}/${home}/approvals/${approval}/photos/${id}`, options, 90000)).blob(),
     async paper(home, p) {
       const parts = [];
       for (let i = 0; i < p.parts; i++) parts.push(await (await ask(`${base}/${home}/papers/${p.id}/${i}`, options, 120000)).blob());
@@ -81,6 +82,8 @@ export function dataSource(code) {
 // ---- the landlord ----
 export const makeLink = (home, paper) => send("POST", `/v1/homes/${home}/approvals`, { paper });
 export const closeLink = (home, id) => send("DELETE", `/v1/homes/${home}/approvals/${id}`);
+
+export const landlordPhotoUrl = (home, approval, id) => `/api/v1/homes/${home}/approvals/${approval}/photos/${id}`;
 
 // Everything the landlord's page needs, with the code from their link.
 export function landlordSource(code) {
@@ -95,6 +98,7 @@ export function landlordSource(code) {
       for (let i = 0; i < parts; i++) all.push(await (await ask(`${base}/paper/${i}`, { headers }, 120000)).blob());
       return new Blob(all, { type: "application/pdf" });
     },
+    sendPhoto: (p) => ask(`${base}/photos/${p.id}?sha=${p.sha}`, { method: "PUT", headers: { ...headers, "content-type": "image/jpeg" }, body: p.blob }, 90000),
     answer: (body) => post("/answer", body),
     copy: (email, pass) => post("/copy", { email, pass }),
   };

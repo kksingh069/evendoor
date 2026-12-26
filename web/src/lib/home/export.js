@@ -35,6 +35,7 @@ export function notesOf(home) {
     lines.push("", `Landlord's answer: ${a.answer === "agree" ? "Agreed" : "Disagreed"}`, `  Name written: ${a.name}`, `  When: ${showTime(a.answered)}`);
     if (a.reason) lines.push(`  They wrote: ${a.reason}`);
     if (a.items.length) lines.push(`  They marked: ${a.items.map((i) => itemName(home.rooms, i)).join("; ")}`);
+    if (a.photos?.length) lines.push(`  They added ${a.photos.length} ${a.photos.length === 1 ? "photo" : "photos"}, in the folder "Landlord's photos"`);
     lines.push(`  Fingerprint of the PDF: ${a.sha}`);
   }
   return lines.join("\r\n");
@@ -43,7 +44,8 @@ export function notesOf(home) {
 // `get` fetches one file. Files go in one after another, so a phone never holds two copies of all of them.
 export async function makeZip(homes, get, say) {
   const parts = [];
-  const of = homes.reduce((n, h) => n + h.photos.length + h.papers.length, 0);
+  const theirs = (home) => (home.approvals ?? []).flatMap((a) => (a.photos ?? []).map((p) => ({ ...p, approval: a.id })));
+  const of = homes.reduce((n, h) => n + h.photos.length + h.papers.length + theirs(h).length, 0);
   let done = 0;
   let failed = 0;
   const zip = new Zip((err, chunk) => { if (err) throw err; parts.push(chunk); });
@@ -56,6 +58,7 @@ export async function makeZip(homes, get, say) {
     const files = [
       ...home.photos.map((p) => ({ p, load: () => get.photo(home.id, p.id), path: () => name(`${folder}Photos/`, safeName(`${home.rooms.find((r) => r.id === p.room)?.name ?? "Room"} - ${CHECKS[p.check]?.name ?? p.check}`), ".jpg") })),
       ...home.papers.map((p) => ({ p, load: () => get.paper(home.id, p), path: () => name(`${folder}Papers/`, `${KIND[p.kind]} - ${safeName(p.name.replace(/\.\w+$/, ""))}`, p.type === "application/pdf" ? ".pdf" : ".jpg") })),
+      ...theirs(home).map((p) => ({ p, load: () => get.landlordPhoto(home.id, p.approval, p.id), path: () => name(`${folder}Landlord's photos/`, "Photo from the landlord", ".jpg") })),
     ];
     for (const { p, load, path } of files) {
       const blob = await load().catch((err) => { if (err.offline || err.code === "link_over") throw err; return null; });

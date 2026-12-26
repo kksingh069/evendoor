@@ -1,37 +1,66 @@
 "use client";
 // What the landlord opens from their link: the report, the photos, and one answer.
-import { useEffect, useRef, useState } from "react";
-import { CHECKS, ROOMS, answer as checkOf, itemName } from "@/lib/home/checklist";
-import { showDay, showTime } from "@/lib/home/dates";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
+import { ROOMS, answer as checkOf } from "@/lib/home/checklist";
+import { WORDS, itemIn } from "@/lib/home/landlordWords";
 import { cleanEmail, looksLikeEmail } from "@/lib/home/mail";
+import { photoFromFile } from "@/lib/home/photo";
 import { confirmCode, landlordSource, mailCode } from "@/lib/home/remote";
 import s from "./landlord.module.css";
 
-const count = (checks) => {
-  const n = checks.reduce((sum, c) => sum + c.photos.length, 0);
-  return n === 1 ? "1 photo" : `${n} photos`;
-};
+const MOST = 6; // photos, the same as api/src/config.js
+const Words = createContext(WORDS.en);
+const useWords = () => useContext(Words);
+
+// Their last choice, else what the tenant's message asked for (?hi), else the phone's language.
+const KEY = "evendoor-language";
+function firstLanguage() {
+  try {
+    const kept = localStorage.getItem(KEY);
+    if (WORDS[kept]) return kept;
+  } catch { /* private window */ }
+  return new URLSearchParams(location.search).has("hi") || navigator.language?.startsWith("hi") ? "hi" : "en";
+}
 
 export default function Landlord() {
+  const [lang, setLang] = useState(null);
+  const t = WORDS[lang ?? "en"];
+  function other() {
+    const next = lang === "hi" ? "en" : "hi";
+    setLang(next);
+    try { localStorage.setItem(KEY, next); } catch { /* private window */ }
+  }
+  return (
+    <Words.Provider value={t}>
+      <main className={`leaf ${s.main} ${lang === "hi" ? s.hindi : ""}`} lang={t.lang}>
+        {lang && <button type="button" className={s.language} lang={lang === "hi" ? "en" : "hi"} onClick={other}>{t.other}</button>}
+        <Report onLanguage={setLang} />
+      </main>
+    </Words.Provider>
+  );
+}
+
+function Report({ onLanguage }) {
+  const t = useWords();
   const [source, setSource] = useState(null);
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
 
   useEffect(() => {
     const from = landlordSource(location.hash.slice(1));
-    from.open().then((d) => { setSource(from); setData(d); }, (err) => setError(err));
-  }, []);
+    from.open().then((d) => { setSource(from); setData(d); }, setError).finally(() => onLanguage(firstLanguage()));
+  }, [onLanguage]);
 
   if (error) {
     return (
-      <main className={`leaf ${s.main}`}>
-        <h1>{error.offline ? "No internet" : "This link doesn't open"}</h1>
-        <p className={s.lead}>{error.offline ? "Please check your connection and open the link again." : error.message}</p>
-        {error.offline && <button type="button" className="button" onClick={() => location.reload()}>Try again</button>}
-      </main>
+      <>
+        <h1>{error.offline ? t.noNet : t.noOpen}</h1>
+        <p className={s.lead}>{error.offline ? t.noNetHelp : t.error(error)}</p>
+        {error.offline && <button type="button" className="button" onClick={() => location.reload()}>{t.again}</button>}
+      </>
     );
   }
-  if (!data) return <main className={`leaf ${s.main}`}><p className={s.lead} role="status">Opening the report</p></main>;
+  if (!data) return <p className={s.lead} role="status">Opening the report. <span lang="hi">रिपोर्ट खुल रही है।</span></p>;
 
   const rooms = data.rooms.map((room) => ({
     room,
@@ -40,34 +69,33 @@ export default function Landlord() {
       .filter((c) => c.state || c.photos.length),
   })).filter((r) => r.checks.length);
   const problems = rooms.flatMap(({ room, checks }) => checks.filter((c) => c.state === "problem").map((c) => ({ ...c, room })));
-  const tenant = data.tenant || "Your tenant";
+  const tenant = data.tenant || t.tenant;
 
   return (
-    <main className={`leaf ${s.main}`}>
-      {data.own && <p className={s.own}><b>This is your own link.</b> You see what your landlord sees. Only they can answer.</p>}
+    <>
+      {data.own && <p className={s.own}><b>{t.own}</b> {t.ownHelp}</p>}
       <h1>{data.name}</h1>
-      <p className={s.lead}>
-        {data.owner && `Hello ${data.owner}. `}{tenant} photographed this home {data.kind === "later" ? `as it was on ${showDay(data.sealed ?? data.sent)}` : `when moving in, ${showDay(data.moveIn)}`}. Please look at it and say if you agree.
-      </p>
+      <p className={s.lead}>{t.intro(data, tenant, t.day(data.kind === "later" ? data.sealed ?? data.sent : data.moveIn))}</p>
       <PdfLink data={data} source={source} />
 
-      <h2>{problems.length ? `${problems.length} ${problems.length === 1 ? "problem" : "problems"} already there` : "No problems were marked"}</h2>
-      {problems.map((c) => <Check key={c.key} c={c} title={itemName(data.rooms, c.key)} source={source} />)}
+      <h2>{t.problems(problems.length)}</h2>
+      {problems.map((c) => <Check key={c.key} c={c} title={itemIn(t, data.rooms, c.key)} source={source} />)}
 
-      <h2>Every room</h2>
+      <h2>{t.every}</h2>
       {rooms.map(({ room, checks }) => (
         <details key={room.id} className={s.room}>
-          <summary><span>{room.name}</span> <small>{count(checks)}</small></summary>
-          {checks.map((c) => <Check key={c.key} c={c} title={CHECKS[c.id].name} source={source} />)}
+          <summary><span>{t.room(room)}</span> <small>{t.photos(checks.reduce((n, c) => n + c.photos.length, 0))}</small></summary>
+          {checks.map((c) => <Check key={c.key} c={c} title={t.check(c.id)} source={source} />)}
         </details>
       ))}
 
       {data.answer ? <Done data={data} source={source} /> : data.own ? null : <Ask data={data} rooms={rooms} problems={problems} source={source} onDone={setData} />}
-    </main>
+    </>
   );
 }
 
 function PdfLink({ data, source }) {
+  const t = useWords();
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   if (!data.pdf) return null;
@@ -87,26 +115,28 @@ function PdfLink({ data, source }) {
   }
   return (
     <p className={s.pdf}>
-      <button type="button" className={s.link} disabled={busy} onClick={save}>{busy ? "Getting the PDF" : "Save the full report as a PDF"}</button>
-      {data.sealed && <small>Dated {showTime(data.sealed)}. It can&apos;t be changed after that without anyone noticing.</small>}
-      {failed && <small role="alert">The PDF did not arrive. Please try again.</small>}
+      <button type="button" className={s.link} disabled={busy} onClick={save}>{busy ? t.pdfBusy : t.pdf}</button>
+      {data.sealed && <small>{t.dated(t.time(data.sealed))}</small>}
+      {failed && <small role="alert">{t.pdfFailed}</small>}
     </p>
   );
 }
 
 function Check({ c, title, source }) {
-  const words = [c.kinds.join(", "), c.note].filter(Boolean).join(". ");
+  const t = useWords();
+  const words = [c.kinds.map(t.kind).join(", "), c.note].filter(Boolean).join(t.stop);
   return (
     <div className={s.check} data-problem={c.state === "problem" || undefined}>
       <h3>{title}</h3>
-      <p>{words || (c.state === "ok" ? "Fine" : c.state === "problem" ? "Marked as a problem" : "Photo only")}</p>
-      {c.photos.length > 0 && <div className={s.photos}>{c.photos.map((p) => <Photo key={p.id} p={p} alt={`${title}. ${words}`} source={source} />)}</div>}
+      <p>{words || (c.state === "ok" ? t.fine : c.state === "problem" ? t.problem : t.photoOnly)}</p>
+      {c.photos.length > 0 && <div className={s.photos}>{c.photos.map((p) => <Photo key={p.id} id={p.id} alt={`${title}. ${words}`} source={source} says={p.source === "camera" ? t.taken(t.time(p.taken)) : t.gallery} />)}</div>}
     </div>
   );
 }
 
 // Loads when it is nearly on the screen: a report can have 100 photos, and mobile data costs money.
-function Photo({ p, alt, source }) {
+function Photo({ id, alt, says, source }) {
+  const t = useWords();
   const box = useRef(null);
   const big = useRef(null);
   const [url, setUrl] = useState(null);
@@ -117,27 +147,76 @@ function Photo({ p, alt, source }) {
     const look = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return;
       look.disconnect();
-      source.photo(p.id).then((blob) => { if (!gone) setUrl((made = URL.createObjectURL(blob))); }, () => !gone && setFailed(true));
+      source.photo(id).then((blob) => { if (!gone) setUrl((made = URL.createObjectURL(blob))); }, () => !gone && setFailed(true));
     }, { rootMargin: "400px" });
     look.observe(box.current);
     return () => { gone = true; look.disconnect(); if (made) URL.revokeObjectURL(made); };
-  }, [p.id, source]);
+  }, [id, source]);
   return (
     <figure ref={box}>
       {/* eslint-disable @next/next/no-img-element -- private photos, fetched with the link's code */}
       {url ? (
         <>
-          <button type="button" aria-label={`Open photo: ${alt}`} onClick={() => big.current.showModal()}><img src={url} alt={alt} /></button>
-          <dialog ref={big} className={s.big} onClick={() => big.current.close()}><img src={url} alt={alt} /><button type="button">Close</button></dialog>
+          <button type="button" aria-label={`${t.openPhoto}: ${alt}`} onClick={() => big.current.showModal()}><img src={url} alt={alt} /></button>
+          <dialog ref={big} className={s.big} onClick={() => big.current.close()}><img src={url} alt={alt} /><button type="button">{t.close}</button></dialog>
         </>
-      ) : <span>{failed ? "This photo is not available. It may still be in the PDF." : "Loading"}</span>}
+      ) : <span>{failed ? t.photoGone : t.loading}</span>}
       {/* eslint-enable @next/next/no-img-element */}
-      <figcaption>{p.source === "camera" ? `Taken ${showTime(p.taken)}` : "Chosen from the gallery"}</figcaption>
+      {says && <figcaption>{says}</figcaption>}
     </figure>
   );
 }
 
+// Photos the landlord picks. They are sent only together with the answer.
+function MyPhotos({ photos, onChange, onError }) {
+  const t = useWords();
+  const [busy, setBusy] = useState(false);
+  async function pick(files) {
+    setBusy(true);
+    onError(files.length > MOST - photos.length ? t.tooMany(MOST) : null);
+    const made = [];
+    for (const f of files.slice(0, MOST - photos.length)) {
+      try {
+        const p = await photoFromFile(f);
+        made.push({ ...p, url: URL.createObjectURL(p.blob) });
+      } catch {
+        onError(t.badPhoto);
+      }
+    }
+    onChange([...photos, ...made]);
+    setBusy(false);
+  }
+  const remove = (p) => { URL.revokeObjectURL(p.url); onChange(photos.filter((x) => x !== p)); };
+  return (
+    <fieldset>
+      <legend>{t.yours}</legend>
+      <p className={s.help}>{t.yoursHelp(MOST)}</p>
+      {photos.length > 0 && (
+        <div className={s.photos}>
+          {photos.map((p, i) => (
+            <figure key={p.id}>
+              {/* eslint-disable-next-line @next/next/no-img-element -- still on this phone */}
+              <img src={p.url} alt={t.yourPhoto(i + 1)} />
+              <button type="button" className={s.remove} onClick={() => remove(p)}>{t.remove(i + 1)}</button>
+            </figure>
+          ))}
+        </div>
+      )}
+      {photos.length < MOST && (
+        <label className={s.add} aria-disabled={busy}>
+          <input type="file" className="hush" accept="image/*" multiple disabled={busy} onChange={(e) => { pick([...e.target.files]); e.target.value = ""; }} />
+          {busy ? t.reading : t.add}
+        </label>
+      )}
+    </fieldset>
+  );
+}
+
 function Ask({ data, rooms, problems, source, onDone }) {
+  const t = useWords();
+  const [photos, setPhotos] = useState([]);
+  const [step, setStep] = useState(0); // which photo is on its way
+  const arrived = useRef(new Set());
   const [side, setSide] = useState(null);
   const [name, setName] = useState("");
   const [reason, setReason] = useState("");
@@ -149,15 +228,24 @@ function Ask({ data, rooms, problems, source, onDone }) {
 
   async function submit(e) {
     e.preventDefault();
-    if (side === "disagree" && !items.length && !reason.trim()) return setError("Please choose what is wrong, or write it.");
-    if (name.trim().length < 2) return setError("Please write your name.");
+    if (side === "disagree" && !items.length && !reason.trim() && !photos.length) return setError(t.needReason);
+    if (name.trim().length < 2) return setError(t.needName);
     setBusy(true);
     setError(null);
     try {
-      onDone(await source.answer({ answer: side, name, reason, items }));
+      const mine = side === "disagree" ? photos : [];
+      for (const [i, p] of mine.entries()) {
+        if (arrived.current.has(p.id)) continue; // sent before the internet went away
+        setStep(i + 1);
+        await source.sendPhoto(p);
+        arrived.current.add(p.id);
+      }
+      setStep(0);
+      onDone(await source.answer({ answer: side, name, reason, items, photos: mine.map((p) => p.id) }));
     } catch (err) {
       if (err.code === "answered") return onDone(await source.open());
-      setError(err.offline ? "No internet. Your answer is not sent yet, please try again." : err.message);
+      setError(err.offline ? t.notSent : t.error(err));
+      setStep(0);
       setBusy(false);
     }
   }
@@ -165,31 +253,32 @@ function Ask({ data, rooms, problems, source, onDone }) {
 
   return (
     <form className={s.ask} onSubmit={submit} noValidate>
-      <h2>Do you agree?</h2>
-      <p>Agreeing means: yes, this is how the home looked{data.kind === "later" ? " on that day" : " when the tenant moved in"}. It doesn&apos;t change your rent agreement, and it doesn&apos;t promise anything about the deposit.</p>
-      <div className={s.sides} role="group" aria-label="Your answer">
-        <button type="button" aria-pressed={side === "agree"} onClick={() => choose("agree")}>I agree</button>
-        <button type="button" aria-pressed={side === "disagree"} data-no onClick={() => choose("disagree")}>I don&apos;t agree</button>
+      <h2>{t.ask}</h2>
+      <p>{t.means(data.kind === "later")}</p>
+      <div className={s.sides} role="group" aria-label={t.yourAnswer}>
+        <button type="button" aria-pressed={side === "agree"} onClick={() => choose("agree")}>{t.agree}</button>
+        <button type="button" aria-pressed={side === "disagree"} data-no onClick={() => choose("disagree")}>{t.disagree}</button>
       </div>
       {side === "disagree" && (
         <>
           <fieldset>
-            <legend>What is not right?</legend>
+            <legend>{t.what}</legend>
             {choices.map((c) => (
               <label key={c.key} className={s.tick}>
                 <input type="checkbox" checked={items.includes(c.key)} onChange={(e) => { setItems(e.target.checked ? [...items, c.key] : items.filter((x) => x !== c.key)); setError(null); }} />
-                <span>{itemName(data.rooms, c.key)}</span>
+                <span>{itemIn(t, data.rooms, c.key)}</span>
               </label>
             ))}
           </fieldset>
-          <label className={s.field}><span>What do you see differently?</span><textarea rows={3} maxLength={1000} value={reason} onChange={(e) => { setReason(e.target.value); setError(null); }} /></label>
+          <label className={s.field}><span>{t.differently}</span><textarea rows={3} maxLength={1000} value={reason} onChange={(e) => { setReason(e.target.value); setError(null); }} /></label>
+          <MyPhotos photos={photos} onChange={setPhotos} onError={setError} />
         </>
       )}
       {side && (
         <>
-          <label className={s.field}><span>Your full name</span><input value={name} maxLength={60} autoComplete="name" onChange={(e) => { setName(e.target.value); setError(null); }} /></label>
-          <p className={s.small}>Your answer is saved with this name and the time. {data.tenant || "The tenant"} will see it. You can answer only once.</p>
-          <button className="button" disabled={busy}>{busy ? "Sending" : side === "agree" ? "Yes, I agree" : "Send my answer"}</button>
+          <label className={s.field}><span>{t.name}</span><input value={name} maxLength={60} autoComplete="name" onChange={(e) => { setName(e.target.value); setError(null); }} /></label>
+          <p className={s.small}>{t.once(data.tenant || t.theTenant)}</p>
+          <button className="button" disabled={busy}>{busy ? (step ? t.sendingPhoto(step, photos.length) : t.sending) : side === "agree" ? t.sendAgree : t.sendNo}</button>
         </>
       )}
       <p className={s.error} role="alert">{error}</p>
@@ -198,20 +287,22 @@ function Ask({ data, rooms, problems, source, onDone }) {
 }
 
 function Done({ data, source }) {
+  const t = useWords();
   const box = useRef(null);
   const agreed = data.answer === "agree";
   useEffect(() => { box.current.scrollIntoView({ block: "center" }); }, []);
   return (
     <section ref={box} className={s.done}>
-      <div className={s.stamp} data-no={agreed ? undefined : true} role="img" aria-label={agreed ? "Agreed" : "Not agreed"}>
-        <small>Evendoor</small><b>{agreed ? "Agreed" : "Not agreed"}</b><small>{showDay(data.answered)}</small>
+      <div className={s.stamp} data-no={agreed ? undefined : true} role="img" aria-label={agreed ? t.agreed : t.notAgreed}>
+        <small>Evendoor</small><b>{agreed ? t.agreed : t.notAgreed}</b><small>{t.day(data.answered)}</small>
       </div>
       <div>
-        <h2>{data.answeredBy} {agreed ? "agreed" : "did not agree"}</h2>
-        <p>Answered {showTime(data.answered)}. This answer can&apos;t be changed.</p>
-        {data.items.length > 0 && <ul>{data.items.map((i) => <li key={i}>{itemName(data.rooms, i)}</li>)}</ul>}
+        <h2>{(agreed ? t.saidYes : t.saidNo)(data.answeredBy)}</h2>
+        <p>{t.answered(t.time(data.answered))}</p>
+        {data.items.length > 0 && <ul>{data.items.map((i) => <li key={i}>{itemIn(t, data.rooms, i)}</li>)}</ul>}
         {data.reason && <blockquote>{data.reason}</blockquote>}
-        {!agreed && <p>Please talk with the tenant now, while both of you remember the day.</p>}
+        {data.landlordPhotos.length > 0 && <div className={s.photos}>{data.landlordPhotos.map((p) => <Photo key={p.id} id={p.id} alt={t.added} source={source} />)}</div>}
+        {!agreed && <p>{t.talk}</p>}
         {!data.own && <Copy source={source} sentTo={data.email} hasPdf={Boolean(data.pdf)} />}
       </div>
     </section>
@@ -220,17 +311,18 @@ function Done({ data, source }) {
 
 // The landlord's own copy. The code makes sure it goes to them, and shows the tenant the email is real.
 function Copy({ source, sentTo, hasPdf }) {
+  const t = useWords();
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [step, setStep] = useState("email");
   const [sent, setSent] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
-  if (sent) return <p role="status"><b>Sent to {sent}.</b> If you don&apos;t see it, look in Spam.</p>;
+  if (sent) return <p role="status"><b>{t.sent(sent)}</b> {t.spam}</p>;
 
   async function submit(e) {
     e.preventDefault();
-    if (step === "email" && !looksLikeEmail(email)) return setError("Please check this email address.");
+    if (step === "email" && !looksLikeEmail(email)) return setError(t.badEmail);
     setBusy(true);
     setError(null);
     try {
@@ -242,7 +334,7 @@ function Copy({ source, sentTo, hasPdf }) {
         setSent(cleanEmail(email));
       }
     } catch (err) {
-      setError(err.offline ? "No internet. Please try again." : err.message);
+      setError(err.offline ? t.noNetTry : t.error(err));
       if (err.code === "mail_failed" || err.code === "code_over") { setStep("email"); setCode(""); }
     }
     setBusy(false);
@@ -250,11 +342,11 @@ function Copy({ source, sentTo, hasPdf }) {
   return (
     <form className={s.copy} onSubmit={submit} noValidate>
       {step === "email" ? (
-        <label className={s.field}><span>{sentTo ? "Email another copy" : `Email me a copy${hasPdf ? " with the PDF" : ""} (optional)`}</span><input type="email" autoComplete="email" maxLength={120} value={email} onChange={(e) => { setEmail(e.target.value); setError(null); }} /></label>
+        <label className={s.field}><span>{sentTo ? t.copyAgain : t.copy(hasPdf)}</span><input type="email" autoComplete="email" maxLength={120} value={email} onChange={(e) => { setEmail(e.target.value); setError(null); }} /></label>
       ) : (
-        <label className={s.field}><span>Type the 6 numbers we sent to {email}</span><input inputMode="numeric" autoComplete="one-time-code" maxLength={6} autoFocus value={code} onChange={(e) => { setCode(e.target.value.replace(/\D/g, "")); setError(null); }} /></label>
+        <label className={s.field}><span>{t.code(email)}</span><input inputMode="numeric" autoComplete="one-time-code" maxLength={6} autoFocus value={code} onChange={(e) => { setCode(e.target.value.replace(/\D/g, "")); setError(null); }} /></label>
       )}
-      <button className="button" disabled={busy || (step === "code" && code.length !== 6)}>{busy ? "Please wait" : step === "email" ? "Send me a code" : "Confirm and send"}</button>
+      <button className="button" disabled={busy || (step === "code" && code.length !== 6)}>{busy ? t.wait : step === "email" ? t.sendCode : t.confirm}</button>
       <p className={s.error} role="alert">{error}</p>
     </form>
   );

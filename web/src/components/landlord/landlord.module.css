@@ -2,6 +2,10 @@
 .main { width: min(860px, 100% - 24px); margin: 8px auto 70px; padding: clamp(26px, 6vw, 66px) clamp(20px, 7vw, 80px) 64px; font-size: 19px; }
 .main h1 { font-size: clamp(36px, 6.4vw, 62px); overflow-wrap: anywhere; }
 .main h2 { font-size: clamp(27px, 3.6vw, 36px); margin: 46px 0 6px; }
+.language { display: block; min-height: 44px; margin: -14px 0 6px auto; padding: 0 2px; border: 0; background: none; font: 800 19px/1.3 var(--label); text-decoration: underline; text-underline-offset: 0.24em; }
+/* Hindi letters carry marks above and below the line, so they need more room. */
+.hindi h1, .hindi h2, .hindi legend { line-height: 1.32; }
+.hindi { line-height: 1.65; }
 .lead { margin: 6px 0 14px; font-size: 21px; line-height: 1.45; max-width: 50ch; }
 .own { margin-bottom: 24px; padding: 14px 18px; background: var(--white); box-shadow: 2px 4px 10px rgba(40, 24, 10, 0.3); }
 .link { min-height: 44px; padding: 0; border: 0; background: none; font-weight: 700; text-decoration: underline; text-underline-offset: 0.2em; }
@@ -42,6 +46,10 @@
 .ask legend, .field > span { display: block; font: 800 19px/1.3 var(--label); margin-bottom: 6px; }
 .tick { display: flex; align-items: center; gap: 14px; min-height: 48px; border-bottom: 1px solid var(--line); }
 .tick input { width: 24px; height: 24px; flex: none; accent-color: var(--bad); }
+.help { max-width: 52ch; color: var(--soft); }
+.add { display: inline-flex; align-items: center; min-height: 52px; margin-top: 14px; padding: 0 22px; border: 2px dashed var(--ink); font: 800 19px/1.2 var(--label); cursor: pointer; }
+.add:focus-within { outline: 3px solid var(--brass); outline-offset: 3px; }
+.photos .remove { min-height: 44px; margin-top: 4px; color: #5a4634; font: 700 16px/1.2 var(--body); text-align: left; text-decoration: underline; cursor: pointer; }
 .field { display: block; margin-top: 24px; max-width: 520px; }
 .field input, .field textarea { width: 100%; min-height: 50px; padding: 8px 2px 5px; border: 0; border-bottom: 2px solid var(--ink); border-radius: 0; background: none; color: inherit; font: 400 22px/1.4 var(--body); }
 .field textarea { padding: 10px 12px; border: 2px solid var(--ink); background: var(--white); font-size: 20px; }
@@ -52,6 +60,7 @@
 .done > div:last-child { flex: 1 1 300px; }
 .done h2 { margin-top: 0; }
 .done ul { margin: 14px 0; padding-left: 20px; list-style: disc; }
+.done .photos { margin-bottom: 18px; }
 .done blockquote { margin: 14px 0; padding-left: 18px; border-left: 2px solid var(--line-strong); font-size: 21px; overflow-wrap: anywhere; }
 .stamp { --at: #34497c; display: grid; align-content: center; justify-items: center; gap: 9px; width: 178px; height: 178px; flex: none; border: 4px solid var(--at); border-radius: 50%; outline: 1.5px solid var(--at); outline-offset: -13px; color: var(--at); rotate: -11deg; opacity: 0.86; mix-blend-mode: multiply; }
 .stamp[data-no] { --at: #97301b; }

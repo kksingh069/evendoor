@@ -210,3 +210,49 @@ test("deleting the PDF keeps the answer; deleting the home removes everything", 
   await call(`/v1/homes/${home}`, { method: "DELETE", cookie: asha });
   assert.equal((await call("/v1/approvals", { code })).status, 404);
 });
+
+const sendPhoto = (code, id = randomUUID(), more = {}) => call(`/v1/approvals/photos/${id}?sha=${sha(jpg)}`, { method: "PUT", code, raw: { type: "image/jpeg", data: jpg }, ...more }).then((r) => ({ ...r, id }));
+
+test("the landlord's own photos come with a disagreement, and only the chosen ones", async () => {
+  const { code, id } = await link();
+  const [kept, dropped] = [await sendPhoto(code), await sendPhoto(code)];
+  assert.equal((await sendPhoto(code, kept.id)).status, 200); // sent twice, stored once
+  assert.equal((await sendPhoto(code, randomUUID(), { cookie: asha })).status, 403);
+  const theirs = `/v1/homes/${home}/approvals/${id}/photos/`;
+  assert.equal((await call(theirs + kept.id, { cookie: asha })).status, 404); // not before the answer
+  const r = await answer(code, { answer: "disagree", name: "Ravi", photos: [kept.id, randomUUID()] });
+  assert.deepEqual(r.json.landlordPhotos.map((p) => p.id), [kept.id]);
+  assert.match(letters[0].text, /They added 1 photo of their own/);
+  assert.equal((await call(theirs + kept.id, { cookie: asha })).status, 200);
+  assert.equal((await call(theirs + dropped.id, { cookie: asha })).status, 404);
+  assert.equal((await call(theirs + kept.id, { cookie: await person("eve") })).status, 404);
+  assert.equal((await call(`/v1/approvals/photos/${kept.id}`, { code })).status, 200);
+  assert.equal((await sendPhoto(code)).json.error.code, "answered");
+  await call(`/v1/homes/${home}`, { method: "DELETE", cookie: asha });
+  assert.equal(files.size, 0, "deleting the home removes the landlord's photos too");
+});
+
+test("a landlord can't fill our storage", async () => {
+  const { code } = await link();
+  for (let i = 0; i < config.approvals.uploads; i++) await sendPhoto(code);
+  assert.equal((await sendPhoto(code)).json.error.code, "too_many_photos");
+  assert.equal((await answer(code, { answer: "disagree", name: "Ravi", photos: Array.from({ length: 7 }, () => randomUUID()) })).status, 400);
+});
+
+test("one reminder, only when there is no answer after three days", async () => {
+  const run = async () => (await call("/v1/reminders/run")).json.sent;
+  const { code } = await link();
+  assert.equal(await run(), 0);
+  await pg.query("UPDATE approvals SET created_at = now() - interval '4 days'");
+  useMailForTests(() => { throw new Error("refused"); });
+  assert.equal(await run(), 0);
+  useMailForTests((m) => letters.push(m));
+  const both = await Promise.all([run(), run()]);
+  assert.equal(both[0] + both[1], 1);
+  assert.equal(await run(), 0);
+  assert.match(letters[0].text, /Nobody has opened the link yet/);
+  for (const [, file] of letters[0].html.matchAll(/\/email\/([\w-]+\.\w+)/g)) assert.ok(existsSync(new URL(`../../web/public/email/${file}`, import.meta.url)), file);
+  await pg.query("UPDATE approvals SET reminded_at = NULL");
+  await answer(code, yes);
+  assert.equal(await run(), 0);
+});

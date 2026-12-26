@@ -14,7 +14,7 @@ move-in day. Evendoor fixes that with a dated photo report. The landlord then op
 **Phase 1** asks a question first: how much deposit do people really lose, and why?
 **Phase 2** checks a rent agreement before you sign it, on your own device.
 **Phase 3** makes a dated photo report on move-in day, room by room, even without internet.  
-**Phase 4** asks the landlord. They need no account, answer once, and the answer belongs to one exact PDF.
+**Phase 4** asks the landlord. They need no account, answer once, and the answer belongs to one exact PDF. The page is in English and Hindi, and they can add their own photos.
 
 ![A rent agreement with its risky lines underlined](docs/images/agreement.jpg)
 

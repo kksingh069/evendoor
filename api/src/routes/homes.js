@@ -6,6 +6,7 @@
 //   DELETE /v1/homes/:id
 //   POST   /v1/homes/:id/approvals      { paper } → a link for the landlord (routes/approvals.js)
 //   DELETE /v1/homes/:id/approvals/:approval → turn the link off
+//   GET    /v1/homes/:id/approvals/:approval/photos/:photo → a photo the landlord sent
 //   PUT    /v1/homes/:id/photos/:photo  → one JPEG; details are in the query
 //   GET    /v1/homes/:id/photos/:photo
 //   DELETE /v1/homes/:id/photos/:photo
@@ -21,7 +22,7 @@ import { homeSchema, paperSchema, photoSchema } from "../lib/homeSchema.js";
 import { HttpError, validate } from "../lib/http.js";
 import { photoStore } from "../lib/store.js";
 import { homeApprovals } from "./approvals.js";
-import { paperPath, photoPath, requireUser, sameOrigin } from "../middleware/auth.js";
+import { landlordPhotoPath, paperPath, photoPath, requireUser, sameOrigin } from "../middleware/auth.js";
 import * as approvals from "../models/approvals.js";
 import * as homes from "../models/homes.js";
 
@@ -40,7 +41,8 @@ const partsOf = (p) => Array.from({ length: p.parts }, (_, i) => paperPath(p.hom
 // Every stored file of one home, or of the whole account.
 export async function filesOf(userId, homeId = null) {
   const [photos, papers] = [await homes.photoIds(userId, homeId), await homes.paperParts(userId, homeId)];
-  return [...photos.map((p) => photoPath(p.home_id, p.id)), ...papers.flatMap(partsOf)];
+  const theirs = await approvals.photosAbout(userId, homeId);
+  return [...photos.map((p) => photoPath(p.home_id, p.id)), ...papers.flatMap(partsOf), ...theirs.map((p) => landlordPhotoPath(p.home_id, p.approval_id, p.id))];
 }
 
 async function takeSpace(bytes) {

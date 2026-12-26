@@ -101,7 +101,7 @@ export const removePaper = (homeId, id) => sql`DELETE FROM papers WHERE id = ${i
 // Takes one upload from this month's allowance, in one step, so two uploads can't both
 // take the last one. False when the month or the space is used up.
 export async function takeUpload(month, bytes, limits) {
-  const [space] = await sql`SELECT (SELECT coalesce(sum(bytes), 0) FROM photos) + (SELECT coalesce(sum(bytes), 0) FROM papers) AS used`;
+  const [space] = await sql`SELECT (SELECT coalesce(sum(bytes), 0) FROM photos) + (SELECT coalesce(sum(bytes), 0) FROM papers) + (SELECT coalesce(sum(bytes), 0) FROM approval_photos) AS used`;
   if (Number(space.used) + bytes > limits.totalBytes) return false;
   const rows = await sql`
     INSERT INTO storage_use (month, uploads) VALUES (${month}, 1)

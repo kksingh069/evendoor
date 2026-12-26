@@ -90,12 +90,27 @@ export const landlordAnswered = (p, a) =>
       answerFacts(a),
       ...(a.reason ? ["They wrote:", { quote: a.reason }] : []),
       ...(roomsOf(a).length ? [`They marked something in: ${roomsOf(a).join(", ")}.`] : []),
+      ...(a.photos.length ? [`They added ${a.photos.length} ${a.photos.length === 1 ? "photo" : "photos"} of their own. You can see them in Evendoor.`] : []),
       a.answer === "agree"
         ? "Keep this email. The answer belongs to this exact PDF, so nobody can say later that the photos were different."
         : "Look at it together while everything is fresh. If they are right, correct the report, make the PDF again and send a new link. If not, your photos and their date stay as they are.",
     ],
     button: { label: "Open the report", url: `${config.webUrl}/app#/h/${a.home_id}` },
     why: "You get this because you asked your landlord to look at your report.",
+  });
+
+export const landlordSilent = (p, a) =>
+  make(p.email, `No answer yet: ${a.snapshot.name}`, {
+    preview: "One tap sends your landlord a reminder.",
+    title: "Your landlord has not answered",
+    picture: { file: "waiting.jpg", says: true },
+    blocks: [
+      `You sent the report of ${a.snapshot.name} to your landlord ${config.approvals.remindAfterDays} days ago. ${a.opened_at ? "The link was opened, but there is no answer yet." : "Nobody has opened the link yet."}`,
+      "Open the home in Evendoor and tap “Send a reminder”. It writes a short, polite WhatsApp message for you.",
+      "If they stay silent, your report still counts: it has a date, and nobody can change it.",
+    ],
+    button: { label: "Send a reminder", url: `${config.webUrl}/app#/h/${a.home_id}` },
+    why: "You get this once for each link, because your landlord has not answered.",
   });
 
 export const landlordCopy = (to, a) =>
