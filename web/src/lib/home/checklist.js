@@ -43,6 +43,12 @@ export const roomsFor = (homeType) => [["start"], ...PLAN[homeType]].map(([type,
 const EMPTY = { state: null, kinds: [], note: "" };
 export const answer = (room, check) => room.checks[check] ?? EMPTY;
 
+// "kitchen-1/sink" → "Kitchen, sink and taps"
+export function itemName(rooms, item) {
+  const [room, check] = item.split("/");
+  return `${rooms.find((r) => r.id === room)?.name ?? "Room"}, ${(CHECKS[check]?.name ?? check).toLowerCase()}`;
+}
+
 // A check is finished with a photo and a yes or no. Optional ones may be left out.
 export function progress(home, photos) {
   const has = new Set(photos.map((p) => `${p.room}/${p.check}`));

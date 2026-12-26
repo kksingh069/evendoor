@@ -66,6 +66,8 @@ Camera ─▶ photo + time + fingerprint ─▶ the browser's database (IndexedD
 
 **Papers.** The finished report, the rent agreement and receipts are kept with the home. Making the same report again gives a different fingerprint, so the exact file that was sent must be kept, not made again. Files go up in parts of 3 MB, because a Vercel function accepts about 4 MB at a time.
 
+**The landlord's answer.** `AskLandlord.jsx` is the tenant's side, `landlord/Landlord.jsx` is what the link opens, and `api/src/routes/approvals.js` sits between them. Making a link copies the report's words and its list of photos into the `approvals` table, so later changes can't touch it. The tenant's page asks for news when it is opened again, and the API emails them when there is an answer.
+
 **Seals.** A PDF's fingerprint (SHA-256) changes if one letter changes. The API keeps the first time it saw each fingerprint. `/verify` works out the fingerprint of any PDF in the browser and asks for that time. The PDF itself is never sent.
 
 **Signing in.** Google sign-in with `state` and PKCE. Our own session is a random token in an `httpOnly` cookie, and the database keeps only its hash. Calls go through `/api` on the website, so the cookie belongs to the website.

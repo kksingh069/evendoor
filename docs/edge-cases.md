@@ -117,3 +117,18 @@ Tests are in `api/test/admin.test.js`.
 | The answer gets lost and the phone sends again | Same `id`, so the email goes out once | `a confirmed address gets the exact PDF and what is in it` |
 | Gmail refuses | The person sees it and can send again | `a changed file is refused, and when Gmail is down it can be tried again` |
 | The PDF was made without internet | It waits, gets its date, then is emailed | Checked by hand in a browser |
+
+## The landlord's answer
+
+| What can go wrong | What happens | Test |
+|---|---|---|
+| The tenant changes the report after sending it | The link shows what was sent | `later changes don't change what was sent` |
+| The tenant opens the link and presses Agree | Not possible while signed in. The answer always says "name written", not "verified" | `a tenant can't answer their own report` |
+| The landlord changes their mind | The first answer stays. A new PDF gets a new link | `an answer is final` |
+| Two people answer at the same moment | One is saved, the other sees it | `two answers at the same moment: only one is kept` |
+| The internet drops while sending the answer | It says "not sent yet". Sending the same answer again is fine | `an answer is final` |
+| The link goes to the wrong person | Turn it off. The next link is a different one | `a link can be turned off, gets old, and can't be guessed` |
+| The tenant makes a new PDF while the landlord looks at the old one | The old link stops and asks for the newest one | `the same report keeps one link; a new report turns the old one off` |
+| Somebody else knows the home's id | They can't make links or turn one off | `only the owner makes links, and only for a dated report` |
+| The tenant deletes the PDF later | The answer stays and the page says there is no PDF | `deleting the PDF keeps the answer; deleting the home removes everything` |
+| 100 photos on slow mobile data | A photo loads only when it is nearly on the screen | Checked by hand |

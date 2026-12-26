@@ -68,7 +68,7 @@ export default function Papers({ home, papers, signedIn }) {
         </div>
       ) : <button type="button" className={s.link} onClick={() => setAdding(true)}>Add a paper</button>}
       <p className={s.error} role="alert">{error}</p>
-      <p className={s.quiet}>{signedIn ? "Papers are in private storage, and only your account can open them." : "Papers stay on this phone until you sign in."}</p>
+      <p className={s.quiet}>{signedIn ? `Papers are in private storage, and only your account can open them.${(home.approvals ?? []).some((a) => !a.closed) ? " Your landlord's link opens just the report." : ""}` : "Papers stay on this phone until you sign in."}</p>
     </div>
   );
 }

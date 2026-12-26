@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ADDABLE, CHECKS, ROOMS, makeRoom, progress } from "@/lib/home/checklist";
 import { fingerprint } from "@/lib/home/photo";
 import * as store from "@/lib/home/store";
+import Landlord from "./AskLandlord";
 import Keeping from "./Keeping";
 import MailReport from "./MailReport";
 import Papers, { download } from "./Papers";
@@ -56,13 +57,14 @@ export default function Home({ home, photos, papers, signedIn, canSignIn, mail }
       ) : home.rooms.length < 20 && <button type="button" className={s.link} onClick={() => setAdding(true)}>Add a room</button>}
 
       <Report home={home} photos={photos} pdf={pdf} p={p}>{(!home.email || mail.confirmed) && mailReport}</Report>
+      {pdf && <Landlord home={home} pdf={pdf} signedIn={signedIn} canSignIn={canSignIn} />}
       <Papers home={home} papers={papers} signedIn={signedIn} />
       <Keeping signedIn={signedIn} canSignIn={canSignIn} />
 
       <div className={s.danger}>
         {sure ? (
           <>
-            <p>This deletes {home.name} with {photos.length} {photos.length === 1 ? "photo" : "photos"} and {papers.length} {papers.length === 1 ? "paper" : "papers"}{signedIn ? ", here and in your account" : " from this phone"}. It can&apos;t be brought back.</p>
+            <p>This deletes {home.name} with {photos.length} {photos.length === 1 ? "photo" : "photos"} and {papers.length} {papers.length === 1 ? "paper" : "papers"}{signedIn ? ", here and in your account" : " from this phone"}. {(home.approvals ?? []).length > 0 && " Your landlord's link and their answer are deleted too."} It can&apos;t be brought back.</p>
             <button type="button" data-bad onClick={async () => { await store.deleteHome(home.id); location.replace("#/"); }}>Yes, delete it</button>
             <button type="button" className={s.link} onClick={() => setSure(false)}>Keep it</button>
           </>

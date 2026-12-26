@@ -5,6 +5,7 @@ import helmet from "helmet";
 import { config } from "./config.js";
 import { healthRouter } from "./routes/health.js";
 import { adminRouter } from "./routes/admin.js";
+import { approvalsRouter } from "./routes/approvals.js";
 import { authRouter } from "./routes/auth.js";
 import { homesRouter } from "./routes/homes.js";
 import { myDataRouter } from "./routes/myData.js";
@@ -31,6 +32,7 @@ export function createApp() {
   app.use("/auth", authRouter);
   app.use("/v1/admin", adminRouter);
   app.use("/v1/my-data", myDataRouter);
+  app.use("/v1/approvals", approvalsRouter);
   app.use("/v1/report-mail", reportMailRouter);
   app.use("/v1/seals", sealsRouter);
   app.use("/v1", surveyRouter);

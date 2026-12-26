@@ -4,6 +4,8 @@
 //   GET    /v1/homes                    → every home, with its photo list
 //   PUT    /v1/homes/:id                → save one home (rooms, checks, notes)
 //   DELETE /v1/homes/:id
+//   POST   /v1/homes/:id/approvals      { paper } → a link for the landlord (routes/approvals.js)
+//   DELETE /v1/homes/:id/approvals/:approval → turn the link off
 //   PUT    /v1/homes/:id/photos/:photo  → one JPEG; details are in the query
 //   GET    /v1/homes/:id/photos/:photo
 //   DELETE /v1/homes/:id/photos/:photo
@@ -18,7 +20,9 @@ import { sha256 } from "../lib/crypto.js";
 import { homeSchema, paperSchema, photoSchema } from "../lib/homeSchema.js";
 import { HttpError, validate } from "../lib/http.js";
 import { photoStore } from "../lib/store.js";
+import { homeApprovals } from "./approvals.js";
 import { paperPath, photoPath, requireUser, sameOrigin } from "../middleware/auth.js";
+import * as approvals from "../models/approvals.js";
 import * as homes from "../models/homes.js";
 
 export const homesRouter = Router();
@@ -45,8 +49,15 @@ async function takeSpace(bytes) {
   }
 }
 
+homesRouter.use("/:id/approvals", express.json({ limit: "2kb" }), homeApprovals);
+
+// Everything of one person, with the landlord's answers. Also used by routes/myData.js.
+export async function everything(userId) {
+  const [mine, answers] = [await homes.list(userId), await approvals.list(userId)];
+  return mine.map((h) => ({ ...h, approvals: answers.filter((a) => a.home === h.id).map(({ home: _home, ...a }) => a) }));
+}
 homesRouter.get("/", async (req, res) => {
-  res.set("Cache-Control", "no-store").json({ homes: await homes.list(req.user.id) });
+  res.set("Cache-Control", "no-store").json({ homes: await everything(req.user.id) });
 });
 
 homesRouter.put("/:id", express.json({ limit: "100kb" }), async (req, res) => {

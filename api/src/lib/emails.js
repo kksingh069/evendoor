@@ -77,6 +77,37 @@ export const report = (to, r) =>
     why: "You get this because you asked Evendoor to email the report to this address.",
   });
 
+// What the landlord pointed at, in words. Rooms and checks are named by the website, so only the room is known here.
+const roomsOf = (a) => [...new Set(a.items.map((i) => a.snapshot.rooms.find((r) => r.id === i.split("/")[0])?.name).filter(Boolean))];
+const answerFacts = (a) => ({ facts: [["Home", a.snapshot.name], ["Answer", a.answer === "agree" ? "Agreed" : "Disagreed"], ["Name written", a.name], ["When", `${when.format(new Date(a.answered_at))} (India)`]] });
+
+export const landlordAnswered = (p, a) =>
+  make(p.email, `${a.name} ${a.answer === "agree" ? "agreed to" : "disagreed with"} your report: ${a.snapshot.name}`, {
+    preview: a.answer === "agree" ? "You both accept how the home looked." : a.reason || "Open Evendoor to see what they marked.",
+    title: a.answer === "agree" ? "Your landlord agreed" : "Your landlord disagreed",
+    picture: { file: a.answer === "agree" ? "agreed.jpg" : "disagreed.jpg", says: true },
+    blocks: [
+      answerFacts(a),
+      ...(a.reason ? ["They wrote:", { quote: a.reason }] : []),
+      ...(roomsOf(a).length ? [`They marked something in: ${roomsOf(a).join(", ")}.`] : []),
+      a.answer === "agree"
+        ? "Keep this email. The answer belongs to this exact PDF, so nobody can say later that the photos were different."
+        : "Look at it together while everything is fresh. If they are right, correct the report, make the PDF again and send a new link. If not, your photos and their date stay as they are.",
+    ],
+    button: { label: "Open the report", url: `${config.webUrl}/app#/h/${a.home_id}` },
+    why: "You get this because you asked your landlord to look at your report.",
+  });
+
+export const landlordCopy = (to, a) =>
+  make(to, `Your copy: ${a.snapshot.name}`, {
+    preview: "Your answer and the report as a PDF.",
+    title: "Your copy of the report",
+    picture: { file: "copy.jpg", says: true },
+    blocks: [a.paper_id ? "This is the answer you gave. The report is attached as a PDF." : "This is the answer you gave.", answerFacts(a), ...(a.reason ? ["You wrote:", { quote: a.reason }] : [])],
+    after: ["You don't have an account with us, and we won't write to you about anything else.", `Anyone can check that the PDF was not changed at ${config.webUrl}/verify`],
+    why: "You get this because you asked for a copy after answering a tenant's report.",
+  });
+
 export const confirmAddress = (to, code) =>
   make(to, `${code} is your Evendoor code`, {
     preview: "It works for 15 minutes.",

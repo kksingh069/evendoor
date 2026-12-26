@@ -1,0 +1,63 @@
+/* The landlord's page: a printed form they read once, often on an older phone. Big words, few choices. */
+.main { width: min(860px, 100% - 24px); margin: 8px auto 70px; padding: clamp(26px, 6vw, 66px) clamp(20px, 7vw, 80px) 64px; font-size: 19px; }
+.main h1 { font-size: clamp(36px, 6.4vw, 62px); overflow-wrap: anywhere; }
+.main h2 { font-size: clamp(27px, 3.6vw, 36px); margin: 46px 0 6px; }
+.lead { margin: 6px 0 14px; font-size: 21px; line-height: 1.45; max-width: 50ch; }
+.own { margin-bottom: 24px; padding: 14px 18px; background: var(--white); box-shadow: 2px 4px 10px rgba(40, 24, 10, 0.3); }
+.link { min-height: 44px; padding: 0; border: 0; background: none; font-weight: 700; text-decoration: underline; text-underline-offset: 0.2em; }
+.pdf small { display: block; font-size: 16px; color: var(--soft); max-width: 52ch; }
+.small { font-size: 17px; color: var(--soft); max-width: 54ch; margin: 12px 0 18px; }
+
+.check { padding: 18px 0 20px; border-bottom: 1px solid var(--line); }
+.check h3 { font: 800 21px/1.25 var(--label); }
+.check[data-problem] h3 { color: var(--alert); }
+.check p { margin-top: 3px; max-width: 58ch; overflow-wrap: anywhere; }
+.room summary { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 58px; border-bottom: 1px solid var(--line); cursor: pointer; font: 800 21px/1.2 var(--label); }
+.room summary::before { content: "+"; order: 3; width: 22px; text-align: center; font-size: 27px; font-weight: 400; }
+.room[open] summary::before { content: "\2212"; }
+.room summary::-webkit-details-marker { display: none; }
+.room summary span { flex: 1; }
+.room summary small { font: 400 17px/1 var(--body); color: var(--soft); }
+
+/* Prints laid on the form. */
+.photos { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 14px; }
+.photos figure { width: min(100%, 226px); padding: 8px 8px 7px; background: #f7f1e3; box-shadow: 1px 3px 8px rgba(40, 24, 10, 0.35); }
+.photos button { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+.photos img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.photos figure > span { display: grid; place-items: center; aspect-ratio: 4 / 3; padding: 12px; background: #e2d8c3; text-align: center; font-size: 15px; }
+.photos figcaption { margin-top: 6px; font-size: 14px; color: #5a4634; }
+.big { max-width: 96vw; max-height: 96vh; margin: auto; padding: 0; border: 0; background: none; }
+.big::backdrop { background: rgba(13, 9, 7, 0.93); }
+.photos .big img { width: auto; max-width: 96vw; max-height: 86vh; aspect-ratio: auto; object-fit: contain; cursor: zoom-out; }
+.photos .big button { min-height: 52px; color: #f6ead6; font: 800 19px/1 var(--label); cursor: pointer; }
+
+.ask { margin-top: 56px; border-top: 2px solid var(--ink); }
+.ask h2 { margin-top: 30px; }
+.ask > p { max-width: 56ch; }
+.sides { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 22px 0 8px; max-width: 560px; }
+.sides button { min-height: 72px; border: 2px solid var(--ink); border-radius: 2px; background: var(--white); color: var(--ink); font: 800 22px/1.1 var(--label); }
+.sides button[aria-pressed="true"] { background: var(--good); border-color: var(--good); color: #fff; }
+.sides button[data-no][aria-pressed="true"] { background: var(--bad); border-color: var(--bad); }
+.ask fieldset { margin-top: 24px; }
+.ask legend, .field > span { display: block; font: 800 19px/1.3 var(--label); margin-bottom: 6px; }
+.tick { display: flex; align-items: center; gap: 14px; min-height: 48px; border-bottom: 1px solid var(--line); }
+.tick input { width: 24px; height: 24px; flex: none; accent-color: var(--bad); }
+.field { display: block; margin-top: 24px; max-width: 520px; }
+.field input, .field textarea { width: 100%; min-height: 50px; padding: 8px 2px 5px; border: 0; border-bottom: 2px solid var(--ink); border-radius: 0; background: none; color: inherit; font: 400 22px/1.4 var(--body); }
+.field textarea { padding: 10px 12px; border: 2px solid var(--ink); background: var(--white); font-size: 20px; }
+.error { min-height: 26px; margin-top: 12px; color: var(--alert); font-weight: 700; }
+
+/* The same round stamp as on the agreement at the end of the walk. */
+.done { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 26px 40px; margin-top: 56px; padding-top: 34px; border-top: 2px solid var(--ink); }
+.done > div:last-child { flex: 1 1 300px; }
+.done h2 { margin-top: 0; }
+.done ul { margin: 14px 0; padding-left: 20px; list-style: disc; }
+.done blockquote { margin: 14px 0; padding-left: 18px; border-left: 2px solid var(--line-strong); font-size: 21px; overflow-wrap: anywhere; }
+.stamp { --at: #34497c; display: grid; align-content: center; justify-items: center; gap: 9px; width: 178px; height: 178px; flex: none; border: 4px solid var(--at); border-radius: 50%; outline: 1.5px solid var(--at); outline-offset: -13px; color: var(--at); rotate: -11deg; opacity: 0.86; mix-blend-mode: multiply; }
+.stamp[data-no] { --at: #97301b; }
+.stamp b { padding: 5px 0 7px; border-block: 2px solid; font: 800 30px/1 var(--label); }
+.stamp[data-no] b { font-size: 23px; }
+.stamp small { font: 700 14px/1 var(--label); }
+.copy { margin-top: 20px; }
+.copy .button { margin-top: 18px; }
+@media (max-width: 480px) { .photos figure { width: calc(50% - 7px); } .sides button { font-size: 20px; } }

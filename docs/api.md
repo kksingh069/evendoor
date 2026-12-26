@@ -60,6 +60,30 @@ Says whether the API and database are answering.
 `POST /v1/seals` with `{ "sha256": "…64 letters…" }` returns `{ "sealedAt": "…" }`. Sending it again returns the first date.
 `GET /v1/seals/:sha256` returns the same, or `404 not_sealed`. 20 new seals a day per connection.
 
+## The landlord's answer
+
+The tenant, signed in:
+
+| Request | What it does |
+|---|---|
+| `POST /v1/homes/:id/approvals` | `{ "paper" }` gives `{ "id" }`. The PDF must be saved and dated. The same PDF keeps the same link; older links nobody answered are turned off |
+| `DELETE /v1/homes/:id/approvals/:approval` | Turns the link off. An answer stays |
+| `GET /v1/homes` | Each home now has `approvals`, with the link's `code`, when it was opened, and the answer |
+
+The landlord, with `Authorization: Bearer <code from the link>`:
+
+| Request | What it does |
+|---|---|
+| `GET /v1/approvals` | The report as it was sent, and the answer if there is one |
+| `GET /v1/approvals/photos/:photo` | One photo, only if it was in that report |
+| `GET /v1/approvals/paper/:part` | The PDF |
+| `POST /v1/approvals/answer` | `{ "answer": "agree" or "disagree", "name", "reason", "items" }`. Once |
+| `POST /v1/approvals/copy` | `{ "email", "pass" }` emails the answer and the PDF. The pass comes from `/v1/report-mail/confirm` |
+
+A link works for 90 days, or for good once it is answered. Answers: `404 no_link`, `410 link_off`, `410 link_old`, `403 own_link`, `409 answered`.
+
+`GET /v1/seals/:sha256` also gives `landlord`: the answer and its date, never a name.
+
 ## Emailing the finished PDF
 
 Needs `GMAIL_USER` and `GMAIL_APP_PASSWORD`; without them the answer is `503 mail_off`.

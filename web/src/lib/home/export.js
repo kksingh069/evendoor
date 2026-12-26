@@ -1,7 +1,7 @@
 // Puts everything a person saved into one ZIP file, made in their own browser.
 import { strToU8, Zip, ZipPassThrough } from "fflate";
-import { CHECKS } from "./checklist";
-import { showDay } from "./dates";
+import { CHECKS, itemName } from "./checklist";
+import { showDay, showTime } from "./dates";
 import { fingerprint } from "./photo";
 
 const KIND = { report: "Report", agreement: "Rent agreement", receipt: "Deposit receipt", bill: "Bill or quote", other: "Other paper" };
@@ -30,6 +30,12 @@ export function notesOf(home) {
       const about = [c.state === "problem" ? "Problem" : c.state === "ok" ? "Fine" : "Not marked", c.kinds?.join(", "), c.note].filter(Boolean).join(". ");
       lines.push(`  ${CHECKS[id]?.name ?? id}: ${about}`);
     }
+  }
+  for (const a of (home.approvals ?? []).filter((x) => x.answer)) {
+    lines.push("", `Landlord's answer: ${a.answer === "agree" ? "Agreed" : "Disagreed"}`, `  Name written: ${a.name}`, `  When: ${showTime(a.answered)}`);
+    if (a.reason) lines.push(`  They wrote: ${a.reason}`);
+    if (a.items.length) lines.push(`  They marked: ${a.items.map((i) => itemName(home.rooms, i)).join("; ")}`);
+    lines.push(`  Fingerprint of the PDF: ${a.sha}`);
   }
   return lines.join("\r\n");
 }

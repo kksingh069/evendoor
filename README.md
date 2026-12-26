@@ -7,13 +7,14 @@ Helps tenants in India get a fair share of their rent deposit back.
 ![A brass key on a rent agreement](docs/images/desk.jpg)
 
 Most deposit fights start because nobody wrote down what the home looked like on
-move-in day. Evendoor fixes that with a dated photo report. Next, both sides will agree on it (Phase 4).
+move-in day. Evendoor fixes that with a dated photo report. The landlord then opens a private link and agrees or disagrees, without an account.
 
 ![The move-in report on a phone](docs/images/report.jpg)
 
 **Phase 1** asks a question first: how much deposit do people really lose, and why?
 **Phase 2** checks a rent agreement before you sign it, on your own device.
-**Phase 3** makes a dated photo report on move-in day, room by room, even without internet.
+**Phase 3** makes a dated photo report on move-in day, room by room, even without internet.  
+**Phase 4** asks the landlord. They need no account, answer once, and the answer belongs to one exact PDF.
 
 ![A rent agreement with its risky lines underlined](docs/images/agreement.jpg)
 
@@ -21,6 +22,7 @@ move-in day. Evendoor fixes that with a dated photo report. Next, both sides wil
 |---|---|
 | `/` | One long shot you control by scrolling: a key, a door, a wall. Your own deposit shrinks at every mark, then comes back with proof. |
 | `/app` | The move-in report: a checklist and camera for each room, a damp check, and a dated PDF. Installable, works offline, no account needed. |
+| `/agree` | What the landlord opens from their link: the photos, the problems, and one answer: agree or disagree. |
 | `/verify` | Choose a report PDF to see if it was changed since the day it was made. |
 | `/survey` | A 2-minute form. No login, no name. |
 | `/agreement` | Choose a PDF or photos. It finds 13 kinds of costly lines, quotes them, and writes a message to the landlord. Nothing is uploaded. |

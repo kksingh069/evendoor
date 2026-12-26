@@ -78,14 +78,37 @@ export function dataSource(code) {
   };
 }
 
+// ---- the landlord ----
+export const makeLink = (home, paper) => send("POST", `/v1/homes/${home}/approvals`, { paper });
+export const closeLink = (home, id) => send("DELETE", `/v1/homes/${home}/approvals/${id}`);
+
+// Everything the landlord's page needs, with the code from their link.
+export function landlordSource(code) {
+  const base = "/api/v1/approvals";
+  const headers = { authorization: `Bearer ${code}` };
+  const post = async (path, body) => (await ask(base + path, { method: "POST", headers: { ...headers, "content-type": "application/json" }, body: JSON.stringify(body) }, 60000)).json();
+  return {
+    open: async () => (await ask(base, { headers, cache: "no-store" })).json(),
+    photo: async (id) => (await ask(`${base}/photos/${id}`, { headers }, 90000)).blob(),
+    async pdf(parts) {
+      const all = [];
+      for (let i = 0; i < parts; i++) all.push(await (await ask(`${base}/paper/${i}`, { headers }, 120000)).blob());
+      return new Blob(all, { type: "application/pdf" });
+    },
+    answer: (body) => post("/answer", body),
+    copy: (email, pass) => post("/copy", { email, pass }),
+  };
+}
+
 // Seals go straight to the API, so its daily limit sees the visitor and not our website.
 export async function seal(sha) {
   const res = await ask(`${API_URL}/v1/seals`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ sha256: sha }) });
   return (await res.json()).sealedAt;
 }
-export async function sealedAt(sha) {
+// { sealedAt, landlord }, or null for a file we never saw.
+export async function sealOf(sha) {
   try {
-    return (await (await ask(`${API_URL}/v1/seals/${sha}`, {})).json()).sealedAt;
+    return await (await ask(`${API_URL}/v1/seals/${sha}`, {})).json();
   } catch (err) {
     if (err.code === "not_sealed") return null;
     throw err;

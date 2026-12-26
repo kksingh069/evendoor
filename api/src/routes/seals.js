@@ -4,13 +4,14 @@
 // first time we saw it. Changing one letter in the PDF gives a different fingerprint.
 //
 //   POST /v1/seals        { sha256 } → { sealedAt }
-//   GET  /v1/seals/:sha256           → { sealedAt } or 404
+//   GET  /v1/seals/:sha256           → { sealedAt, landlord } or 404. `landlord` is their answer, if there is one
 import { Router } from "express";
 import { z } from "zod";
 import { config } from "../config.js";
 import { sql } from "../db.js";
 import { HttpError, validate, visitorIp } from "../lib/http.js";
 import { whoToday } from "../lib/pass.js";
+import { forFile } from "../models/approvals.js";
 import { countToday, forgetOldLimits } from "../models/reports.js";
 
 export const sealsRouter = Router();
@@ -34,5 +35,5 @@ sealsRouter.post("/", async (req, res) => {
 sealsRouter.get("/:sha", async (req, res) => {
   const sealedAt = print.safeParse(req.params.sha).success && (await find(req.params.sha));
   if (!sealedAt) throw new HttpError(404, "not_sealed", "We have never seen this exact file.");
-  res.json({ sealedAt });
+  res.json({ sealedAt, landlord: await forFile(req.params.sha) });
 });

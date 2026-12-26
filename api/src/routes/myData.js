@@ -7,8 +7,7 @@
 import { Router } from "express";
 import { HttpError } from "../lib/http.js";
 import * as links from "../models/dataLinks.js";
-import * as homes from "../models/homes.js";
-import { sendPaperPart, sendPhoto } from "./homes.js";
+import { everything, sendPaperPart, sendPhoto } from "./homes.js";
 
 export const myDataRouter = Router();
 
@@ -21,6 +20,6 @@ myDataRouter.use(async (req, res, next) => {
   next();
 });
 
-myDataRouter.get("/", async (req, res) => res.json({ homes: await homes.list(req.user.id) }));
+myDataRouter.get("/", async (req, res) => res.json({ homes: await everything(req.user.id) }));
 myDataRouter.get("/:id/photos/:photo", sendPhoto);
 myDataRouter.get("/:id/papers/:paper/:part", sendPaperPart);

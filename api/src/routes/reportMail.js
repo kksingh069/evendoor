@@ -26,7 +26,7 @@ import { countToday, forgetOldLimits } from "../models/reports.js";
 export const reportMailRouter = Router();
 const limits = config.reportMail;
 
-const address = z.string().trim().toLowerCase().max(120).pipe(z.email("Please check this email address."));
+export const address = z.string().trim().toLowerCase().max(120).pipe(z.email("Please check this email address."));
 const text = (max) => z.string().trim().max(max);
 const newMail = z.object({
   id: z.uuid(),
@@ -50,14 +50,14 @@ const newMail = z.object({
 
 const passFor = (email, until) => `${until}.${sign(`mail-pass:${until}:${email}`)}`;
 const givePass = (email) => passFor(email, Date.now() + limits.passDays * 86_400_000);
-function checkPass(email, pass) {
+export function checkPass(email, pass) {
   const until = Number(pass.split(".")[0]);
   if (!(until > Date.now()) || !safeEqual(pass, passFor(email, until))) throw new HttpError(403, "confirm_email", "Please confirm this email address again.");
 }
 
 const partPath = (id, part) => `mail/${id}/${part}`;
 
-async function limit(what, who, most, message) {
+export async function limit(what, who, most, message) {
   const day = new Date().toISOString().slice(0, 10);
   const n = await countToday(day, whoToday(who, day, what));
   if (n === 1) await forgetOldLimits(day);

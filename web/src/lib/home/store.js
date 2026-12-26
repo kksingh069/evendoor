@@ -31,6 +31,8 @@ export async function start() {
     return;
   }
   addEventListener("online", sync);
+  // Coming back to this page: the landlord may have answered meanwhile.
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && state.homes.some(waitsForLandlord)) sync(); });
   await checkSignIn();
 }
 
@@ -181,6 +183,18 @@ async function mailAll() {
   }
 }
 
+// ---- the landlord ----
+const waitsForLandlord = (h) => (h.approvals ?? []).some((a) => !a.answer && !a.closed);
+export async function askLandlord(homeId, paperId) {
+  await remote.makeLink(homeId, paperId);
+  await usedPaper(paperId); // it must not be replaced: somebody may have it
+  await fetchAll();
+}
+export async function stopLink(homeId, id) {
+  await remote.closeLink(homeId, id);
+  await fetchAll();
+}
+
 // ---- the safe copy ----
 let timer;
 function later() {
@@ -229,7 +243,7 @@ async function sendAll() {
     const home = state.homes.find((h) => h.id === id);
     if (!home) continue;
     if (home.savedAt !== home.changedAt || home.account !== account) {
-      const { id: _id, savedAt: _s, account: _a, contentAt: _c, ...data } = home;
+      const { id: _id, savedAt: _s, account: _a, contentAt: _c, approvals: _p, ...data } = home;
       await remote.send("PUT", `/v1/homes/${id}`, data);
       await mark("homes", id, { savedAt: home.changedAt, account });
     }
@@ -259,8 +273,10 @@ async function mark(store, id, change) {
 async function fetchAll() {
   const account = state.me.email;
   const { homes } = await remote.send("GET", "/v1/homes");
-  for (const { photos, papers, ...data } of homes) {
+  for (const { photos, papers, approvals = [], ...data } of homes) {
     const local = state.homes.find((h) => h.id === data.id);
+    // The landlord's answers only ever come from the server.
+    if (local && JSON.stringify(local.approvals ?? []) !== JSON.stringify(approvals)) await mark("homes", local.id, { approvals });
     // Photos can arrive after the home itself, so look for missing ones every time.
     for (const p of photos) {
       if (state.photos.some((x) => x.id === p.id)) continue;
@@ -286,7 +302,7 @@ async function fetchAll() {
       await db.remove("photos", p.id);
       set({ photos: state.photos.filter((x) => x.id !== p.id) });
     }
-    const home = { ...data, savedAt: data.changedAt, account };
+    const home = { ...data, approvals, savedAt: data.changedAt, account };
     await db.put("homes", home);
     set({ homes: [home, ...state.homes.filter((h) => h.id !== data.id)].sort(byDate) });
   }

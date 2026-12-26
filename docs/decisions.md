@@ -64,6 +64,12 @@
 
 **One layout for every email.** `lib/emails.js` says what each email says, `lib/mailLayout.js` says how it looks and escapes everything. HTML and plain text come from the same words, so they can't drift apart. Mail apps ignore modern CSS, so it uses tables and inline styles.
 
+**The landlord answers one exact PDF.** Making a link copies what the report says at that moment. If the tenant changes a room later, the landlord's page and answer stay as they were, and a new report needs a new link. An answer is given once and can't be changed by anyone.
+
+**No account for the landlord.** Asking a landlord to sign up would end most of these. The private link is the key instead. The cost is honest: we don't know who pressed the button. So the page, the emails and the privacy text say "name written", never "verified". A landlord who asks for an emailed copy confirms the address with a code, and that is shown as extra proof. A tenant who opens their own link while signed in can't answer it.
+
+**The link's code is a signature, not a stored secret.** It is made from the approval's id with `FORM_SECRET`, so the tenant can see the link again on any device and a copy of the database opens nothing. Changing `FORM_SECRET` stops all links. The code sits after `#`, so it never reaches a log or WhatsApp's link preview.
+
 **The PDF is emailed only to a confirmed address.** An open "send to" box would let anyone write to strangers from our Gmail, and Google would soon block it. So an address needs a 6-digit code once. The proof is a signature kept in the person's browser, not a list of addresses on our side. A signed-in person skips the code for their own address, because Google has confirmed it. WhatsApp comes later.
 
 **The PDF goes out with its date, never before.** A PDF made without internet waits on the phone. When the internet is back it is dated first and emailed second, so the emailed file and the saved file are the same and both can be checked.

@@ -2,7 +2,7 @@
 // Works out a PDF's fingerprint in the browser and asks when we first saw it.
 import { useState } from "react";
 import { fingerprint } from "@/lib/home/photo";
-import { sealedAt } from "@/lib/home/remote";
+import { sealOf } from "@/lib/home/remote";
 import s from "./home.module.css";
 
 const time = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "long", year: "numeric", hour: "numeric", minute: "2-digit" });
@@ -14,8 +14,8 @@ export default function Verify() {
     if (!file) return;
     setAnswer({ kind: "busy" });
     try {
-      const at = await sealedAt(await fingerprint(file));
-      setAnswer(at ? { kind: "same", at, name: file.name } : { kind: "unknown", name: file.name });
+      const seal = await sealOf(await fingerprint(file));
+      setAnswer(seal ? { kind: "same", at: seal.sealedAt, landlord: seal.landlord, name: file.name } : { kind: "unknown", name: file.name });
     } catch {
       setAnswer({ kind: "error" });
     }
@@ -35,6 +35,7 @@ export default function Verify() {
           <div data-good>
             <h2>Not changed</h2>
             <p>{answer.name} is exactly the file we first saw on <b>{time.format(new Date(answer.at))}</b>.</p>
+            {answer.landlord && <p>Through Evendoor, someone with the landlord&apos;s link <b>{answer.landlord.answer === "agree" ? "agreed to it" : "disagreed with it"}</b> on {time.format(new Date(answer.landlord.at))}.</p>}
           </div>
         )}
         {answer?.kind === "unknown" && (
