@@ -256,3 +256,13 @@ test("one reminder, only when there is no answer after three days", async () => 
   await answer(code, yes);
   assert.equal(await run(), 0);
 });
+
+test("the landlord's link shows only move-in photos, never the move-out ones", async () => {
+  const id = randomUUID();
+  const q = new URLSearchParams({ room: "kitchen-1", check: "sink", source: "camera", stage: "out", before: photo, sha: sha(jpg), taken: new Date().toISOString() });
+  assert.equal((await call(`/v1/homes/${home}/photos/${id}?${q}`, { method: "PUT", cookie: asha, raw: { type: "image/jpeg", data: jpg } })).status, 201);
+  const { code } = await link();
+  const seen = (await call("/v1/approvals", { code })).json.photos.map((p) => p.id);
+  assert.deepEqual(seen, [photo]);
+  assert.equal((await call(`/v1/approvals/photos/${id}`, { code })).status, 404);
+});

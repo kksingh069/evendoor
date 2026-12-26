@@ -120,9 +120,9 @@ All need the session cookie. Changes must come from our own website (`Origin` is
 | Route | What it does |
 |---|---|
 | `GET /v1/homes` | Every home, with its list of photos |
-| `PUT /v1/homes/:id` | Saves one home. `{ "saved": false }` means the server has a newer copy |
+| `PUT /v1/homes/:id` | Saves one home. `moveOut` holds the last day and what changed, by "room/check". `{ "saved": false }` means the server has a newer copy |
 | `DELETE /v1/homes/:id` | Deletes it with its photos |
-| `PUT /v1/homes/:id/photos/:photo?room&check&source&sha&taken` | The body is one JPEG, up to 1.5 MB. `sha` must match |
+| `PUT /v1/homes/:id/photos/:photo?room&check&source&sha&taken&stage&before` | The body is one JPEG, up to 1.5 MB. `sha` must match. `stage` is `in` or `out`; `before` is the move-in photo it repeats. 100 photos for each stage |
 | `GET` / `DELETE /v1/homes/:id/photos/:photo` | One photo |
 
 | `PUT /v1/homes/:id/papers/:paper?kind&name&type&sha&made&bytes&parts&part` | One part (up to 3 MB) of a PDF or photo. Listed only when every part is here |

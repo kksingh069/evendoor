@@ -1,10 +1,11 @@
 "use client";
 // One room: each check with its photos, and "fine" or "problem".
-import { useEffect, useMemo, useState } from "react";
+import { useState } from "react";
 import { CHECKS, ROOMS, answer } from "@/lib/home/checklist";
 import { photoFromFile } from "@/lib/home/photo";
 import * as store from "@/lib/home/store";
 import Camera from "./Camera";
+import { usePhotoUrl } from "./usePhotoUrl";
 import s from "./home.module.css";
 
 export default function Room({ home, room, photos }) {
@@ -13,6 +14,7 @@ export default function Room({ home, room, photos }) {
   const [sure, setSure] = useState(false);
   const ids = ROOMS[room.type].checks;
   const mine = photos.filter((p) => p.room === room.id);
+  const steps = ids.map((id) => ({ id, name: CHECKS[id].name, look: CHECKS[id].look, count: mine.filter((p) => p.check === id).length }));
   const at = home.rooms.findIndex((r) => r.id === room.id);
   const next = home.rooms[at + 1];
 
@@ -57,7 +59,7 @@ export default function Room({ home, room, photos }) {
           <button type="button" className={s.link} onClick={async () => { await store.deleteRoom(home.id, room.id); location.replace(`#/h/${home.id}`); }}>Yes, remove {room.name} and {mine.length} photos</button>
         ) : <button type="button" className={s.link} onClick={() => setSure(true)}>There is no such room</button>}
       </div>
-      {camera && <Camera ids={ids} at={camera} photos={mine} onMove={setCamera} onPhoto={(p) => add(camera, p)} onFiles={(f) => fromFiles(camera, f)} onClose={() => setCamera(null)} />}
+      {camera && <Camera steps={steps} at={camera} onMove={setCamera} onPhoto={(p) => add(camera, p)} onFiles={(f) => fromFiles(camera, f)} onClose={() => setCamera(null)} />}
     </section>
   );
 }
@@ -91,12 +93,6 @@ function Check({ id, a, photos, onCamera, onFiles, onChange }) {
       {a.state === null && photos.length > 0 && <p className={s.quiet}>Is it fine, or is there a problem?</p>}
     </li>
   );
-}
-
-export function usePhotoUrl(blob) {
-  const url = useMemo(() => (blob ? URL.createObjectURL(blob) : null), [blob]);
-  useEffect(() => () => url && URL.revokeObjectURL(url), [url]);
-  return url;
 }
 
 function Shot({ photo, name }) {

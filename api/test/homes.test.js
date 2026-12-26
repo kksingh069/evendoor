@@ -267,3 +267,34 @@ test("the first sign-in sends a welcome, later ones a notice, and deleting says 
   assert.match((await signIn("ravi")).to, /signin=done/);
   useMailForTests(null);
 });
+
+test("moving out: the new photo remembers which one it repeats, and what changed comes back", async () => {
+  const { cookie } = await signIn();
+  const [h, before, after] = [randomUUID(), randomUUID(), randomUUID()];
+  const moveOut = { day: "2027-11-30", startedAt: now(), changedAt: now(), checks: { "hall/damp": { state: "changed", kinds: ["Black mould"], note: "Bigger" } } };
+  const contentAt = now();
+  assert.equal((await call(`/v1/homes/${h}`, { cookie, method: "PUT", body: home({ moveOut, contentAt }) })).status, 200);
+  await sendPhoto(cookie, h, before, jpeg(1));
+  assert.equal((await sendPhoto(cookie, h, after, jpeg(2), { stage: "out", before })).status, 201);
+  const [got] = (await (await call("/v1/homes", { cookie })).json()).homes;
+  assert.deepEqual(got.moveOut, moveOut);
+  assert.equal(got.contentAt, contentAt);
+  const find = (id) => got.photos.find((p) => p.id === id);
+  assert.deepEqual([find(before).stage, find(before).before], ["in", null]);
+  assert.deepEqual([find(after).stage, find(after).before], ["out", before]);
+});
+
+test("move-out photos have their own limit, so a full move-in report never blocks them", async () => {
+  const { cookie } = await signIn();
+  const h = randomUUID();
+  await call(`/v1/homes/${h}`, { cookie, method: "PUT", body: home() });
+  const was = config.storage.photosPerHome;
+  config.storage.photosPerHome = 1;
+  try {
+    assert.equal((await sendPhoto(cookie, h, randomUUID(), jpeg(1))).status, 201);
+    assert.equal((await sendPhoto(cookie, h, randomUUID(), jpeg(2))).status, 409);
+    assert.equal((await sendPhoto(cookie, h, randomUUID(), jpeg(3), { stage: "out" })).status, 201);
+  } finally {
+    config.storage.photosPerHome = was;
+  }
+});

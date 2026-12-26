@@ -3,11 +3,16 @@
 import { useState } from "react";
 import { fingerprint, photoFromFile } from "@/lib/home/photo";
 import { showDay, showTime } from "@/lib/home/dates";
+import { ADDABLE, KIND, isOurs } from "@/lib/home/papers";
 import * as store from "@/lib/home/store";
 import s from "./home.module.css";
 
-const KIND = { agreement: "Rent agreement", receipt: "Deposit receipt", bill: "Bill or quote", other: "Something else" };
 const MAX_MB = 15;
+
+function dateOf(p) {
+  if (!isOurs(p.kind)) return `Added ${showDay(p.made)}`;
+  return p.sealedAt ? `Dated ${showTime(p.sealedAt)}` : "Not dated yet";
+}
 
 export function download(paper) {
   const a = document.createElement("a");
@@ -49,9 +54,9 @@ export default function Papers({ home, papers, signedIn }) {
           {papers.map((p) => (
             <li key={p.id}>
               <button type="button" className={s.paper} onClick={() => download(p)}>
-                <strong>{p.kind === "report" ? "Report" : KIND[p.kind]}</strong>
+                <strong>{KIND[p.kind]}</strong>
                 <span>{p.name}</span>
-                <small>{p.kind === "report" ? (p.sealedAt ? `Dated ${showTime(p.sealedAt)}` : "Not dated yet") : `Added ${showDay(p.made)}`}{signedIn && (p.received ? ". Safe copy saved" : ". Not in your account yet")}</small>
+                <small>{dateOf(p)}{signedIn && (p.received ? ". Safe copy saved" : ". Not in your account yet")}</small>
               </button>
               {sure === p.id ? (
                 <button type="button" className={s.drop} onClick={() => { setSure(null); store.deletePaper(p.id); }}>Yes, delete</button>
@@ -62,8 +67,11 @@ export default function Papers({ home, papers, signedIn }) {
       )}
       {adding ? (
         <div className={s.options}>
-          {Object.entries(KIND).map(([id, label]) => (
-            <label key={id} className={s.pick}>{label}<input type="file" accept="application/pdf,image/*,.pdf" multiple onChange={(e) => { add(id, [...e.target.files]); e.target.value = ""; }} /></label>
+          {ADDABLE.map((id) => (
+            <label key={id} className={s.pick}>
+              {KIND[id]}
+              <input type="file" accept="application/pdf,image/*,.pdf" multiple onChange={(e) => { add(id, [...e.target.files]); e.target.value = ""; }} />
+            </label>
           ))}
         </div>
       ) : <button type="button" className={s.link} onClick={() => setAdding(true)}>Add a paper</button>}

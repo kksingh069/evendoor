@@ -2,9 +2,10 @@
 import { strToU8, Zip, ZipPassThrough } from "fflate";
 import { CHECKS, itemName } from "./checklist";
 import { showDay, showTime } from "./dates";
+import { isAfter } from "./moveout";
+import { KIND } from "./papers";
 import { fingerprint } from "./photo";
 
-const KIND = { report: "Report", agreement: "Rent agreement", receipt: "Deposit receipt", bill: "Bill or quote", other: "Other paper" };
 // Names people typed can hold / or : which a computer doesn't allow in a file name.
 export const safeName = (s) => String(s).replace(/[\\/:*?"<>|\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim().replace(/^\.+|\.+$/g, "").slice(0, 80) || "Untitled";
 
@@ -29,6 +30,13 @@ export function notesOf(home) {
       if (!c.state && !c.note) continue;
       const about = [c.state === "problem" ? "Problem" : c.state === "ok" ? "Fine" : "Not marked", c.kinds?.join(", "), c.note].filter(Boolean).join(". ");
       lines.push(`  ${CHECKS[id]?.name ?? id}: ${about}`);
+    }
+  }
+  if (home.moveOut) {
+    lines.push("", `Moving out: ${showDay(home.moveOut.day)}`);
+    for (const [key, c] of Object.entries(home.moveOut.checks)) {
+      const about = [c.state === "changed" ? "Changed" : c.state === "same" ? "Same" : "Not marked", c.kinds.join(", "), c.note].filter(Boolean).join(". ");
+      lines.push(`  ${itemName(home.rooms, key)}: ${about}`);
     }
   }
   for (const a of (home.approvals ?? []).filter((x) => x.answer)) {
@@ -56,7 +64,7 @@ export async function makeZip(homes, get, say) {
     const name = namer();
     put(name(folder, "Notes", ".txt"), strToU8(`\ufeff${notesOf(home)}`)); // the mark at the start keeps Hindi readable in Notepad
     const files = [
-      ...home.photos.map((p) => ({ p, load: () => get.photo(home.id, p.id), path: () => name(`${folder}Photos/`, safeName(`${home.rooms.find((r) => r.id === p.room)?.name ?? "Room"} - ${CHECKS[p.check]?.name ?? p.check}`), ".jpg") })),
+      ...home.photos.map((p) => ({ p, load: () => get.photo(home.id, p.id), path: () => name(`${folder}${isAfter(p) ? "Move-out photos" : "Photos"}/`, safeName(`${home.rooms.find((r) => r.id === p.room)?.name ?? "Room"} - ${CHECKS[p.check]?.name ?? p.check}`), ".jpg") })),
       ...home.papers.map((p) => ({ p, load: () => get.paper(home.id, p), path: () => name(`${folder}Papers/`, `${KIND[p.kind]} - ${safeName(p.name.replace(/\.\w+$/, ""))}`, p.type === "application/pdf" ? ".pdf" : ".jpg") })),
       ...theirs(home).map((p) => ({ p, load: () => get.landlordPhoto(home.id, p.approval, p.id), path: () => name(`${folder}Landlord's photos/`, "Photo from the landlord", ".jpg") })),
     ];

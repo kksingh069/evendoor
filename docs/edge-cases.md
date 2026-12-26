@@ -58,7 +58,7 @@ Survey tests are in `api/test/survey.test.js`, sign-in, photo and seal tests in 
 | Photo is from the gallery | Marked "added from the gallery" in the PDF | Browser |
 | Person already lives there | The report is called "Condition report" and says it started later | Code in `pdf.js` |
 | Note is in Hindi | Shown correctly in the PDF | Browser |
-| Something is changed after the PDF | Told to make it again before sending | Code in `Home.jsx` |
+| Something is changed after the PDF | Told to make it again before sending | Code in `Report.jsx` |
 | Camera is blocked | Photos can be chosen instead | Code in `Camera.jsx` |
 | Phone storage is full, or a private window | Told before losing work | Code in `store.js` |
 | Phone is lost | Signed in: everything opens on a new phone | Browser, with two devices |
@@ -72,6 +72,20 @@ Survey tests are in `api/test/survey.test.js`, sign-in, photo and seal tests in 
 | A web page pretending to be a PDF | Refused | `only PDFs and photos are kept` |
 | Two phones change the same home | The newest change wins | `an old copy from a second phone` |
 | Account deleted | Photos are deleted from storage too | `deleting a home or the account` |
+
+## Moving out
+
+| What happens | What we do | Checked by |
+|---|---|---|
+| The move-in report is changed after the move-out starts | Not possible in the app: its rooms now open the comparison | Code in `HomeApp.jsx` |
+| Same photo taken twice | The new one replaces the last try | Browser |
+| New damage with no move-in photo | Added as "New at move-out" | `each move-in photo stands next to its own move-out photo` |
+| The move-in photo is gone | The move-out photo stays, as a new one | `a move-out photo is never lost, even when its move-in photo is gone` |
+| A room without move-in photos | Shown as "No photos", and never counted as missing | `a check is compared with a new photo and an answer; checks without photos are not asked for` |
+| 100 move-in photos already | The move-out has its own 100 | `move-out photos have their own limit, so a full move-in report never blocks them` |
+| The landlord opens an old link during the move-out | They see only the move-in photos | `the landlord's link shows only move-in photos, never the move-out ones` |
+| Move-out was started by mistake | It can be undone. Only the move-out photos are deleted | Browser |
+| No internet in the empty flat | Camera, comparing and the PDF all work | Browser, offline |
 
 ## Known limits
 

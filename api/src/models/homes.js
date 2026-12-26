@@ -5,7 +5,7 @@ import { sql } from "../db.js";
 export async function list(userId) {
   const homes = await sql`SELECT id, data, changed_at FROM homes WHERE user_id = ${userId} ORDER BY changed_at DESC`;
   const photos = await sql`
-    SELECT p.id, p.home_id, p.room_id, p.check_id, p.source, p.sha256, p.taken_at, p.received_at
+    SELECT p.id, p.home_id, p.room_id, p.check_id, p.stage, p.before_id, p.source, p.sha256, p.taken_at, p.received_at
     FROM photos p JOIN homes h ON h.id = p.home_id WHERE h.user_id = ${userId} ORDER BY p.taken_at`;
   const papers = await sql`
     SELECT p.id, p.home_id, p.kind, p.name, p.type, p.sha256, p.bytes, p.parts, p.made_at, s.sealed_at, p.received_at
@@ -16,7 +16,7 @@ export async function list(userId) {
     id: h.id,
     photos: photos
       .filter((p) => p.home_id === h.id)
-      .map((p) => ({ id: p.id, room: p.room_id, check: p.check_id, source: p.source, sha: p.sha256, taken: p.taken_at, received: p.received_at })),
+      .map((p) => ({ id: p.id, room: p.room_id, check: p.check_id, stage: p.stage, before: p.before_id, source: p.source, sha: p.sha256, taken: p.taken_at, received: p.received_at })),
     papers: papers
       .filter((p) => p.home_id === h.id)
       .map((p) => ({ id: p.id, kind: p.kind, name: p.name, type: p.type, sha: p.sha256, bytes: p.bytes, parts: p.parts, made: p.made_at, sealedAt: p.sealed_at, received: p.received_at })),
@@ -54,15 +54,15 @@ export async function photo(userId, homeId, id) {
 
 export async function photoIds(userId, homeId = null) {
   const rows = await sql`
-    SELECT p.id, p.home_id FROM photos p JOIN homes h ON h.id = p.home_id
+    SELECT p.id, p.home_id, p.stage FROM photos p JOIN homes h ON h.id = p.home_id
     WHERE h.user_id = ${userId} AND (${homeId}::uuid IS NULL OR h.id = ${homeId}::uuid)`;
   return rows;
 }
 
 export async function addPhoto(homeId, id, p, bytes) {
   const [row] = await sql`
-    INSERT INTO photos (id, home_id, room_id, check_id, source, sha256, bytes, taken_at)
-    VALUES (${id}, ${homeId}, ${p.room}, ${p.check}, ${p.source}, ${p.sha}, ${bytes}, ${p.taken})
+    INSERT INTO photos (id, home_id, room_id, check_id, stage, before_id, source, sha256, bytes, taken_at)
+    VALUES (${id}, ${homeId}, ${p.room}, ${p.check}, ${p.stage}, ${p.before ?? null}, ${p.source}, ${p.sha}, ${bytes}, ${p.taken})
     ON CONFLICT (id) DO NOTHING RETURNING received_at`;
   return row?.received_at ?? null;
 }

@@ -5,12 +5,14 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { Brand } from "@/components/Brand";
 import { progress } from "@/lib/home/checklist";
+import { beforePhotos, compareHome } from "@/lib/home/moveout";
 import * as store from "@/lib/home/store";
 import { useHomes } from "@/lib/home/store";
 import NewHome from "./NewHome";
 import Home from "./Home";
 import Keeping from "./Keeping";
 import Room from "./Room";
+import OutRoom from "./moveout/OutRoom";
 import s from "./home.module.css";
 
 const readHash = () => location.hash.slice(2);
@@ -28,7 +30,7 @@ async function prepareOffline() {
   if (!("serviceWorker" in navigator) || process.env.NODE_ENV !== "production") return;
   await navigator.serviceWorker.register("/sw.js");
   const { active } = await navigator.serviceWorker.ready;
-  await import("@/lib/home/pdf"); // the PDF maker too, or it would be missing in the flat
+  await Promise.all([import("@/lib/home/pdf"), import("@/lib/home/pdfMoveOut")]); // the PDF makers too, or they would be missing in the flat
   const files = performance.getEntriesByType("resource").map((e) => new URL(e.name)).filter((u) => u.origin === location.origin && u.pathname.startsWith("/_next/static/")).map((u) => u.pathname);
   active.postMessage({ type: "keep", files: [...new Set([...files, "/app/rozha.ttf", "/app/alegreya.ttf", "/real/paper.webp", "/real/leaf.webp", "/real/paint.webp", "/real/wood.webp", "/real/scene-proof.webp", "/real/scene-proof-s.webp"])] });
 }
@@ -84,6 +86,8 @@ export default function HomeApp() {
           </section>
         ) : screen === "new" ? (
           <NewHome first={!homes.length} account={data.me?.email} />
+        ) : room && home.moveOut ? (
+          <OutRoom key={room.id} home={home} room={room} photos={photos} />
         ) : room ? (
           <Room key={room.id} home={home} room={room} photos={photos} />
         ) : home ? (
@@ -94,6 +98,12 @@ export default function HomeApp() {
       </main>
     </div>
   );
+}
+
+function howFar(home, photos) {
+  const { done, of } = home.moveOut ? compareHome(home, photos) : progress(home, beforePhotos(photos));
+  if (home.moveOut) return done === of ? "Moving out. Everything is compared" : `Moving out. ${done} of ${of} checks compared`;
+  return done === of ? "Every check is done" : `${done} of ${of} checks done`;
 }
 
 function List({ homes, photos, data, offlineReady }) {
@@ -116,18 +126,15 @@ function List({ homes, photos, data, offlineReady }) {
     <section>
       <h1>My homes</h1>
       <ul className={s.tags}>
-        {homes.map((h) => {
-          const p = progress(h, photos.filter((x) => x.home === h.id));
-          return (
-            <li key={h.id}>
-              <a href={`#/h/${h.id}`} className={s.tag}>
-                <i aria-hidden="true" />
-                <strong>{h.name}</strong>
-                <span>{p.done === p.of ? "Every check is done" : `${p.done} of ${p.of} checks done`}</span>
-              </a>
-            </li>
-          );
-        })}
+        {homes.map((h) => (
+          <li key={h.id}>
+            <a href={`#/h/${h.id}`} className={s.tag}>
+              <i aria-hidden="true" />
+              <strong>{h.name}</strong>
+              <span>{howFar(h, photos.filter((x) => x.home === h.id))}</span>
+            </a>
+          </li>
+        ))}
       </ul>
       <a href="#/new" className="button">Add another home</a>
       <Keeping signedIn={Boolean(data.me)} canSignIn={data.canSignIn} />

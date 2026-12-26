@@ -43,7 +43,7 @@ export const config = {
     totalBytes: 900 * 1024 * 1024,
     uploadsPerMonth: 1800,
     photoBytes: 1.5 * 1024 * 1024,
-    photosPerHome: 100,
+    photosPerHome: 100, // at move-in, and again at move-out
     homesPerUser: 5,
     partBytes: 3 * 1024 * 1024,
     papersPerHome: 12,

@@ -4,6 +4,8 @@ import { useSyncExternalStore } from "react";
 import { roomsFor } from "./checklist";
 import * as db from "./db";
 import { cleanEmail, loadPasses, reportFacts, savePasses } from "./mail";
+import { beforePhotos, isAfter, keyOf } from "./moveout";
+import { isOurs } from "./papers";
 import * as remote from "./remote";
 
 let state = { loaded: false, broken: false, homes: [], photos: [], papers: [], me: null, canSignIn: false, sync: "idle", left: 0, trouble: null, passes: {}, codeFor: null, mailing: null };
@@ -88,12 +90,39 @@ export async function deleteRoom(homeId, roomId) {
   await changeHome(homeId, (h) => ({ rooms: h.rooms.filter((r) => r.id !== roomId) }));
 }
 
+// ---- moving out ----
+// These changes never touch `contentAt`: the move-in report stays as it was.
+const changeMoveOut = (homeId, change) =>
+  changeHome(homeId, (h) => ({ moveOut: { ...h.moveOut, ...change(h.moveOut), changedAt: now() } }), { inPdf: false });
+
+export const startMoveOut = (homeId, day) => {
+  const t = now();
+  return changeHome(homeId, { moveOut: { day, startedAt: t, changedAt: t, checks: {} } }, { inPdf: false });
+};
+export function setMoveOutCheck(homeId, roomId, checkId, change) {
+  const key = keyOf(roomId, checkId);
+  return changeMoveOut(homeId, ({ checks }) => ({ checks: { ...checks, [key]: { state: null, kinds: [], note: "", ...checks[key], ...change } } }));
+}
+// `before` is the move-in photo it repeats, or null. A new try replaces the last one.
+export async function addAfterPhoto(homeId, roomId, checkId, before, photo) {
+  const last = before && state.photos.find((p) => p.home === homeId && p.before === before);
+  await addPhoto(homeId, roomId, checkId, { ...photo, stage: "out", before });
+  if (last) await deletePhoto(last.id);
+}
+export async function cancelMoveOut(homeId) {
+  for (const p of state.photos.filter((x) => x.home === homeId && isAfter(x))) await deletePhoto(p.id);
+  await changeHome(homeId, { moveOut: null }, { inPdf: false });
+}
+
 // ---- photos ----
+// The home is newer after a photo comes or goes, so other devices will look again.
+const photosChanged = (p) => (isAfter(p) ? changeMoveOut(p.home, () => ({})) : changeHome(p.home, {}));
+
 export async function addPhoto(homeId, roomId, checkId, photo) {
-  const p = { ...photo, home: homeId, room: roomId, check: checkId, received: null };
+  const p = { stage: "in", before: null, ...photo, home: homeId, room: roomId, check: checkId, received: null };
   await db.put("photos", p); // if the phone is full, this fails before we say "saved"
   set({ photos: [...state.photos, p] });
-  await changeHome(homeId, {}); // the home is newer now, so other devices will look again
+  await photosChanged(p);
 }
 
 export async function deletePhoto(id) {
@@ -102,7 +131,7 @@ export async function deletePhoto(id) {
   await db.remove("photos", id);
   if (p.received) await db.put("gone", { id, path: `/v1/homes/${p.home}/photos/${id}`, account: state.homes.find((h) => h.id === p.home)?.account });
   set({ photos: state.photos.filter((x) => x.id !== id) });
-  await changeHome(p.home, {});
+  await photosChanged(p);
 }
 
 // ---- papers: the finished report, the agreement, receipts ----
@@ -112,7 +141,10 @@ export async function addPaper(homeId, { kind, name, type, blob, sha }) {
   await db.put("papers", paper);
   set({ papers: [paper, ...state.papers] });
   // A new report replaces older ones, but never one that was sent or saved: somebody may have it.
-  if (kind === "report") for (const old of state.papers.filter((p) => p.home === homeId && p.kind === "report" && p.id !== paper.id && !p.used)) await deletePaper(old.id);
+  if (isOurs(kind)) {
+    const replaced = state.papers.filter((p) => p.home === homeId && p.kind === kind && p.id !== paper.id && !p.used);
+    for (const old of replaced) await deletePaper(old.id);
+  }
   await sealAll();
   later();
 }
@@ -130,7 +162,7 @@ export async function deletePaper(id) {
 
 // Only our own reports are dated. Other papers stay private: not even a fingerprint is sent without an account.
 async function sealAll() {
-  for (const { id, sha } of state.papers.filter((p) => p.kind === "report" && !p.sealedAt)) {
+  for (const { id, sha } of state.papers.filter((p) => isOurs(p.kind) && !p.sealedAt)) {
     const sealedAt = await remote.seal(sha).catch(() => null);
     if (!sealedAt) return; // no internet: tried again when it is back
     await mark("papers", id, { sealedAt });
@@ -173,7 +205,7 @@ async function mailAll() {
     if (!pass || !pdf.sealedAt || pdf.mailedAt || pdf.mailError) continue;
     set({ mailing: pdf.id });
     try {
-      await remote.mailReport({ id: pdf.mailId, email: pdf.mailTo, pass, report: reportFacts(home, state.photos.filter((p) => p.home === home.id)), paper: pdf });
+      await remote.mailReport({ id: pdf.mailId, email: pdf.mailTo, pass, report: reportFacts(home, beforePhotos(state.photos).filter((p) => p.home === home.id)), paper: pdf });
       await mark("papers", pdf.id, { mailedAt: now(), used: true });
     } catch (err) {
       if (err.code === "confirm_email") keepPass(pdf.mailTo, null);
@@ -243,7 +275,7 @@ async function sendAll() {
     const home = state.homes.find((h) => h.id === id);
     if (!home) continue;
     if (home.savedAt !== home.changedAt || home.account !== account) {
-      const { id: _id, savedAt: _s, account: _a, contentAt: _c, approvals: _p, ...data } = home;
+      const { id: _id, savedAt: _s, account: _a, approvals: _p, ...data } = home;
       await remote.send("PUT", `/v1/homes/${id}`, data);
       await mark("homes", id, { savedAt: home.changedAt, account });
     }

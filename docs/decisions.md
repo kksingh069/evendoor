@@ -70,6 +70,10 @@
 
 **The link's code is a signature, not a stored secret.** It is made from the approval's id with `FORM_SECRET`, so the tenant can see the link again on any device and a copy of the database opens nothing. Changing `FORM_SECRET` stops all links. The code sits after `#`, so it never reaches a log or WhatsApp's link preview.
 
+**Move-out photos follow the move-in photos.** A free checklist on the last day gives photos from other angles, and those prove little. So the app asks for the same photo again and shows the old one through the camera.
+
+**"Same" or "Changed", not "Damage".** The tenant says what is different and why. Whether a change may cost money is a separate question, with its own step, because old paint also changes.
+
 **Hindi on the landlord's page first.** They didn't choose this website, so it has to be easy for them. All words are in one file, and a test fails if one language misses a word. What people typed is never translated: it is their statement. Emails and the PDF are still in English.
 
 **One reminder, sent by the tenant.** We don't have the landlord's number or email, and writing to them ourselves would feel like pressure from a company. So we tell the tenant once, after 3 days, and prepare the WhatsApp message.

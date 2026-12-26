@@ -1,14 +1,10 @@
 "use client";
 import { useState } from "react";
 import { HOME } from "@/lib/survey";
+import { today } from "@/lib/home/dates";
 import { cleanEmail, looksLikeEmail } from "@/lib/home/mail";
 import { addHome } from "@/lib/home/store";
 import s from "./home.module.css";
-
-const today = () => {
-  const d = new Date();
-  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-};
 
 export default function NewHome({ first, account }) {
   const [a, setA] = useState(() => ({ name: "", homeType: null, kind: "movein", moveIn: today(), tenant: "", owner: "", email: null }));

@@ -57,7 +57,8 @@ Camera ─▶ photo + time + fingerprint ─▶ the browser's database (IndexedD
 | `store.js` | The one place that changes anything. Writes to the phone first, then to the safe copy |
 | `db.js` | Small wrapper around IndexedDB. "Saved" means really written |
 | `photo.js` | Shrinks a photo, removes GPS, warns if it is dark, works out its fingerprint |
-| `pdf.js` | Makes the PDF. Hindi lines are drawn by the browser, because PDF tools can't join Hindi letters |
+| `moveout.js` | Puts each move-in photo next to its move-out photo, and lists what changed |
+| `pdf.js`, `pdfMoveOut.js` | Make the two PDFs with the tools in `pdfPage.js`. Hindi lines are drawn by the browser, because PDF tools can't join Hindi letters |
 | `remote.js` | Talks to the API |
 
 `public/sw.js` keeps `/app` and its files for use without internet. The app is one page, and its screens are chosen by the part after `#`, so one kept page is enough.
@@ -71,6 +72,12 @@ Camera ─▶ photo + time + fingerprint ─▶ the browser's database (IndexedD
 **Seals.** A PDF's fingerprint (SHA-256) changes if one letter changes. The API keeps the first time it saw each fingerprint. `/verify` works out the fingerprint of any PDF in the browser and asks for that time. The PDF itself is never sent.
 
 **Signing in.** Google sign-in with `state` and PKCE. Our own session is a random token in an `httpOnly` cookie, and the database keeps only its hash. Calls go through `/api` on the website, so the cookie belongs to the website.
+
+## Moving out
+
+Starting the move-out adds `moveOut` to the home. From then on the rooms open `moveout/OutRoom.jsx` instead of `Room.jsx`, so the move-in report can't be changed by accident. Every new photo has `stage: "out"` and `before`, the id of the move-in photo it repeats. The camera shows that old photo pale over the live picture.
+
+A home has two times: `contentAt` for the move-in PDF and `moveOut.changedAt` for the move-out PDF. So a change on the last day never makes the first PDF look old. The move-out PDF names the first one with its date and fingerprint.
 
 ## The walk
 

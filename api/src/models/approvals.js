@@ -24,14 +24,14 @@ export async function list(userId) {
   }));
 }
 
-// The finished, dated report this is about.
+// The finished, dated move-in report this is about.
 export async function report(userId, homeId, paperId) {
   const [row] = await sql`
     SELECT p.id, p.sha256, h.data, s.sealed_at FROM papers p JOIN homes h ON h.id = p.home_id JOIN seals s ON s.sha256 = p.sha256
     WHERE p.id = ${paperId} AND p.home_id = ${homeId} AND h.user_id = ${userId} AND p.kind = 'report' AND cardinality(p.parts_here) = p.parts`;
   return row ?? null;
 }
-export const photosOf = (homeId) => sql`SELECT id, room_id, check_id, source, sha256, taken_at FROM photos WHERE home_id = ${homeId} ORDER BY taken_at`;
+export const photosOf = (homeId) => sql`SELECT id, room_id, check_id, source, sha256, taken_at FROM photos WHERE home_id = ${homeId} AND stage = 'in' ORDER BY taken_at`;
 
 export async function openFor(paperId) {
   const [row] = await sql`SELECT id, answer, expires_at > now() AS works FROM approvals WHERE paper_id = ${paperId} AND closed_at IS NULL`;

@@ -5,6 +5,21 @@ const short = (max) => z.string().trim().max(max);
 const optional = (max) => short(max).nullish().transform((s) => s || null);
 const time = z.iso.datetime();
 
+// What changed since the move-in photos. The keys are "room/check".
+const moveOut = z.object({
+  day: z.iso.date(),
+  startedAt: time,
+  changedAt: time,
+  checks: z.record(
+    short(61),
+    z.object({
+      state: z.enum(["same", "changed"]).nullable(),
+      kinds: z.array(short(20)).max(10).default([]),
+      note: short(300).default(""),
+    }),
+  ),
+});
+
 export const homeSchema = z.object({
   name: short(80).min(1, "Please give this home a name."),
   homeType: z.enum(["room", "1bhk", "2bhk", "3bhk"]),
@@ -30,12 +45,14 @@ export const homeSchema = z.object({
       }),
     )
     .max(20, "A home can have up to 20 rooms here."),
+  moveOut: moveOut.nullish(),
   createdAt: time,
   changedAt: time,
+  contentAt: time.optional(), // the last change that belongs in the move-in PDF
 });
 
 export const paperSchema = z.object({
-  kind: z.enum(["report", "agreement", "receipt", "bill", "other"]),
+  kind: z.enum(["report", "moveout", "agreement", "receipt", "bill", "other"]),
   name: short(120).min(1),
   type: z.enum(["application/pdf", "image/jpeg"]),
   sha: z.string().regex(/^[0-9a-f]{64}$/),
@@ -49,6 +66,8 @@ export const photoSchema = z.object({
   room: short(40).min(1),
   check: short(20).min(1),
   source: z.enum(["camera", "gallery"]),
+  stage: z.enum(["in", "out"]).default("in"),
+  before: z.uuid().optional(), // the move-in photo this one repeats
   sha: z.string().regex(/^[0-9a-f]{64}$/),
   taken: time,
 });

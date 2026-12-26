@@ -27,7 +27,7 @@ export async function send(method, path, body) {
 export const me = () => send("GET", "/auth/me").catch(() => ({ ready: false, user: null }));
 
 export async function sendPhoto(p) {
-  const about = new URLSearchParams({ room: p.room, check: p.check, source: p.source, sha: p.sha, taken: p.taken });
+  const about = new URLSearchParams({ room: p.room, check: p.check, source: p.source, sha: p.sha, taken: p.taken, stage: p.stage ?? "in", ...(p.before && { before: p.before }) });
   const res = await ask(`/api/v1/homes/${p.home}/photos/${p.id}?${about}`, { method: "PUT", headers: { "content-type": "image/jpeg" }, body: p.blob }, 90000);
   return res.json();
 }

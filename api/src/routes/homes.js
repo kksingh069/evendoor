@@ -90,7 +90,8 @@ homesRouter.put("/:id/photos/:photo", express.raw({ type: "image/jpeg", limit: l
   const data = req.body;
   if (!Buffer.isBuffer(data) || data.length < 4 || data.readUInt16BE(0) !== 0xffd8) throw new HttpError(400, "not_a_photo", "This is not a JPEG photo.");
   if (sha256(data) !== info.sha) throw new HttpError(400, "changed", "The photo changed on the way. Please send it again.");
-  if ((await homes.photoIds(req.user.id, id)).length >= limits.photosPerHome) throw new HttpError(409, "too_many_photos", `A home can keep ${limits.photosPerHome} photos.`);
+  const sameStage = (await homes.photoIds(req.user.id, id)).filter((p) => p.stage === info.stage);
+  if (sameStage.length >= limits.photosPerHome) throw new HttpError(409, "too_many_photos", `A home can keep ${limits.photosPerHome} photos from each day.`);
   await takeSpace(data.length);
   await photoStore.save(photoPath(id, photo), data);
   res.status(201).json({ saved: true, received: await homes.addPhoto(id, photo, info, data.length) });
