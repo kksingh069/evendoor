@@ -17,6 +17,9 @@ async function ask(url, options, ms = 30000) {
   throw new ApiError(body.error.message, body.error);
 }
 
+// For reading only: a weak network often drops one request and lets the next one through.
+const twice = (read) => read().catch((err) => (err.offline ? read() : Promise.reject(err)));
+
 export async function send(method, path, body) {
   const res = await ask(`/api${path}`, { method, cache: "no-store", ...(body && { headers: { "content-type": "application/json" }, body: JSON.stringify(body) }) });
   return res.status === 204 ? null : res.json();
@@ -92,7 +95,7 @@ export function landlordSource(code) {
   const post = async (path, body) => (await ask(base + path, { method: "POST", headers: { ...headers, "content-type": "application/json" }, body: JSON.stringify(body) }, 60000)).json();
   return {
     open: async () => (await ask(base, { headers, cache: "no-store" })).json(),
-    photo: async (id) => (await ask(`${base}/photos/${id}`, { headers }, 90000)).blob(),
+    photo: (id) => twice(async () => (await ask(`${base}/photos/${id}`, { headers }, 90000)).blob()),
     async pdf(parts) {
       const all = [];
       for (let i = 0; i < parts; i++) all.push(await (await ask(`${base}/paper/${i}`, { headers }, 120000)).blob());
