@@ -46,6 +46,15 @@ test("only papers that exist are listed", () => {
   assert.equal(writeLetter(h, papers, form).proof.lines.length, 3);
 });
 
+test("a part that came back, or no papers at all, changes the words", () => {
+  const plain = textOf(writeLetter(home(null), [], form));
+  assert.match(plain, /received the deposit/);
+  assert.doesNotMatch(plain, /papers below/);
+  const part = textOf(writeLetter(home(null), [{ kind: "receipt" }], { ...form, paid: 10000 }));
+  assert.match(part, /received the full deposit/);
+  assert.match(part, /papers below/);
+});
+
 test("nothing is written while something is missing or nothing is owed", () => {
   assert.equal(missingIn(home(null), form), null);
   assert.match(missingIn(home(null), { ...form, owner: " " }), /landlord's name/);

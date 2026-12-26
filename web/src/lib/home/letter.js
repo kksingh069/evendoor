@@ -28,13 +28,13 @@ const en = {
   settled: (s, d) => `On ${d(s.settled)} we both accepted the same numbers. The amount has not reached me in full.`,
   open: "You asked for the cuts below that I have not accepted. My answers to them are in our settlement page.",
   opened: (s, d) => `On ${d(s.created)} I made a private link where you could see the photos and list any cuts. ${s.opened ? `It was opened on ${d(s.opened)}, but no list came.` : "No list has come."}`,
-  silent: "I have not received the deposit, or a written list of cuts with reasons and bills.",
+  silent: (part) => `I have not received the ${part ? "full " : ""}deposit, or a written list of cuts with reasons and bills.`,
   deposit: "Deposit", cuts: "Cuts I accepted", paid: "Already returned to me", owed: "Still to be returned",
   notAccepted: "Cuts I have not accepted",
   up: "In the towns and cities of Uttar Pradesh, section 11(2) of the Uttar Pradesh Regulation of Urban Premises Tenancy Act, 2021 says that the deposit is refunded when the landlord takes back the empty home, after deducting what the tenant owes.",
   ask: (n, day) => `Please return ${n} by ${day}.`,
   list: "If you want to keep a part of it, please send me a written list by the same day, with a reason and a bill for each cut.",
-  next: "I would like to solve this between us. If I hear nothing by then, I will ask for help from the District Legal Services Authority or a court, and show them this letter and the papers below.",
+  next: (papers) => `I would like to solve this between us. If I hear nothing by then, I will ask for help from the District Legal Services Authority or a court, and show them this letter${papers ? " and the papers below" : ""}.`,
   payTo: "Pay to (UPI ID or bank account)", proof: "Papers I have", thanks: "Yours sincerely,", sign: "Signature",
   dated: (name, d) => `${name}, dated ${d}`, agreed: (d) => `Your answer that you agree with the move-in report, ${d}`,
   papers: { report: "Move-in report with photos", moveout: "Move-out report with photos", settlement: "Settlement we both accepted", agreement: "Rent agreement", receipt: "Deposit receipt" },
@@ -46,13 +46,13 @@ const hi = {
   settled: (s, d) => `${d(s.settled)} को हम दोनों ने एक ही रकम स्वीकार की थी। यह पूरी रकम मुझे अभी तक नहीं मिली है।`,
   open: "नीचे लिखी कटौतियाँ मैंने स्वीकार नहीं की हैं। इन पर मेरे जवाब हमारे सेटलमेंट पेज पर हैं।",
   opened: (s, d) => `${d(s.created)} को एक निजी लिंक बनाया गया था, जहाँ आप फ़ोटो देखकर कटौती लिख सकते थे। ${s.opened ? `लिंक ${d(s.opened)} को खोला गया, पर कोई सूची नहीं आई।` : "अब तक कोई सूची नहीं आई है।"}`,
-  silent: "मुझे अब तक न डिपॉज़िट मिला है, न ही वजह और बिल के साथ कटौती की लिखित सूची।",
+  silent: (part) => `मुझे अब तक न ${part ? "पूरा " : ""}डिपॉज़िट मिला है, न ही वजह और बिल के साथ कटौती की लिखित सूची।`,
   deposit: "डिपॉज़िट", cuts: "मेरी स्वीकार की हुई कटौती", paid: "मुझे मिल चुकी रकम", owed: "अभी लौटानी है",
   notAccepted: "कटौतियाँ जो मैंने स्वीकार नहीं कीं",
   up: "उत्तर प्रदेश के शहरी इलाकों में, उत्तर प्रदेश नगरीय परिसर किरायेदारी विनियमन अधिनियम, 2021 की धारा 11(2) के अनुसार, मकान मालिक खाली घर वापस लेते समय किराएदार की देनदारी काटकर डिपॉज़िट लौटाते हैं।",
   ask: (n, day) => `कृपया ${n} ${day} तक लौटा दें।`,
   list: "अगर आप इसका कोई हिस्सा रखना चाहते हैं, तो कृपया उसी दिन तक हर कटौती की वजह और बिल के साथ लिखित सूची भेजें।",
-  next: "मेरी इच्छा है कि यह बात हम आपस में सुलझा लें। अगर तब तक कोई जवाब नहीं आया, तो ज़िला विधिक सेवा प्राधिकरण या अदालत से मदद ली जाएगी, और यह पत्र और नीचे लिखे कागज़ वहाँ दिखाए जाएँगे।",
+  next: (papers) => `मेरी इच्छा है कि यह बात हम आपस में सुलझा लें। अगर तब तक कोई जवाब नहीं आया, तो ज़िला विधिक सेवा प्राधिकरण या अदालत से मदद ली जाएगी, और ${papers ? "यह पत्र और नीचे लिखे कागज़ वहाँ दिखाए जाएँगे" : "यह पत्र वहाँ दिखाया जाएगा"}।`,
   payTo: "भुगतान यहाँ करें (UPI ID या बैंक खाता)", proof: "मेरे पास मौजूद कागज़", thanks: "भवदीय,", sign: "हस्ताक्षर",
   dated: (name, d) => `${name}, तारीख़ ${d}`, agreed: (d) => `मूव-इन रिपोर्ट पर आपकी सहमति, ${d}`,
   papers: { report: "फ़ोटो के साथ मूव-इन रिपोर्ट", moveout: "फ़ोटो के साथ मूव-आउट रिपोर्ट", settlement: "दोनों का स्वीकार किया हुआ सेटलमेंट", agreement: "किराया समझौता", receipt: "डिपॉज़िट की रसीद" },
@@ -76,10 +76,11 @@ export function writeLetter(home, papers, form, lang = "en") {
   const { day } = WORDS[lang];
   const s = home.settlement;
   const m = moneyOf(home, form);
+  const proof = proofOf(t, day, home, papers);
   const why = {
     settled: () => [t.settled(s, day)],
     open: () => [t.open],
-    silent: () => [...(s ? [t.opened(s, day)] : []), t.silent],
+    silent: () => [...(s ? [t.opened(s, day)] : []), t.silent(m.paid > 0)],
   }[m.story]();
   return {
     lang, title: t.title, date: day(form.today),
@@ -95,9 +96,9 @@ export function writeLetter(home, papers, form, lang = "en") {
     owed: [t.owed, m.owed],
     open: m.open.length ? { label: t.notAccepted, lines: m.open.map((c) => [[c.why, c.item && itemIn(WORDS[lang], home.rooms, c.item)].filter(Boolean).join(", "), c.amount]) } : null,
     ask: t.ask(rupees(m.owed), day(lastDay(form.today, form.days))),
-    after: [...(m.story === "settled" ? [] : [t.list]), t.next],
+    after: [...(m.story === "settled" ? [] : [t.list]), t.next(proof.length > 0)],
     payTo: t.payTo, thanks: t.thanks, sign: t.sign, name: form.tenant,
-    proof: { label: t.proof, lines: proofOf(t, day, home, papers) },
+    proof: { label: t.proof, lines: proof },
   };
 }
 
