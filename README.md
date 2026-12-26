@@ -15,7 +15,7 @@ move-in day. Evendoor fixes that with a dated photo report. The landlord then op
 **Phase 2** checks a rent agreement before you sign it, on your own device.
 **Phase 3** makes a dated photo report on move-in day, room by room, even without internet.  
 **Phase 4** asks the landlord. They need no account, answer once, and the answer belongs to one exact PDF. The page is in English and Hindi, and they can add their own photos.  
-**Phase 5** (started) is moving out: take the same photos again over a pale copy of the old ones, compare each pair, and get a move-out PDF. Then the landlord lists each cut with a reason, an amount and a bill, the tenant accepts or questions each one, and the app works out what comes back.
+**Phase 5** is moving out: take the same photos again over a pale copy of the old ones, compare each pair, and get a move-out PDF. Then the landlord lists each cut with a reason, an amount and a bill, the tenant accepts or questions each one, and the app works out what comes back. If the money doesn't come, it writes a letter with the amount, a last date and the proof.
 
 ![A rent agreement with its risky lines underlined](docs/images/agreement.jpg)
 

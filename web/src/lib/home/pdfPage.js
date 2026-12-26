@@ -1,4 +1,4 @@
-// The tools both PDFs are made with: paper size, fonts, text and photos.
+// The tools all our PDFs are made with: paper size, fonts, text and photos.
 import { jsPDF } from "jspdf";
 
 export const INK = [34, 24, 16];

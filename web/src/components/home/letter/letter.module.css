@@ -1,0 +1,25 @@
+.fields { display: grid; gap: 18px; max-width: 520px; margin-top: 20px; }
+.fields span { display: block; font-weight: 600; }
+.fields input, .fields textarea { width: 100%; min-height: 48px; padding: 8px 2px 4px; border: 0; border-bottom: 2px solid var(--ink); border-radius: 0; background: none; color: inherit; font: 400 21px/1.35 var(--body); }
+.fields textarea { padding: 10px 12px; border: 2px solid var(--ink); background: var(--white); }
+.days { margin: 24px 0 8px; padding: 0; border: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+.days legend { padding: 0; margin-bottom: 8px; font-weight: 600; }
+.days button { min-height: 50px; padding: 6px 20px 4px; border: 2px solid var(--ink); border-radius: 2px; background: var(--white); color: var(--ink); font: 800 19px/1.1 var(--label); }
+.days button[aria-pressed="true"] { background: var(--ink); color: var(--white); }
+.missing { margin-top: 20px; font-weight: 600; }
+
+/* A clean sheet, a little turned, lying on the paper. */
+.letter { max-width: 620px; margin: 28px 0 20px; padding: 34px 34px 38px; background: #fbf8f0; box-shadow: 0 1px 2px rgba(40, 24, 10, 0.3), 0 10px 24px -8px rgba(40, 24, 10, 0.45); transform: rotate(-0.35deg); font-size: 18px; line-height: 1.5; }
+.letter > * + * { margin-top: 14px; }
+.letter h3 { font: 400 28px/1.3 var(--head); }
+.letter p, .letter li { overflow-wrap: anywhere; }
+.letter ol { list-style: decimal; padding-left: 22px; }
+.letter ul { list-style: disc; padding-left: 22px; }
+.letter ul li, .letter ol li, .next ol li { display: list-item; margin-bottom: 0; } /* the other lists here are rows */
+.soft { color: var(--soft); }
+.hindi summary { min-height: 44px; display: flex; align-items: center; font-weight: 600; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
+.next { margin-top: 28px; max-width: 56ch; }
+.next h3 { font: 400 25px/1.3 var(--head); }
+.next ol { margin-top: 10px; padding-left: 24px; list-style: decimal; }
+.next li { padding: 6px 0; }
+@media (max-width: 560px) { .letter { padding: 24px 18px 28px; } }

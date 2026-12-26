@@ -59,7 +59,8 @@ Camera ─▶ photo + time + fingerprint ─▶ the browser's database (IndexedD
 | `photo.js` | Shrinks a photo, removes GPS, warns if it is dark, works out its fingerprint |
 | `moveout.js` | Puts each move-in photo next to its move-out photo, and lists what changed |
 | `settleWords.js` | The words for settling the deposit, in English and Hindi, and the WhatsApp messages |
-| `pdf.js`, `pdfMoveOut.js`, `pdfSettlement.js` | Make the three PDFs with the tools in `pdfPage.js`. Hindi lines are drawn by the browser, because PDF tools can't join Hindi letters |
+| `letter.js` | Writes the letter that asks for the deposit, in English and Hindi. The screen and the PDF draw the same result |
+| `pdf.js`, `pdfMoveOut.js`, `pdfSettlement.js`, `pdfLetter.js` | Make the four PDFs with the tools in `pdfPage.js`. Hindi lines are drawn by the browser, because PDF tools can't join Hindi letters |
 | `remote.js` | Talks to the API |
 
 `public/sw.js` keeps `/app` and its files for use without internet. The app is one page, and its screens are chosen by the part after `#`, so one kept page is enough.

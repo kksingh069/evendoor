@@ -30,7 +30,7 @@ async function prepareOffline() {
   if (!("serviceWorker" in navigator) || process.env.NODE_ENV !== "production") return;
   await navigator.serviceWorker.register("/sw.js");
   const { active } = await navigator.serviceWorker.ready;
-  await Promise.all([import("@/lib/home/pdf"), import("@/lib/home/pdfMoveOut"), import("@/lib/home/pdfSettlement")]); // the PDF makers too, or they would be missing in the flat
+  await Promise.all([import("@/lib/home/pdf"), import("@/lib/home/pdfMoveOut"), import("@/lib/home/pdfSettlement"), import("@/lib/home/pdfLetter")]); // the PDF makers too, or they would be missing in the flat
   const files = performance.getEntriesByType("resource").map((e) => new URL(e.name)).filter((u) => u.origin === location.origin && u.pathname.startsWith("/_next/static/")).map((u) => u.pathname);
   active.postMessage({ type: "keep", files: [...new Set([...files, "/app/rozha.ttf", "/app/alegreya.ttf", "/real/paper.webp", "/real/leaf.webp", "/real/paint.webp", "/real/wood.webp", "/real/scene-proof.webp", "/real/scene-proof-s.webp"])] });
 }

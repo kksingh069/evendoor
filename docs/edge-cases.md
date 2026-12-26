@@ -101,7 +101,20 @@ Survey tests are in `api/test/survey.test.js`, sign-in, photo and seal tests in 
 | Somebody guesses the id of a bill photo | Refused | `a bill belongs to its cut, and only the tenant and the landlord can open it` |
 | The internet drops while the list is sent | It says "not sent yet". The words and photos stay on the page | Browser, offline |
 | Someone wants to undo the move-out after sending the link | Not offered any more, because the landlord is looking at it | Browser |
-| They never agree | Nothing is settled. The deposit letter (next step) is for this | Not built yet |
+| They never agree | Nothing is settled. The tenant can write the letter below | `cuts that are not accepted stay in the amount, and are named` |
+
+## The letter
+
+| What can go wrong | What happens | Test |
+|---|---|---|
+| The landlord never answered | It asks for the whole deposit, or a written list of cuts | `no list of cuts: the whole deposit is asked for` |
+| Both agreed, but only a part was paid | It asks for the rest, and invites no new cuts | `settled: the agreed amount, minus what was already returned` |
+| The tenant has not answered the cuts yet | They are asked to do that first | `nothing is written while something is missing or nothing is owed` |
+| Everything was returned | No letter | same test |
+| A paper was never made or added | It is not in the list of proof | `only papers that exist are listed` |
+| The home is outside Uttar Pradesh | No law is named | `the law of Uttar Pradesh is named only when the person says the home is there` |
+| The keys are not back yet | The letter is not offered | Browser |
+| No internet | The letter is made on the phone, and dated later | Browser, offline |
 
 ## Known limits
 

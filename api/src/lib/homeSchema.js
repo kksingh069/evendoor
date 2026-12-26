@@ -52,7 +52,7 @@ export const homeSchema = z.object({
 });
 
 export const paperSchema = z.object({
-  kind: z.enum(["report", "moveout", "settlement", "agreement", "receipt", "bill", "other"]),
+  kind: z.enum(["report", "moveout", "settlement", "letter", "agreement", "receipt", "bill", "other"]),
   name: short(120).min(1),
   type: z.enum(["application/pdf", "image/jpeg"]),
   sha: z.string().regex(/^[0-9a-f]{64}$/),

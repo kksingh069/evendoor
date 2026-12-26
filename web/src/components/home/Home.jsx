@@ -7,6 +7,7 @@ import { beforePhotos, compareHome } from "@/lib/home/moveout";
 import * as store from "@/lib/home/store";
 import Landlord from "./AskLandlord";
 import Keeping from "./Keeping";
+import Letter from "./letter/Letter";
 import MailReport from "./MailReport";
 import Papers from "./Papers";
 import Report from "./Report";
@@ -74,6 +75,7 @@ export default function Home({ home, photos, papers, signedIn, canSignIn, mail }
 
       {out && <MoveOutReport home={home} photos={photos} moveInPdf={pdf} pdf={papers.find((x) => x.kind === "moveout")} c={out} />}
       {out && <Settle home={home} photos={photos} papers={papers} signedIn={signedIn} canSignIn={canSignIn} />}
+      {out && <Letter home={home} papers={papers} />}
       <Report home={home} photos={before} pdf={pdf} p={p}>{(!home.email || mail.confirmed) && mailReport}</Report>
       {pdf && <Landlord home={home} pdf={pdf} signedIn={signedIn} canSignIn={canSignIn} />}
       {!out && before.length > 0 && <StartMoveOut home={home} />}

@@ -74,6 +74,10 @@
 
 **"Same" or "Changed", not "Damage".** The tenant says what is different and why. Whether a change may cost money is a separate question, with its own step, because old paint also changes.
 
+**The letter states facts, and law only where we checked it.** There is no single rent law in India. In December 2026 we found a clear refund rule for the towns and cities of Uttar Pradesh (section 11(2) of its 2021 Act), and no matching rule in force for Delhi, Haryana or Karnataka. So the letter gives dates, amounts and papers, and names that one section only when the tenant says the home is there. It never promises interest or a penalty. The words still need a lawyer's eye.
+
+**No bank details in the app.** The letter leaves a line to write the UPI ID or account by hand. We promised never to ask for it, and a stored one would be worth stealing.
+
 **Cuts only go down.** After the first list the landlord can lower, explain or remove a cut, but not raise one or add a new one. Otherwise questioning a small cut could be answered with a bigger one, and people would be afraid to ask.
 
 **A cut without a bill is allowed, and says so.** Some costs have no bill yet, and a strict rule would send people back to phone calls. So it is marked "No bill shown" for both sides and in the PDF.
