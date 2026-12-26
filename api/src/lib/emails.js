@@ -20,7 +20,7 @@ export const welcome = (p) =>
   make(p.email, "Welcome to Evendoor", {
     preview: "Your photos and papers now have a safe copy.",
     title: "Welcome to Evendoor",
-    picture: { file: "welcome.jpg", says: true },
+    picture: "top-welcome.jpg",
     blocks: [
       `${first(p.name) ? `${first(p.name)}, your` : "Your"} account is ready. From now on, everything you save in Evendoor also has a private copy, so losing your phone doesn't mean losing your proof.`,
       {
@@ -40,7 +40,7 @@ export const signedIn = (p, { userAgent, at = new Date() } = {}) =>
   make(p.email, "New sign-in to Evendoor", {
     preview: `${deviceName(userAgent)}, ${when.format(at)}`,
     title: "You signed in",
-    picture: { file: "signin.jpg", says: true },
+    picture: "top-signin.jpg",
     blocks: [{ facts: [["Account", p.email], ["When", `${when.format(at)} (India)`], ["Device", deviceName(userAgent)], ["Signed in with", "Google"]] }, "If this was you, there is nothing to do."],
     after: [`If it wasn't you, change your Google password first. Then write to ${contact()}, and we will sign your account out on every device.`],
     why: "You get this each time your account signs in, so you notice if somebody else does.",
@@ -50,7 +50,7 @@ export const dataLink = (p, url) =>
   make(p.email, "Your Evendoor data is ready", {
     preview: "A private link that works for 48 hours.",
     title: "Your data is ready",
-    picture: { file: "data.jpg", says: true },
+    picture: "top-data.jpg",
     blocks: [`${first(p.name) ? `Hello ${first(p.name)}, you` : "You"} asked for the data you saved in Evendoor. You get your photos, papers and notes in one ZIP file.`],
     button: { label: "Download my data", url },
     after: ["The link works for 48 hours. Please don't forward it: anyone who has it can open your files.", "If you didn't ask for this, reply to this email and tell us. We will stop the link."],
@@ -64,7 +64,7 @@ export const report = (to, r) =>
   make(to, `${r.late ? "Condition report" : "Move-in report"}: ${r.home}`, {
     preview: r.problems.length ? `${r.problems.length} ${r.problems.length === 1 ? "problem" : "problems"} and ${r.photos} ${r.photos === 1 ? "photo" : "photos"}. The PDF is attached.` : "The PDF is attached.",
     title: "Your report is ready",
-    picture: { file: "report.jpg", says: true },
+    picture: "top-report.jpg",
     blocks: [
       "The PDF is attached to this email. This is what is in it:",
       { facts: [["Home", r.home], ["Moved in", day.format(new Date(r.moveIn))], ["Photos", String(r.photos)], ["Checks done", `${r.done} of ${r.of}`]] },
@@ -85,7 +85,7 @@ export const landlordAnswered = (p, a) =>
   make(p.email, `${a.name} ${a.answer === "agree" ? "agreed to" : "disagreed with"} your report: ${a.snapshot.name}`, {
     preview: a.answer === "agree" ? "You both accept how the home looked." : a.reason || "Open Evendoor to see what they marked.",
     title: a.answer === "agree" ? "Your landlord agreed" : "Your landlord disagreed",
-    picture: { file: a.answer === "agree" ? "agreed.jpg" : "disagreed.jpg", says: true },
+    picture: a.answer === "agree" ? "top-agreed.jpg" : "top-disagreed.jpg",
     blocks: [
       answerFacts(a),
       ...(a.reason ? ["They wrote:", { quote: a.reason }] : []),
@@ -103,7 +103,7 @@ export const landlordSilent = (p, a) =>
   make(p.email, `No answer yet: ${a.snapshot.name}`, {
     preview: "One tap sends your landlord a reminder.",
     title: "Your landlord has not answered",
-    picture: { file: "waiting.jpg", says: true },
+    picture: "top-waiting.jpg",
     blocks: [
       `You sent the report of ${a.snapshot.name} to your landlord ${config.approvals.remindAfterDays} days ago. ${a.opened_at ? "The link was opened, but there is no answer yet." : "Nobody has opened the link yet."}`,
       "Open the home in Evendoor and tap “Send a reminder”. It writes a short, polite WhatsApp message for you.",
@@ -117,7 +117,7 @@ export const landlordCopy = (to, a) =>
   make(to, `Your copy: ${a.snapshot.name}`, {
     preview: "Your answer and the report as a PDF.",
     title: "Your copy of the report",
-    picture: { file: "copy.jpg", says: true },
+    picture: "top-copy.jpg",
     blocks: [a.paper_id ? "This is the answer you gave. The report is attached as a PDF." : "This is the answer you gave.", answerFacts(a), ...(a.reason ? ["You wrote:", { quote: a.reason }] : [])],
     after: ["You don't have an account with us, and we won't write to you about anything else.", `Anyone can check that the PDF was not changed at ${config.webUrl}/verify`],
     why: "You get this because you asked for a copy after answering a tenant's report.",
@@ -127,7 +127,7 @@ export const confirmAddress = (to, code) =>
   make(to, `${code} is your Evendoor code`, {
     preview: "It works for 15 minutes.",
     title: "Confirm your email",
-    picture: { file: "code.jpg", says: true },
+    picture: "top-code.jpg",
     blocks: ["Type this code in Evendoor. After that, we can email your report to this address.", { code }],
     after: ["It works for 15 minutes and only once.", "If you didn't ask for it, you can ignore this email. Nothing will be sent to you."],
     why: "Someone typed this email address in Evendoor.",
@@ -137,7 +137,7 @@ export const accountDeleted = (p) =>
   make(p.email, "Your Evendoor account is deleted", {
     preview: "Your homes, photos and papers are gone from our storage.",
     title: "Your account is deleted",
-    picture: { file: "deleted.jpg", says: true },
+    picture: "top-deleted.jpg",
     blocks: ["Your homes, photos, papers and notes are deleted from our storage. We can't bring them back.", "The dates of your PDFs stay on record without your name, so a report you already sent can still be checked."],
     after: [`If you didn't ask for this, write to ${contact()}.`],
     why: "This is the last email about this account.",

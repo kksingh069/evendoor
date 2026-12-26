@@ -84,6 +84,6 @@
 
 **The PDF goes out with its date, never before.** A PDF made without internet waits on the phone. When the internet is back it is dated first and emailed second, so the emailed file and the saved file are the same and both can be checked.
 
-**Emails are dark by themselves.** Gmail never tells an email whether the reader uses dark mode, so an email can't switch there. It has to choose. Evendoor is a dark brand, so the email is dark, and apps that do tell (like Apple Mail) get a light version in light mode. The headline is drawn in the picture, because mail apps can't load our font; with pictures off, the same words show as text.
+**Emails are dark by themselves.** Gmail never tells an email whether the reader uses dark mode, so an email can't switch there. It has to choose. Evendoor is a dark brand, so the email is dark, and apps that do tell (like Apple Mail) get a light version in light mode. The brand's own font is only in the short picture on top. The headline and words use the reader's own device font, 16px on 24px lines, because mail apps can't load ours and big drawn headlines pushed the message too far down.
 
 **A sign-in email each time.** Sessions last 60 days, so this is rare for a normal person, and it is the one email that tells them if someone else got in. Email never holds up a sign-in: the page opens first, and a failed email is only logged.
