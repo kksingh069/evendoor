@@ -1,5 +1,6 @@
 // What the admin area reads and changes. No query here returns a photo, a paper's
-// name, a check's note or the landlord's name: those belong to the person only.
+// name, a check's note, the landlord's name, or a deposit, a cut and its reason:
+// those belong to the person only.
 import { sql } from "../db.js";
 
 export async function overview(month) {
@@ -11,6 +12,10 @@ export async function overview(month) {
            (SELECT count(*)::int FROM photos)                                                      AS photos,
            (SELECT count(*)::int FROM papers)                                                      AS papers,
            (SELECT count(*)::int FROM seals)                                                       AS seals,
+           (SELECT count(*)::int FROM approvals WHERE kind = 'report' AND answer = 'agree')        AS agreed,
+           (SELECT count(*)::int FROM settlements s JOIN approvals a ON a.id = s.approval_id WHERE s.turn <> 'done' AND a.closed_at IS NULL AND a.expires_at > now()) AS settling,
+           (SELECT count(*)::int FROM settlements WHERE turn = 'done')                             AS settled,
+           (SELECT count(*)::int FROM papers WHERE kind = 'letter')                                AS letters,
            ((SELECT coalesce(sum(bytes), 0) FROM photos) + (SELECT coalesce(sum(bytes), 0) FROM papers))::float8 AS bytes,
            coalesce((SELECT uploads FROM storage_use WHERE month = ${month}), 0)                   AS uploads,
            (SELECT count(*)::int FROM reports WHERE NOT hidden)                                    AS answers,
@@ -59,6 +64,9 @@ export async function person(id) {
            (SELECT count(*)::int FROM photos p WHERE p.home_id = h.id) AS photos,
            (SELECT count(*)::int FROM jsonb_array_elements(h.data->'rooms') r, jsonb_each(r->'checks') c WHERE c.value->>'state' = 'ok') AS fine,
            (SELECT count(*)::int FROM jsonb_array_elements(h.data->'rooms') r, jsonb_each(r->'checks') c WHERE c.value->>'state' = 'problem') AS problems,
+           EXISTS (SELECT 1 FROM approvals a WHERE a.home_id = h.id AND a.kind = 'report' AND a.answer = 'agree') AS agreed,
+           (SELECT s.turn FROM settlements s JOIN approvals a ON a.id = s.approval_id 
+             WHERE a.home_id = h.id AND a.closed_at IS NULL AND (s.turn = 'done' OR a.expires_at > now()) ORDER BY a.created_at DESC LIMIT 1) AS settlement,
            (SELECT coalesce(jsonb_object_agg(kind, n), '{}') FROM (SELECT kind, count(*)::int AS n FROM papers p WHERE p.home_id = h.id GROUP BY kind) k) AS papers
     FROM homes h WHERE h.user_id = ${id} ORDER BY h.changed_at DESC`;
   const notes = await sql`SELECT id::text AS id, body, created_at FROM admin_notes WHERE user_id = ${id} ORDER BY id DESC`;

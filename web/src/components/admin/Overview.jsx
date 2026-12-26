@@ -39,6 +39,15 @@ export default function Overview() {
           </dl>
         </section>
         <section>
+          <h2>Landlords and deposits</h2>
+          <dl className={s.facts}>
+            <div><dt>Move-in reports a landlord agreed with</dt><dd>{d.agreed}</dd></div>
+            <div><dt>Deposits being settled</dt><dd>{d.settling}</dd></div>
+            <div><dt>Deposits settled</dt><dd>{d.settled}</dd></div>
+            <div><dt>Letters asking for the deposit</dt><dd>{d.letters}</dd></div>
+          </dl>
+        </section>
+        <section>
           <h2>Limits</h2>
           <Meter label="Storage" now={d.bytes} of={d.limits.bytes} words={`${megabytes(d.bytes)} of ${megabytes(d.limits.bytes)}`} />
           <Meter label="Uploads this month" now={d.uploads} of={d.limits.uploads} words={`${d.uploads} of ${d.limits.uploads}`} />

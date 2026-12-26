@@ -86,6 +86,22 @@ test("a person's page shows progress, never notes on checks, names or files", as
   assert.equal((await call(`/v1/homes/${HOME}/papers/33333333-3333-4333-8333-333333333333/0`)).status, 404);
 });
 
+test("settling shows as a step, never as an amount, a cut or a name", async () => {
+  await fillHome();
+  const link = (id, kind, answer) => pg.query("INSERT INTO approvals (id, home_id, sha256, kind, snapshot, expires_at, answer, name) VALUES ($1, $2, $5, $3, '{}', now() + interval '1 day', $4, 'SECRET-LANDLORD')", [id, HOME, kind, answer, SHA]);
+  await link("44444444-4444-4444-8444-444444444444", "report", "agree");
+  await link("55555555-5555-4555-8555-555555555555", "settle", null);
+  await pg.query("INSERT INTO settlements (approval_id, deposit, turn, cuts) VALUES ('55555555-5555-4555-8555-555555555555', 54321, 'tenant', '[{\"why\": \"SECRET-CUT\"}]')");
+  const { body: all } = await admin("/overview");
+  assert.deepEqual([all.agreed, all.settling, all.settled, all.letters], [1, 1, 0, 0]);
+  const { body: one } = await admin(`/people/${ashaId}`);
+  assert.deepEqual([one.homes[0].agreed, one.homes[0].settlement], [true, "tenant"]);
+  assert.doesNotMatch(JSON.stringify([all, one]), /SECRET|54321/);
+  await pg.query("UPDATE approvals SET closed_at = now() WHERE kind = 'settle'"); // the tenant turned the link off
+  assert.equal((await admin("/overview")).body.settling, 0);
+  assert.equal((await admin(`/people/${ashaId}`)).body.homes[0].settlement, null);
+});
+
 test("search and stage filters", async () => {
   await fillHome();
   const names = async (q) => (await admin(`/people?${q}`)).body.rows.map((p) => p.name);

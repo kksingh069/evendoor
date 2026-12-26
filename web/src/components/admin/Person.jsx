@@ -6,8 +6,9 @@ import { many, megabytes, STAGE, Wait } from "./parts";
 import { admin, useLoad } from "./useLoad";
 import s from "./admin.module.css";
 
-const PAPER = { report: ["report PDF", "report PDFs"], agreement: ["agreement", "agreements"], receipt: ["receipt", "receipts"], bill: ["bill", "bills"], other: ["other paper", "other papers"] };
+const PAPER = { report: ["move-in PDF", "move-in PDFs"], moveout: ["move-out PDF", "move-out PDFs"], settlement: ["settlement PDF", "settlement PDFs"], letter: ["letter", "letters"], agreement: ["agreement", "agreements"], receipt: ["receipt", "receipts"], bill: ["bill", "bills"], other: ["other paper", "other papers"] };
 const papers = (p) => Object.entries(PAPER).filter(([k]) => p[k]).map(([k, [one, more]]) => many(p[k], one, more)).join(", ") || "No papers";
+const TURN = { landlord: "Deposit: waiting for the landlord", tenant: "Deposit: waiting for the tenant", done: "Deposit settled" };
 
 export default function Person({ id }) {
   const { data: p, error, reload } = useLoad(`/people/${id}`);
@@ -52,12 +53,14 @@ export default function Person({ id }) {
                     <p>{HOME[h.home_type]}, moved in {showDay(h.move_in)}</p>
                     <p>{many(h.fine, "check")} fine, {many(h.problems, "problem")} marked, {many(h.photos, "photo")}</p>
                     <p>{papers(h.papers)}</p>
+                    {h.agreed && <p>The landlord agreed with the move-in report</p>}
+                    {h.settlement && <p>{TURN[h.settlement]}</p>}
                     <small>Last changed {showTime(h.changed_at)}</small>
                   </li>
                 ))}
               </ul>
             )}
-            <p className={s.fine}>Photos, papers and what people wrote stay private. They can&apos;t be opened from here.</p>
+            <p className={s.fine}>Photos, papers, amounts and what people wrote stay private. They can&apos;t be opened from here.</p>
           </section>
 
           <section>

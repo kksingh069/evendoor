@@ -141,6 +141,7 @@ Tests are in `api/test/admin.test.js`.
 | Admin asks for someone's photo or paper | Not found, like for anyone else | `a person's page shows progress` |
 | `%` typed in the search | A plain sign, not "match everything" | `search and stage filters` |
 | Delete pressed by mistake | The email must be typed, and checked again by the server | `deleting needs the right email` |
+| The admin looks at a home where the deposit is being settled | Sees whose turn it is, never an amount, a cut or a name | `settling shows as a step` |
 | Admin deletes their own account here | Refused, so nobody locks themselves out by a slip | `deleting needs the right email` |
 | Typing fast in the search | Only the newest answer is shown | Browser |
 | A data link is used after 48 hours, stopped or replaced | "This link no longer works" | `a data link gives one person their own files back` |

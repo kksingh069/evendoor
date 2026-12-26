@@ -158,9 +158,9 @@ Only for the emails in `ADMIN_EMAILS`. Everyone else gets `404`. Changes must co
 
 | Route | What it does |
 |---|---|
-| `GET /v1/admin/overview` | Totals, stages, limits and follow-ups that are due |
+| `GET /v1/admin/overview` | Totals, stages, deposits being settled, limits and follow-ups that are due |
 | `GET /v1/admin/people` | 50 a page. `q` (name or email), `stage` (`joined`, `home`, `photos`, `report`), `due=1`, `page` |
-| `GET /v1/admin/people/:id` | One person: homes with counts, notes, devices |
+| `GET /v1/admin/people/:id` | One person: homes with counts and whose turn it is to settle, notes, devices. No amounts or cuts |
 | `POST /v1/admin/people/:id/notes` | `{ "body": "…" }`, up to 1,000 letters |
 | `DELETE /v1/admin/people/:id/notes/:note` | Deletes a note |
 | `PUT /v1/admin/people/:id/follow-up` | `{ "on": "2027-01-05" }`, or `null` to clear |
