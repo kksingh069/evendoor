@@ -4,9 +4,9 @@ import { WORDS, itemIn } from "./landlordWords.js";
 
 const en = {
   ...WORDS.en,
-  intro: (d, who, day) => `${d.owner ? `Hello ${d.owner}. ` : ""}${who} ${d.tenant ? "gives" : "give"} back the keys on ${day}. The deposit is ${rupees(d.deposit)}. Please look at what changed, then list what you want to cut, or return it all.`,
+  intro: (d, who, day) => `${d.owner ? `Hello ${d.owner}. ` : ""}${who} gives back the keys on ${day}. The deposit is ${rupees(d.deposit)}. Please look at what changed, then list what you want to cut, or return it all.`,
   changed: (n) => (n ? `${n} ${n === 1 ? "thing" : "things"} changed` : "Nothing was marked as changed"),
-  was: "Already there on the first day", before: "First day", after: "Last day", rest: "The other rooms",
+  was: "Already there on the first day", before: "First day", after: "Last day", rest: (some) => (some ? "The other rooms" : "The rooms"),
   cutAnything: "Do you want to cut anything?", all: "No, return it all", some: "Yes, list the cuts",
   cut: (n) => `Cut ${n}`, drop: "Remove this cut", place: "What is it for?", choose: "Please choose", else: "Something else, like rent",
   why: "Reason", whyHelp: "For example: cracked tile, 2 pieces replaced", amount: "Amount in rupees",
@@ -30,7 +30,7 @@ const hi = {
   })[err.code] ?? WORDS.hi.error(err),
   intro: (d, who, day) => `${d.owner ? `नमस्ते ${d.owner}। ` : ""}${who} ${day} को चाबियाँ लौटा रहे हैं। डिपॉज़िट ${rupees(d.deposit)} है। कृपया देखें कि क्या बदला है, फिर बताएँ कि क्या काटना है, या पूरा लौटा दें।`,
   changed: (n) => (n ? `${n} ${n === 1 ? "चीज़ बदली है" : "चीज़ें बदली हैं"}` : "कोई बदलाव नहीं बताया गया"),
-  was: "पहले दिन से मौजूद", before: "पहला दिन", after: "आख़िरी दिन", rest: "बाकी कमरे",
+  was: "पहले दिन से मौजूद", before: "पहला दिन", after: "आख़िरी दिन", rest: (some) => (some ? "बाकी कमरे" : "कमरे"),
   cutAnything: "क्या आप कुछ काटना चाहते हैं?", all: "नहीं, पूरा लौटाएँ", some: "हाँ, सूची बनाएँ",
   cut: (n) => `कटौती ${n}`, drop: "यह कटौती हटाएँ", place: "यह किस चीज़ के लिए है?", choose: "कृपया चुनें", else: "कुछ और, जैसे किराया",
   why: "वजह", whyHelp: "जैसे: टूटी टाइल, 2 टाइलें बदली गईं", amount: "रकम (रुपये)",

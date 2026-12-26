@@ -16,7 +16,7 @@ export default function Changes({ data, source }) {
       {changed.map(({ room, check }) => (
         <Change key={room.id + check.id} c={check} title={itemIn(t, data.rooms, `${room.id}/${check.id}`)} source={source} />
       ))}
-      <h2>{t.rest}</h2>
+      <h2>{t.rest(changed.length > 0)}</h2>
       {rooms.filter((r) => r.checks.length).map(({ room, checks }) => (
         <details key={room.id} className={s.room}>
           <summary><span>{t.room(room)}</span></summary>

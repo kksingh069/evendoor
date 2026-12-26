@@ -34,6 +34,6 @@ export default function Bill({ t, rooms, deposit, cuts, sums, photo, children })
 }
 
 export function Row({ label, amount, total }) {
-  const words = amount < 0 ? `\u2212${rupees(-amount)}` : rupees(amount);
+  const words = (amount < 0 ? "\u2212" : "") + rupees(Math.abs(amount));
   return <p className={m.row} data-total={total || undefined}><span>{label}</span><i aria-hidden="true" /><b>{words}</b></p>;
 }
